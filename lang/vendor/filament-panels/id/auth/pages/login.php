@@ -9,6 +9,11 @@ return [
         ],
     ],
 
+    'form' => [
+        'password' => [
+            'label' => 'Password',
+        ],
+    ],
 
     'messages' => [
         'failed' => 'Email atau password salah.',
