@@ -61,6 +61,9 @@ final class Settings
         'home.hero_subtitle' => 'Keripik, kerupuk, dan snack gurih dari Teh Erma di Cilacap, dikemas rapi dan dikirim ke seluruh Indonesia.',
         'home.hero_cta' => 'Belanja sekarang',
         'home.announcement' => null,
+
+        'tax.rate_percent' => 0.5,
+        'tax.exempt_threshold' => 500000000,
     ];
 
     /** @return array<string, mixed> */

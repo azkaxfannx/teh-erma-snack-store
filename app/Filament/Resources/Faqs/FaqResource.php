@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Filament\Resources\Faqs;
+
+use App\Enums\UserRole;
+use App\Filament\Concerns\HasRoleAccess;
+use App\Filament\Resources\Faqs\Pages\CreateFaq;
+use App\Filament\Resources\Faqs\Pages\EditFaq;
+use App\Filament\Resources\Faqs\Pages\ListFaqs;
+use App\Filament\Resources\Faqs\Pages\ViewFaq;
+use App\Filament\Resources\Faqs\Schemas\FaqForm;
+use App\Filament\Resources\Faqs\Schemas\FaqInfolist;
+use App\Filament\Resources\Faqs\Tables\FaqsTable;
+use App\Models\Faq;
+use BackedEnum;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Filament\Tables\Table;
+
+class FaqResource extends Resource
+{
+    use HasRoleAccess;
+
+    protected static ?string $model = Faq::class;
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedQuestionMarkCircle;
+
+    protected static string|\UnitEnum|null $navigationGroup = 'Konten';
+
+    protected static ?int $navigationSort = 2;
+
+    protected static ?string $modelLabel = 'FAQ';
+
+    protected static ?string $pluralModelLabel = 'FAQ';
+
+    protected static ?string $navigationLabel = 'FAQ';
+
+    protected static ?string $recordTitleAttribute = 'question';
+
+    /** @return list<UserRole> */
+    protected static function viewRoles(): array
+    {
+        return [UserRole::Owner, UserRole::Admin];
+    }
+
+    /** @return list<UserRole> */
+    protected static function manageRoles(): array
+    {
+        return [UserRole::Owner, UserRole::Admin];
+    }
+
+    public static function form(Schema $schema): Schema
+    {
+        return FaqForm::configure($schema);
+    }
+
+    public static function infolist(Schema $schema): Schema
+    {
+        return FaqInfolist::configure($schema);
+    }
+
+    public static function table(Table $table): Table
+    {
+        return FaqsTable::configure($table);
+    }
+
+    public static function getRelations(): array
+    {
+        return [];
+    }
+
+    public static function getPages(): array
+    {
+        return [
+            'index' => ListFaqs::route('/'),
+            'create' => CreateFaq::route('/create'),
+            'view' => ViewFaq::route('/{record}'),
+            'edit' => EditFaq::route('/{record}/edit'),
+        ];
+    }
+}
