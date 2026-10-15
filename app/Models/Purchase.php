@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
 
 #[Fillable([
     'code', 'supplier_id', 'supplier_name', 'purchased_at', 'subtotal', 'other_cost', 'total', 'payment_status',
@@ -38,6 +39,11 @@ class Purchase extends Model
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseItem::class);
+    }
+
+    public function cashTransactions(): MorphMany
+    {
+        return $this->morphMany(CashTransaction::class, 'reference');
     }
 
     public function isPosted(): bool

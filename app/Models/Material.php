@@ -35,4 +35,22 @@ class Material extends Model
     {
         return (float) $this->stock <= (float) $this->min_stock;
     }
+
+    public function isUsed(): bool
+    {
+        return $this->movements()->exists()
+            || RecipeItem::query()->where('material_id', $this->id)->exists()
+            || ProductionItem::query()->where('material_id', $this->id)->exists()
+            || PurchaseItem::query()->where('material_id', $this->id)->exists();
+    }
+
+    public function getStockValueAttribute(): int
+    {
+        $stock = (float) $this->stock;
+        if ($stock <= 0) {
+            return 0;
+        }
+
+        return (int) round($stock * (float) $this->avg_cost);
+    }
 }
