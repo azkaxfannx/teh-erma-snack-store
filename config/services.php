@@ -35,4 +35,17 @@ return [
         ],
     ],
 
+    // RajaOngkir Komerce V2. Paket Starter = 100 hit per hari untuk SEMUA endpoint, jadi hasil dicache.
+    'rajaongkir' => [
+        'key' => env('RAJAONGKIR_API_KEY'),
+        'base_url' => env('RAJAONGKIR_BASE_URL', 'https://rajaongkir.komerce.id/api/v1'),
+        'daily_quota' => (int) env('RAJAONGKIR_DAILY_QUOTA', 100),
+    ],
+
+    // Cloudflare: token hanya hidup dari IP VPS (filter IP), dipakai untuk purge cache sesudah deploy
+    'cloudflare' => [
+        'token' => env('CF_API_TOKEN'),
+        'zone_id' => env('CF_ZONE_ID'),
+    ],
+
 ];

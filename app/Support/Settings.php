@@ -1,0 +1,141 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\Setting;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Schema;
+
+/**
+ * Pengaturan toko yang bisa diubah dari panel (Pengaturan Toko). Nilai bawaan di DEFAULTS dipakai selama
+ * kunci itu belum pernah disimpan, jadi toko tetap jalan walau tabel settings masih kosong.
+ */
+final class Settings
+{
+    private const CACHE_KEY = 'settings.all.v1';
+
+    /** @var array<string, mixed> */
+    public const DEFAULTS = [
+        'store.name' => 'Teh Erma Snack',
+        'store.tagline' => 'Camilan gurih dari Cilacap',
+        'store.description' => 'Teh Erma Snack membuat dan mengemas camilan kering rumahan di Cilacap: keripik, kerupuk, dan aneka snack gurih untuk teman ngeteh, oleh-oleh, dan stok jualan.',
+        'store.email' => 'tehermasnack@gmail.com',
+        'store.whatsapp' => '6285292812328',
+        'store.address' => 'Jl. Yos Sudarso',
+        'store.city' => 'Cilacap',
+        'store.province' => 'Jawa Tengah',
+        'store.postal_code' => '53213',
+        'store.opening_hours' => null,
+        'store.maps_url' => null,
+        'store.legal_name' => null,
+        'store.nib' => null,
+
+        'social.instagram' => null,
+        'social.tiktok' => null,
+        'social.facebook' => null,
+        'social.shopee' => null,
+        'social.tokopedia' => null,
+
+        'shipping.origin_id' => 19032,
+        'shipping.origin_label' => 'TAMBAKREJA, CILACAP SELATAN, CILACAP, JAWA TENGAH, 53213',
+        'shipping.couriers' => ['jne', 'jnt', 'sicepat', 'pos', 'anteraja', 'tiki'],
+        'shipping.pickup_enabled' => true,
+        'shipping.packaging_weight_gram' => 100,
+        'shipping.process_days' => '1 sampai 2 hari kerja',
+
+        'checkout.payment_window_minutes' => 1440,
+        'checkout.min_order_amount' => 0,
+        'checkout.max_qty_per_item' => 200,
+        'checkout.enabled_payments' => [],
+
+        'stock.allow_negative' => false,
+        'stock.web_warehouse_id' => null,
+
+        'reseller.enabled' => true,
+        'reseller.min_first_order_qty' => null,
+        'reseller.summary' => 'Kami menerima reseller dari kota mana pun. Isi formulir pendaftaran, admin akan menghubungi lewat WhatsApp untuk mengirim daftar harga reseller dan syaratnya.',
+
+        'soundbox.announce_cash' => false,
+
+        'home.hero_title' => 'Camilan rumahan, renyahnya bikin nambah',
+        'home.hero_subtitle' => 'Keripik, kerupuk, dan snack gurih dari Teh Erma di Cilacap, dikemas rapi dan dikirim ke seluruh Indonesia.',
+        'home.hero_cta' => 'Belanja sekarang',
+        'home.announcement' => null,
+    ];
+
+    /** @return array<string, mixed> */
+    public static function all(): array
+    {
+        $stored = Cache::rememberForever(self::CACHE_KEY, function (): array {
+            if (! Schema::hasTable('settings')) {
+                return [];
+            }
+
+            return Setting::query()->pluck('value', 'key')->all();
+        });
+
+        return array_replace(self::DEFAULTS, $stored);
+    }
+
+    public static function get(string $key, mixed $default = null): mixed
+    {
+        $all = self::all();
+
+        return array_key_exists($key, $all) ? ($all[$key] ?? $default) : $default;
+    }
+
+    /** @param array<string, mixed> $values */
+    public static function setMany(array $values): void
+    {
+        foreach ($values as $key => $value) {
+            Setting::query()->updateOrCreate(['key' => $key], ['value' => $value]);
+        }
+
+        self::flush();
+    }
+
+    public static function set(string $key, mixed $value): void
+    {
+        self::setMany([$key => $value]);
+    }
+
+    public static function flush(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
+
+    /** @return array<string, mixed> semua kunci dengan awalan tertentu, tanpa awalannya ('store.' -> ['name' => ...]) */
+    public static function group(string $prefix): array
+    {
+        $prefix = rtrim($prefix, '.').'.';
+        $out = [];
+        foreach (self::all() as $key => $value) {
+            if (str_starts_with($key, $prefix)) {
+                Arr::set($out, substr($key, strlen($prefix)), $value);
+            }
+        }
+
+        return $out;
+    }
+
+    public static function storeName(): string
+    {
+        return (string) self::get('store.name', 'Teh Erma Snack');
+    }
+
+    public static function whatsapp(): string
+    {
+        return (string) self::get('store.whatsapp', '');
+    }
+
+    public static function fullAddress(): string
+    {
+        return collect([
+            self::get('store.address'),
+            self::get('store.city'),
+            self::get('store.province'),
+            self::get('store.postal_code'),
+        ])->filter()->implode(', ');
+    }
+}

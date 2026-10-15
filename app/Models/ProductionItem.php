@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+
+#[Fillable(['production_id', 'material_id', 'qty', 'unit_cost', 'line_cost'])]
+class ProductionItem extends Model
+{
+    protected function casts(): array
+    {
+        return ['qty' => 'decimal:3', 'unit_cost' => 'decimal:4', 'line_cost' => 'integer'];
+    }
+
+    public function production(): BelongsTo
+    {
+        return $this->belongsTo(Production::class);
+    }
+
+    public function material(): BelongsTo
+    {
+        return $this->belongsTo(Material::class);
+    }
+}

@@ -1,0 +1,35 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\CustomerType;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+#[Fillable(['name', 'phone', 'email', 'type', 'city', 'notes'])]
+class Customer extends Model
+{
+    use HasFactory;
+
+    protected function casts(): array
+    {
+        return ['type' => CustomerType::class];
+    }
+
+    public function addresses(): HasMany
+    {
+        return $this->hasMany(CustomerAddress::class);
+    }
+
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
+    public function consignments(): HasMany
+    {
+        return $this->hasMany(Consignment::class);
+    }
+}

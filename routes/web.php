@@ -1,7 +1,68 @@
 <?php
 
+use App\Http\Controllers\MidtransNotificationController;
+use App\Http\Controllers\Shop\CartController;
+use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\OrderStatusController;
+use App\Http\Controllers\Shop\PageController;
+use App\Http\Controllers\Shop\ProductController;
+use App\Http\Controllers\Shop\ResellerController;
+use App\Http\Controllers\Shop\SeoController;
+use App\Http\Controllers\Shop\ShippingController;
+use App\Http\Controllers\SoundboxController;
+use App\Http\Controllers\KasirAuthController;
+use App\Livewire\Kasir\KasirPage;
+use App\Livewire\Shop\CheckoutPage;
+use App\Models\Page;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
+// Toko online
+Route::get('/', HomeController::class)->name('home');
+Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
+Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+
+Route::get('/keranjang', [CartController::class, 'show'])->name('cart.show');
+Route::post('/keranjang', [CartController::class, 'add'])->name('cart.add');
+Route::livewire('/checkout', CheckoutPage::class)->name('checkout');
+
+Route::get('/ongkir/tujuan', [ShippingController::class, 'destinations'])
+    ->middleware('throttle:40,1')->name('shipping.destinations');
+
+Route::get('/pesanan/{code}/{token}', [OrderStatusController::class, 'show'])->name('order.show');
+Route::post('/pesanan/{code}/{token}/bayar', [OrderStatusController::class, 'pay'])
+    ->middleware('throttle:20,1')->name('order.pay');
+Route::get('/pesanan/{code}/{token}/status', [OrderStatusController::class, 'status'])
+    ->middleware('throttle:60,1')->name('order.status');
+Route::get('/cek-pesanan', [OrderStatusController::class, 'lookupForm'])->name('order.lookup');
+Route::post('/cek-pesanan', [OrderStatusController::class, 'lookup'])
+    ->middleware('throttle:10,1')->name('order.lookup.submit');
+
+Route::get('/reseller', [ResellerController::class, 'show'])->name('reseller');
+Route::post('/reseller', [ResellerController::class, 'store'])
+    ->middleware('throttle:5,10')->name('reseller.store');
+
+Route::get('/faq', [PageController::class, 'faq'])->name('faq');
+Route::get('/kontak', [PageController::class, 'contact'])->name('contact');
+Route::get('/halaman/{page:slug}', [PageController::class, 'show'])->name('page');
+Route::get('/{page:slug}', [PageController::class, 'show'])
+    ->whereIn('page', Page::FIXED_SLUGS)->name('page.fixed');
+
+Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
+Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+
+// Pembayaran
+Route::post('/payment/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
+
+// Kasir (tablet) dan soundbox (HP)
+Route::get('/kasir/masuk', [KasirAuthController::class, 'form'])->name('kasir.login');
+Route::post('/kasir/masuk', [KasirAuthController::class, 'login'])->middleware('throttle:10,1')->name('kasir.login.submit');
+Route::post('/kasir/keluar', [KasirAuthController::class, 'logout'])->name('kasir.logout');
+Route::livewire('/kasir', KasirPage::class)->middleware('kasir')->name('kasir');
+Route::get('/kasir/struk/{order:code}', [KasirAuthController::class, 'receipt'])->middleware('kasir')->name('kasir.receipt');
+
+Route::get('/soundbox', [SoundboxController::class, 'page'])->name('soundbox');
+Route::prefix('soundbox/api')->middleware('throttle:120,1')->group(function () {
+    Route::get('/events', [SoundboxController::class, 'events'])->name('soundbox.events');
+    Route::post('/heartbeat', [SoundboxController::class, 'heartbeat'])->name('soundbox.heartbeat');
+    Route::post('/test', [SoundboxController::class, 'test'])->name('soundbox.test');
 });

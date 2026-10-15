@@ -1,0 +1,148 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\CashAccount;
+use App\Models\CashCategory;
+use App\Models\Category;
+use App\Models\Product;
+use App\Models\Warehouse;
+use App\Support\Settings;
+use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Data awal toko. Idempoten dan TIDAK menimpa data yang sudah diubah pemilik: semua memakai firstOrCreate,
+ * jadi aman dijalankan ulang di production.
+ */
+class StoreSeeder extends Seeder
+{
+    /**
+     * 11 produk dari foto katalog (nama dari owner, 15 Okt 2026). Harga semua Rp10.000 (owner, 16 Okt 2026).
+     * Deskripsi hanya menyebut yang TERLIHAT di foto; komposisi, berat bersih, dan masa simpan diisi pemilik lewat panel.
+     *
+     * @var list<array{sku:string, slug:string, name:string, category:string, tagline:string, description:string}>
+     */
+    private const PRODUCTS = [
+        ['sku' => 'TES-P01', 'slug' => 'potato-stik', 'name' => 'Potato Stik', 'category' => 'aneka-snack',
+            'tagline' => 'Stik panjang renyah warna krem',
+            'description' => 'Stik panjang warna krem dengan rongga di tengah. Teksturnya renyah, pas buat teman ngeteh atau ngemil santai.'],
+        ['sku' => 'TES-P02', 'slug' => 'coco-crunch', 'name' => 'Coco Crunch', 'category' => 'aneka-snack',
+            'tagline' => 'Keping cokelat bentuk mangkuk kecil',
+            'description' => 'Keping cokelat tua berbentuk mangkuk kecil yang renyah. Praktis dimakan langsung dari kemasan.'],
+        ['sku' => 'TES-P03', 'slug' => 'kerupuk-seblak-mix', 'name' => 'Kerupuk Seblak Mix', 'category' => 'kerupuk',
+            'tagline' => 'Kerupuk warna-warni berbumbu cabai',
+            'description' => 'Campuran kerupuk warna-warni berbalut bumbu cabai, ala seblak kering. Buat yang suka camilan pedas.'],
+        ['sku' => 'TES-P04', 'slug' => 'keripik-ubi-ungu', 'name' => 'Keripik Ubi Ungu', 'category' => 'keripik',
+            'tagline' => 'Keripik tipis ungu bertabur wijen',
+            'description' => 'Keripik tipis warna ungu tua dengan taburan wijen di permukaannya.'],
+        ['sku' => 'TES-P05', 'slug' => 'ketempling', 'name' => 'Ketempling', 'category' => 'keripik',
+            'tagline' => 'Keripik bulat bergelombang',
+            'description' => 'Keripik bulat warna kuning pucat dengan permukaan bergelombang yang renyah.'],
+        ['sku' => 'TES-P06', 'slug' => 'keripik-pangpang', 'name' => 'Keripik Pangpang', 'category' => 'keripik',
+            'tagline' => 'Bantal kecil oranye bergerigi',
+            'description' => 'Keripik berbentuk bantal kecil warna oranye dengan pinggiran bergerigi.'],
+        ['sku' => 'TES-P07', 'slug' => 'tahu-bulat', 'name' => 'Tahu Bulat', 'category' => 'aneka-snack',
+            'tagline' => 'Bola-bola krem yang mengembang',
+            'description' => 'Bola-bola warna krem yang mengembang, ringan dan renyah.'],
+        ['sku' => 'TES-P08', 'slug' => 'keciput-wijen', 'name' => 'Keciput Wijen', 'category' => 'aneka-snack',
+            'tagline' => 'Bola kecil berbalut wijen',
+            'description' => 'Bola kecil warna cokelat keemasan yang dibalut wijen.'],
+        ['sku' => 'TES-P09A', 'slug' => 'snack-kondang', 'name' => 'Snack Kondang', 'category' => 'aneka-snack',
+            'tagline' => 'Snack kerucut warna kuning',
+            'description' => 'Snack berbentuk kerucut kecil warna kuning yang ringan dan renyah.'],
+        ['sku' => 'TES-P09B', 'slug' => 'snack-kondang-balado', 'name' => 'Snack Kondang Balado', 'category' => 'aneka-snack',
+            'tagline' => 'Snack kerucut bumbu balado',
+            'description' => 'Snack berbentuk kerucut kecil warna oranye dengan bumbu balado.'],
+        ['sku' => 'TES-P10', 'slug' => 'kerupuk-kulit', 'name' => 'Kerupuk Kulit', 'category' => 'kerupuk',
+            'tagline' => 'Kerupuk kulit yang mengembang besar',
+            'description' => 'Kerupuk kulit yang mengembang besar dan renyah.'],
+    ];
+
+    private const CATEGORIES = [
+        ['slug' => 'keripik', 'name' => 'Keripik', 'sort_order' => 1],
+        ['slug' => 'kerupuk', 'name' => 'Kerupuk', 'sort_order' => 2],
+        ['slug' => 'aneka-snack', 'name' => 'Aneka snack', 'sort_order' => 3],
+    ];
+
+    public function run(): void
+    {
+        $warehouse = Warehouse::query()->firstOrCreate(
+            ['code' => 'TOKO'],
+            ['name' => 'Toko Cilacap', 'address' => 'Jl. Yos Sudarso, Cilacap', 'is_default' => true, 'is_active' => true],
+        );
+
+        $categories = [];
+        foreach (self::CATEGORIES as $c) {
+            $categories[$c['slug']] = Category::query()->firstOrCreate(
+                ['slug' => $c['slug']],
+                ['name' => $c['name'], 'sort_order' => $c['sort_order'], 'is_active' => true],
+            );
+        }
+
+        foreach (self::PRODUCTS as $i => $p) {
+            $image = $this->installImage($p['slug']);
+            Product::withTrashed()->firstOrCreate(
+                ['sku' => $p['sku']],
+                [
+                    'category_id' => $categories[$p['category']]->id,
+                    'name' => $p['name'],
+                    'slug' => $p['slug'],
+                    'tagline' => $p['tagline'],
+                    'description' => $p['description'],
+                    'price' => 10000,
+                    'weight_gram' => 250,
+                    'image' => $image,
+                    'is_active' => true,
+                    'is_featured' => $i < 4,
+                    'sort_order' => $i + 1,
+                    'min_stock' => 5,
+                ],
+            );
+        }
+
+        // stok awal belum diketahui: toko boleh menjual walau stok 0 sampai pemilik mengisi stock opname pertama
+        if (! \App\Models\Setting::query()->where('key', 'stock.allow_negative')->exists()) {
+            Settings::set('stock.allow_negative', true);
+        }
+        if (! \App\Models\Setting::query()->where('key', 'stock.web_warehouse_id')->exists()) {
+            Settings::set('stock.web_warehouse_id', $warehouse->id);
+        }
+
+        foreach ([['Kas toko', 'cash'], ['Rekening bank', 'bank'], ['Saldo Midtrans', 'midtrans']] as [$name, $type]) {
+            CashAccount::query()->firstOrCreate(['name' => $name], ['type' => $type, 'opening_balance' => 0, 'is_active' => true]);
+        }
+
+        $categoriesCash = [
+            ['Penjualan', 'income', true], ['Pendapatan lain', 'income', false],
+            ['Belanja bahan', 'expense', true], ['Kemasan', 'expense', false], ['Ongkos kirim', 'expense', false],
+            ['Gaji dan upah', 'expense', false], ['Listrik, air, gas', 'expense', false], ['Biaya pembayaran', 'expense', true],
+            ['Pemasaran', 'expense', false], ['Pajak', 'expense', false], ['Lain-lain', 'expense', false],
+        ];
+        foreach ($categoriesCash as [$name, $type, $system]) {
+            CashCategory::query()->firstOrCreate(['name' => $name, 'type' => $type], ['is_system' => $system]);
+        }
+    }
+
+    /** Salin foto WebP dari repo ke disk public kalau belum ada. Kembali path relatif di disk public. */
+    private function installImage(string $slug): ?string
+    {
+        $source = database_path("seeders/assets/produk/{$slug}.webp");
+        if (! is_file($source)) {
+            return null;
+        }
+
+        $target = "produk/{$slug}.webp";
+        $disk = Storage::disk('public');
+        if (! $disk->exists($target)) {
+            $disk->put($target, (string) file_get_contents($source));
+        }
+
+        $small = database_path("seeders/assets/produk/{$slug}-600.webp");
+        if (is_file($small) && ! $disk->exists("produk/{$slug}-600.webp")) {
+            $disk->put("produk/{$slug}-600.webp", (string) file_get_contents($small));
+        }
+
+        return $target;
+    }
+}

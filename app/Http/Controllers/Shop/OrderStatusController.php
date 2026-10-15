@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Controllers\Shop;
+
+use App\Enums\OrderStatus;
+use App\Enums\PaymentMethod;
+use App\Enums\PaymentStatus;
+use App\Exceptions\CheckoutException;
+use App\Http\Controllers\Controller;
+use App\Models\Order;
+use App\Services\CheckoutService;
+use App\Services\Midtrans\MidtransClient;
+use App\Services\PaymentService;
+use App\Support\Phone;
+use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Log;
+use Throwable;
+
+/**
+ * Halaman status pesanan untuk pembeli tamu. Link-nya memuat token acak, jadi nomor pesanan saja tidak cukup untuk
+ * membuka data pembeli. Status TIDAK dibaca dari parameter redirect Midtrans: selalu dari database, dan kalau masih
+ * menunggu, dicek ke Status API (paling sering tiap 15 detik per pesanan).
+ */
+class OrderStatusController extends Controller
+{
+    public function show(string $code, string $token, PaymentService $payments, MidtransClient $midtrans): View
+    {
+        $order = $this->find($code, $token);
+        $this->syncIfPending($order, $payments);
+        $order->load(['items.product', 'payments']);
+
+        return view('shop.order', [
+            'order' => $order,
+            'payment' => $order->payments->sortByDesc('id')->first(),
+            'paidPayment' => $order->payments->firstWhere('status', PaymentStatus::Paid),
+            'snapJs' => $midtrans->snapJsUrl(),
+            'clientKey' => $midtrans->clientKey(),
+            'justCreated' => (bool) session('order_created'),
+        ]);
+    }
+
+    /** Buat atau pakai ulang token Snap, dipanggil tombol "Bayar sekarang". */
+    public function pay(string $code, string $token, CheckoutService $checkout): JsonResponse
+    {
+        $order = $this->find($code, $token);
+
+        try {
+            $payment = $checkout->startSnapPayment($order);
+        } catch (CheckoutException $e) {
+            return response()->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        } catch (Throwable $e) {
+            Log::error('Snap gagal dibuat', ['order' => $order->code, 'message' => $e->getMessage()]);
+
+            return response()->json(['ok' => false, 'message' => 'Halaman pembayaran belum bisa dibuka. Coba lagi sebentar lagi, atau hubungi kami lewat WhatsApp.'], 502);
+        }
+
+        return response()->json(['ok' => true, 'token' => $payment->snap_token, 'redirect_url' => $payment->redirect_url]);
+    }
+
+    /** Dipakai halaman status untuk polling ringan sesudah pembeli menutup popup pembayaran. */
+    public function status(string $code, string $token, PaymentService $payments): JsonResponse
+    {
+        $order = $this->find($code, $token);
+        $this->syncIfPending($order, $payments);
+        $order->refresh();
+
+        return response()->json([
+            'status' => $order->status->value,
+            'label' => $order->status->getLabel(),
+            'paid' => $order->isPaid(),
+        ]);
+    }
+
+    public function lookupForm(): View
+    {
+        return view('shop.lookup');
+    }
+
+    public function lookup(Request $request): RedirectResponse
+    {
+        $data = $request->validate([
+            'code' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'max:25'],
+        ], [], ['code' => 'nomor pesanan', 'phone' => 'nomor WhatsApp']);
+
+        $phone = Phone::normalize($data['phone']);
+        $order = Order::query()
+            ->where('code', strtoupper(trim($data['code'])))
+            ->where('customer_phone', $phone)
+            ->first();
+
+        if (! $order) {
+            return back()->withInput()->withErrors(['code' => 'Pesanan tidak ditemukan. Cek lagi nomor pesanan dan nomor WhatsApp yang dipakai saat memesan.']);
+        }
+
+        return redirect()->to($order->statusUrl());
+    }
+
+    private function find(string $code, string $token): Order
+    {
+        $order = Order::query()->where('code', $code)->first();
+        abort_if(! $order || ! hash_equals($order->access_token, $token), 404);
+
+        return $order;
+    }
+
+    private function syncIfPending(Order $order, PaymentService $payments): void
+    {
+        if ($order->status !== OrderStatus::PendingPayment) {
+            return;
+        }
+
+        $payment = $order->payments()
+            ->where('status', PaymentStatus::Pending->value)
+            ->whereIn('method', [PaymentMethod::MidtransSnap->value, PaymentMethod::MidtransQris->value])
+            ->latest('id')
+            ->first();
+        if (! $payment) {
+            return;
+        }
+
+        if (Cache::add('sync-payment:'.$payment->id, 1, now()->addSeconds(15))) {
+            $payments->syncFromMidtrans($payment);
+        }
+    }
+}
