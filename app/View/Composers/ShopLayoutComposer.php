@@ -45,7 +45,8 @@ class ShopLayoutComposer
                 'social' => array_filter(Settings::group('social')),
             ],
             'announcement' => Settings::get('home.announcement')
-                ?: ($shared['singlePrice'] ? 'Semua camilan '.Money::rupiah($shared['singlePrice']).' per bungkus. Bayar pakai QRIS, transfer bank, atau e-wallet.' : 'Bayar pakai QRIS, transfer bank, atau e-wallet.'),
+                // pendek seperti bilah rujukan (2 baris di HP 390 px): kalimat + tautan "Belanja sekarang"
+                ?: ($shared['singlePrice'] ? 'Semua camilan '.Money::rupiah($shared['singlePrice']).' per bungkus.' : 'Bayar QRIS, transfer bank, atau e-wallet.'),
             'navCategories' => $shared['navCategories'],
             'navFavorites' => $shared['navFavorites'],
             'footerPages' => $shared['footerPages'],

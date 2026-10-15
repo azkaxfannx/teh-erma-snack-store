@@ -22,7 +22,7 @@
                             <span class="block font-bold mb-2">Nomor WhatsApp</span>
                             <input type="tel" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" class="field !rounded-2xl !border-cream-900 h-12">
                         </label>
-                        <button type="submit" class="button button-primary-solid !rounded-[82px] !py-[1.125rem] !px-11 !text-base self-start">Daftar</button>
+                        <button type="submit" class="button button-primary-solid !rounded-[82px] !py-[1.125rem] !px-11 !text-base !leading-none self-start">Daftar</button>
                     </form>
                 </div>
                 <nav class="col-span-full md:col-span-3 2xl:col-span-2 lg:col-start-4 xl:col-start-8" aria-label="Menu footer">

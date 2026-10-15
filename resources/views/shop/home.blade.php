@@ -10,16 +10,17 @@
 
     {{-- 1. HERO: foto penuh, teks rata kiri di bawah (desktop) dan tengah (HP), satu tombol --}}
     <section class="relative bg-primary text-white" aria-label="Sorotan">
-        <div class="grid-stack justify-items-end lg:min-h-[min(calc(100svh-9rem),56rem)]">
-            {{-- picture harus anak langsung grid-stack (bukan display:contents) supaya menumpuk dengan teks --}}
-            <picture class="block w-full h-full justify-self-stretch">
+        {{-- tinggi = layar dikurangi header dan pita, seperti rujukan (641 px di HP 390x844, 756 px di 1440x900) --}}
+        <div class="relative grid-stack justify-items-end h-[max(32rem,calc(100svh-12.6875rem))] lg:h-auto lg:min-h-[min(calc(100svh-9rem),56rem)]">
+            {{-- foto dan lapisan gelap absolut: tinggi hero ditentukan rumus layar, bukan tinggi asli foto --}}
+            <picture class="absolute inset-0 block">
                 <source media="(min-width: 64rem)" srcset="{{ asset('img/desain/hero-desktop-1600.webp') }} 1600w, {{ asset('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
                 <img src="{{ asset('img/desain/hero-mobile.webp') }}" alt="Kantong camilan Teh Erma Snack berisi kerupuk seblak dan keripik ubi ungu, melayang di latar oranye"
                      width="1536" height="2736" fetchpriority="high"
-                     class="size-full min-h-[37.5rem] lg:min-h-0 object-cover object-center lg:object-[80%_50%]">
+                     class="size-full object-cover object-center lg:object-[80%_50%]">
             </picture>
             {{-- lapisan gelap setinggi hero, gradasi halus tanpa tepi: menjaga kontras teks putih di atas latar oranye --}}
-            <div class="w-full h-full justify-self-stretch pointer-events-none bg-linear-to-t from-black/55 via-black/15 via-45% to-transparent lg:bg-linear-to-r lg:from-black/45 lg:via-black/15 lg:via-40% lg:to-transparent lg:to-60%" aria-hidden="true"></div>
+            <div class="absolute inset-0 pointer-events-none bg-linear-to-t from-black/55 via-black/15 via-45% to-transparent lg:bg-linear-to-r lg:from-black/45 lg:via-black/15 lg:via-40% lg:to-transparent lg:to-60%" aria-hidden="true"></div>
             <div class="relative z-10 w-full self-end">
                 <div class="px-gutter lg:container grid gap-gutter md:grid-cols-6 lg:grid-cols-12 items-end">
                     <div class="rte md:col-span-full lg:col-span-6 xl:col-span-5 pb-9 py-gutter lg:px-0 text-center lg:text-left space-y-4 lg:space-y-5 md:max-w-3xl md:mx-auto lg:max-w-none lg:mx-0">

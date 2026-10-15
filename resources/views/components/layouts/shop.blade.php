@@ -94,11 +94,12 @@
                     {{-- kanan: keranjang --}}
                     <div class="flex items-center justify-end order-3 flex-1 gap-3">
                         <a href="{{ route('order.lookup') }}" class="hidden xl:inline-flex rounded-full px-3 py-1.5 text-lg font-medium">Cek pesanan</a>
-                        <button type="button" class="button button-primary-solid hidden lg:inline-flex !tracking-normal !normal-case !py-3 !text-base !font-medium !leading-[.95]"
+                        {{-- tinggi 43-44 px seperti tombol header rujukan ("Find in Store" h43): py 10px + isi 20px + garis --}}
+                        <button type="button" class="button button-primary-solid hidden lg:inline-flex !tracking-normal !normal-case !py-2.5 !gap-3 !text-base !font-medium !leading-[.95]"
                                 x-on:click="Livewire.dispatch('cart-open')">
-                            <x-ikon name="bag" class="size-5" />
+                            <x-ikon name="bag" class="size-4" />
                             <span>Keranjang</span>
-                            <span class="min-w-6 h-6 px-1.5 rounded-full bg-primary text-white text-xs font-bold inline-flex items-center justify-center" x-data="{ n: {{ $cartCount }} }" x-on:cart-count.window="n = $event.detail.count" x-text="n">{{ $cartCount }}</span>
+                            <span class="min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-xs font-bold inline-flex items-center justify-center" x-data="{ n: {{ $cartCount }} }" x-on:cart-count.window="n = $event.detail.count" x-text="n">{{ $cartCount }}</span>
                         </button>
                         <button type="button" class="lg:hidden relative -mr-2 size-12 p-3 flex items-center justify-center" aria-label="Buka keranjang" x-on:click="Livewire.dispatch('cart-open')">
                             <x-ikon name="bag" class="size-6" />

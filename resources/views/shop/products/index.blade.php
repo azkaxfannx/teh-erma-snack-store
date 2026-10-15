@@ -18,10 +18,9 @@
 
     <x-shop.breadcrumb :items="$remah" />
 
-    {{-- Judul (rujukan: h1 96px/700 di tengah, pita 339px dengan padding 48/48) --}}
-    <section class="container pt-6 pb-12 lg:pt-12 lg:pb-16 text-center space-y-6">
+    {{-- Judul (rujukan: h1 96px/700 di tengah, pita 339px dengan padding 48/48, tanpa paragraf; deskripsi cukup di meta) --}}
+    <section class="container py-12 text-center">
         <h1 class="heading-display max-w-4xl mx-auto text-balance">{{ $activeCategory?->name ?? 'Camilan gurih dari Cilacap' }}</h1>
-        <p class="body-lg max-w-2xl mx-auto">{{ $deskripsi }}</p>
     </section>
 
     {{-- Bilah filter (rujukan: pilihan filter berjajar, tombol APPLY FILTERS, jumlah hasil di kanan) --}}

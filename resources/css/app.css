@@ -24,6 +24,9 @@
 }
 
 @theme {
+    /* rujukan memakai rounded-3xl = 20px (terukur di kartu testimoni dan kartu misi), bawaan Tailwind 24px */
+    --radius-3xl: 1.25rem;
+
     --font-sans: 'Lexend Variable', 'Lexend', ui-sans-serif, system-ui, sans-serif;
     --font-heading: 'Lexend Variable', 'Lexend', ui-sans-serif, system-ui, sans-serif;
 

@@ -46,7 +46,8 @@
 
     <x-shop.breadcrumb :items="[['Produk', route('products.index')], ...($product->category ? [[$product->category->name, route('products.index', ['kategori' => $product->category->slug])]] : []), [$product->name, null]]" />
 
-    <section class="container pb-12 lg:pb-16" aria-label="{{ $product->name }}">
+    {{-- wadah 1304 px di 1440 seperti blok produk rujukan (gutter 68 px) --}}
+    <section class="container xl:px-[4.25rem] pb-12 lg:pb-16" aria-label="{{ $product->name }}">
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-gutter">
             {{-- KIRI: galeri --}}
             <div class="lg:col-span-7 space-y-gutter order-2 lg:order-1">
@@ -110,7 +111,7 @@
                             <label for="pilih-camilan" class="label">Pilih camilan</label>
                             <div class="relative">
                                 @if ($product->image_url)
-                                    <img src="{{ $product->image_url }}" alt="" class="absolute left-3 top-1/2 -translate-y-1/2 size-11 rounded-lg object-cover pointer-events-none">
+                                    <img src="{{ $product->image_url }}" alt="" class="absolute left-3 top-1/2 -translate-y-1/2 size-11 rounded-xl object-cover pointer-events-none">
                                 @endif
                                 <select id="pilih-camilan" class="appearance-none w-full h-[4.375rem] rounded-2xl bg-white border-2 border-cream-500 pl-[4.25rem] pr-12 text-lg font-semibold cursor-pointer focus:outline-none focus:border-primary"
                                         x-on:change="window.location.href = $event.target.value">
@@ -142,7 +143,7 @@
                                 </button>
                             </div>
                         </div>
-                        <button type="submit" class="button button-primary w-full !py-6" @disabled($habis)>
+                        <button type="submit" class="button button-primary w-full" @disabled($habis)>
                             <x-ikon name="plus" class="size-3.5" /><span class="relative z-[1]">{{ $habis ? 'Stok habis' : 'Tambah ke keranjang' }}</span><x-ikon name="plus" class="size-3.5" />
                         </button>
                         <p class="text-sm text-center">
