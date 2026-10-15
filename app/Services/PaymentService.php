@@ -25,6 +25,7 @@ class PaymentService
         private readonly MidtransClient $midtrans,
         private readonly StockService $stock,
         private readonly SoundService $sound,
+        private readonly CashJournalService $journal,
     ) {}
 
     /**
@@ -145,6 +146,7 @@ class PaymentService
         }
 
         $payment->refresh();
+        $this->journalSafely(fn () => $this->journal->recordPayment($payment), $payment);
         $this->sound->forPayment($payment);
         ActivityLog::record('payment.paid', $result['order'], 'Pembayaran '.$payment->reference.' lunas ('.$payment->channelLabel().')');
         AdminAlert::orderPaid($result['order'], $payment);
@@ -196,7 +198,7 @@ class PaymentService
 
     public function markRefunded(Payment $payment): bool
     {
-        return DB::transaction(function () use ($payment): bool {
+        $changed = DB::transaction(function () use ($payment): bool {
             $payment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
             if ($payment->status === PaymentStatus::Refunded) {
                 return false;
@@ -206,6 +208,23 @@ class PaymentService
 
             return true;
         });
+
+        if ($changed) {
+            $payment->refresh();
+            $this->journalSafely(fn () => $this->journal->recordRefund($payment), $payment);
+        }
+
+        return $changed;
+    }
+
+    /** Jurnal kas tidak boleh menggagalkan pembayaran; kalau gagal, cukup dicatat dan bisa diulang lewat toko:jurnal-kas. */
+    private function journalSafely(callable $write, Payment $payment): void
+    {
+        try {
+            $write();
+        } catch (\Throwable $e) {
+            Log::warning('Jurnal kas gagal dicatat', ['payment' => $payment->id, 'message' => $e->getMessage()]);
+        }
     }
 
     /** Pembayaran tunai di kasir (langsung lunas). */
