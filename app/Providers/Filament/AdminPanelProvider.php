@@ -34,6 +34,9 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // halaman profil di menu akun: tiap pengguna panel bisa ganti nama, email, dan password sendiri (wajib
+            // password lama). Resource Pengguna khusus pemilik, jadi tanpa ini admin tidak bisa ganti password sendiri.
+            ->profile(isSimple: false)
             ->brandName('Teh Erma Snack')
             ->brandLogo(asset('img/logo-192.png'))
             ->brandLogoHeight('2.5rem')
