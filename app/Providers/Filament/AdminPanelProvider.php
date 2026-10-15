@@ -75,6 +75,10 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->authMiddleware([
                 Authenticate::class,
-            ]);
+            ])
+            ->authenticatedRoutes(function (): void {
+                \Illuminate\Support\Facades\Route::get('/orders/{order}/label', \App\Http\Controllers\Admin\OrderLabelController::class)
+                    ->name('orders.label');
+            });
     }
 }
