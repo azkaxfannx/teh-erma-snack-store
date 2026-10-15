@@ -16,7 +16,6 @@ use App\Services\PosService;
 use App\Services\Pricing\OrderPricing;
 use App\Services\Pricing\PriceQuote;
 use App\Services\StockService;
-use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
@@ -64,7 +63,7 @@ class KasirPage extends Component
 
     public function mount(): void
     {
-        $this->warehouseId = (int) (Settings::get('stock.web_warehouse_id') ?: Warehouse::default()->id);
+        $this->warehouseId = app(StockService::class)->webWarehouseId();
     }
 
     #[Computed]

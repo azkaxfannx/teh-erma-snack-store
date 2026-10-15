@@ -40,11 +40,12 @@ class WarehousesTable
                     ->sum('stockLevels', 'on_hand')
                     ->label('Stok fisik')
                     ->default(0),
-                TextColumn::make('stocked_products_count')
+                // nama kolom WAJIB sama dengan alias withCount (stock_levels_count), kalau beda isinya selalu 0
+                TextColumn::make('stock_levels_count')
                     ->counts([
                         'stockLevels' => fn (Builder $query): Builder => $query->where('on_hand', '>', 0),
                     ])
-                    ->label('Produk')
+                    ->label('Produk berstok')
                     ->default(0),
             ])
             ->filters([
@@ -84,7 +85,7 @@ class WarehousesTable
                                 Notification::make()
                                     ->warning()
                                     ->title('Sebagian lokasi stok dilewati')
-                                    ->body("{$skipped} lokasi stok tidak dapat dihapus karena merupakan lokasi bawaan atau masih memiliki stok.")
+                                    ->body("{$skipped} lokasi stok tidak bisa dihapus karena lokasi bawaan, masih ada stok, atau sudah punya riwayat transaksi. Nonaktifkan saja supaya riwayatnya tetap utuh.")
                                     ->send();
                             }
 

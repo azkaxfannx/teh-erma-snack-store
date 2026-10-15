@@ -31,6 +31,10 @@ class WarehouseForm
                     ->columnSpanFull(),
                 Toggle::make('is_default')
                     ->label('Lokasi bawaan toko online')
+                    ->helperText(fn (?Warehouse $record): string => $record?->is_default
+                        ? 'Ini lokasi bawaan. Untuk memindahkan, buka lokasi lain lalu jadikan bawaan.'
+                        : 'Stok lokasi bawaan yang dijual di toko online dan kasir.')
+                    ->disabled(fn (?Warehouse $record): bool => (bool) $record?->is_default)
                     ->live()
                     ->afterStateUpdated(function (bool $state, Set $set): void {
                         if ($state) {

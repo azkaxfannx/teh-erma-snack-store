@@ -21,11 +21,10 @@ use Illuminate\Support\Facades\DB;
  */
 class StockService
 {
+    /** Lokasi yang dijual toko online dan kasir. Sumbernya satu: toggle "bawaan" di panel Lokasi stok. */
     public function webWarehouseId(): int
     {
-        $id = Settings::get('stock.web_warehouse_id');
-
-        return $id ? (int) $id : Warehouse::default()->id;
+        return Warehouse::default()->id;
     }
 
     /** Saldo yang bisa dijual untuk banyak produk sekaligus (tanpa lock, untuk tampilan). @return array<int,int> */

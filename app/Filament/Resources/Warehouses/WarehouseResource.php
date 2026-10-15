@@ -52,7 +52,7 @@ class WarehouseResource extends Resource
 
     public static function canDeleteRecord(Warehouse $record): bool
     {
-        if ($record->is_default) {
+        if ($record->is_default || $record->isUsed()) {
             return false;
         }
 

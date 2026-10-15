@@ -105,9 +105,6 @@ class StoreSeeder extends Seeder
         if (! \App\Models\Setting::query()->where('key', 'stock.allow_negative')->exists()) {
             Settings::set('stock.allow_negative', true);
         }
-        if (! \App\Models\Setting::query()->where('key', 'stock.web_warehouse_id')->exists()) {
-            Settings::set('stock.web_warehouse_id', $warehouse->id);
-        }
 
         foreach ([['Kas toko', 'cash'], ['Rekening bank', 'bank'], ['Saldo Midtrans', 'midtrans']] as [$name, $type]) {
             CashAccount::query()->firstOrCreate(['name' => $name], ['type' => $type, 'opening_balance' => 0, 'is_active' => true]);

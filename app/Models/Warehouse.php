@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\DB;
 
 #[Fillable(['code', 'name', 'address', 'is_default', 'is_active'])]
 class Warehouse extends Model
@@ -22,11 +23,32 @@ class Warehouse extends Model
         return $this->hasMany(StockLevel::class);
     }
 
+    /** Tabel yang mencatat lokasi. Tiga yang pertama ikut terhapus (cascade), sisanya membuat delete ditolak database. */
+    private const USED_BY = ['stock_movements', 'stock_lots', 'stock_opnames', 'pos_shifts', 'orders', 'productions', 'consignments'];
+
+    /** Sudah punya riwayat transaksi: jangan dihapus (riwayat stok ikut hilang), cukup dinonaktifkan. */
+    public function isUsed(): bool
+    {
+        foreach (self::USED_BY as $table) {
+            if (DB::table($table)->where('warehouse_id', $this->getKey())->exists()) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
     protected static function booted(): void
     {
         static::saving(function (Warehouse $warehouse): void {
             if ($warehouse->code !== null) {
                 $warehouse->code = strtoupper(str_replace(' ', '', $warehouse->code));
+            }
+
+            // bawaan satu-satunya tidak bisa dilepas begitu saja; pindahkan dengan menjadikan lokasi lain bawaan
+            if (! $warehouse->is_default && $warehouse->exists && $warehouse->getOriginal('is_default')
+                && static::query()->whereKeyNot($warehouse->getKey())->where('is_default', true)->doesntExist()) {
+                $warehouse->is_default = true;
             }
 
             if ($warehouse->is_default) {

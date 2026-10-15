@@ -10,8 +10,11 @@ use App\Models\Product;
 use App\Models\StockLevel;
 use App\Models\User;
 use App\Models\Warehouse;
+use App\Services\StockService;
+use App\Support\Settings;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -239,5 +242,81 @@ class WarehouseResourceTest extends TestCase
         $this->assertDatabaseHas('warehouses', ['id' => $defaultWarehouse->id]);
         $this->assertDatabaseHas('warehouses', ['id' => $stockedWarehouse->id]);
         $this->assertDatabaseMissing('warehouses', ['id' => $emptyWarehouse2->id]);
+    }
+
+    public function test_kolom_produk_berstok_menghitung_produk_dengan_stok_fisik(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $w = Warehouse::factory()->create(['code' => 'A1']);
+        StockLevel::create(['product_id' => Product::factory()->create()->id, 'warehouse_id' => $w->id, 'on_hand' => 5, 'reserved' => 0]);
+        StockLevel::create(['product_id' => Product::factory()->create()->id, 'warehouse_id' => $w->id, 'on_hand' => 0, 'reserved' => 0]);
+
+        Livewire::test(ListWarehouses::class)->assertTableColumnStateSet('stock_levels_count', 1, $w);
+    }
+
+    public function test_lokasi_dengan_riwayat_mutasi_tidak_bisa_dihapus_walau_stok_nol(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $w = Warehouse::factory()->create(['code' => 'RIW']);
+        $p = Product::factory()->create();
+        StockLevel::create(['product_id' => $p->id, 'warehouse_id' => $w->id, 'on_hand' => 0, 'reserved' => 0]);
+        DB::table('stock_movements')->insert([
+            'product_id' => $p->id, 'warehouse_id' => $w->id, 'type' => 'adjustment',
+            'on_hand_change' => 3, 'reserved_change' => 0, 'on_hand_after' => 0, 'reserved_after' => 0,
+            'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        Livewire::test(ListWarehouses::class)
+            ->assertTableActionHidden('delete', $w)
+            ->callTableBulkAction('delete', [$w]);
+
+        $this->assertDatabaseHas('warehouses', ['id' => $w->id]);
+        $this->assertSame(1, DB::table('stock_movements')->where('warehouse_id', $w->id)->count());
+    }
+
+    public function test_lokasi_yang_dipakai_opname_tidak_bisa_dihapus(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $w = Warehouse::factory()->create(['code' => 'OPN']);
+        DB::table('stock_opnames')->insert([
+            'code' => 'OPN-1', 'warehouse_id' => $w->id, 'counted_at' => now()->toDateString(),
+            'status' => 'draft', 'created_at' => now(), 'updated_at' => now(),
+        ]);
+
+        Livewire::test(ListWarehouses::class)->assertTableActionHidden('delete', $w);
+        Livewire::test(EditWarehouse::class, ['record' => $w->getKey()])->assertActionHidden('delete');
+    }
+
+    public function test_toggle_bawaan_menentukan_lokasi_toko_online_dan_kasir(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $a = Warehouse::factory()->create(['code' => 'LAMA', 'is_default' => true]);
+        // baris setting lama di database tidak boleh lagi mengalahkan toggle bawaan
+        Settings::set('stock.web_warehouse_id', $a->id);
+        $b = Warehouse::factory()->create(['code' => 'BARU']);
+
+        Livewire::test(EditWarehouse::class, ['record' => $b->getKey()])
+            ->fillForm(['is_default' => true])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($b->id, app(StockService::class)->webWarehouseId());
+    }
+
+    public function test_bawaan_satu_satunya_tidak_bisa_dilepas(): void
+    {
+        $this->actingAs(User::factory()->create());
+        $a = Warehouse::factory()->create(['code' => 'SATU', 'is_default' => true]);
+
+        Livewire::test(EditWarehouse::class, ['record' => $a->getKey()])
+            ->assertFormFieldIsDisabled('is_default')
+            ->fillForm(['is_default' => false])
+            ->call('save');
+
+        // jalur di luar panel juga dijaga model
+        $a->refresh()->update(['is_default' => false]);
+
+        $this->assertSame(1, Warehouse::query()->where('is_default', true)->count());
+        $this->assertTrue($a->fresh()->is_default);
     }
 }

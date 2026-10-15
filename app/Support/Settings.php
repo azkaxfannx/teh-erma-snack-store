@@ -50,7 +50,6 @@ final class Settings
         'checkout.enabled_payments' => [],
 
         'stock.allow_negative' => false,
-        'stock.web_warehouse_id' => null,
 
         'reseller.enabled' => true,
         'reseller.min_first_order_qty' => null,
