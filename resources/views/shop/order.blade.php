@@ -74,7 +74,7 @@
                             </div>
                         @endif
                         <button type="button" class="button button-primary w-full !py-5" x-on:click="bayar()" x-bind:disabled="memuat">
-                            <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]" x-text="memuat ? 'Membuka pembayaran...' : 'Bayar sekarang'">Bayar sekarang</span><x-icon name="sparkle" class="size-3" />
+                            <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]" x-text="memuat ? 'Membuka pembayaran...' : 'Bayar sekarang'">Bayar sekarang</span><x-ikon name="sparkle" class="size-3" />
                         </button>
                         <p class="text-sm text-[#b42318]" x-show="pesan" x-text="pesan" role="alert" x-cloak></p>
                         <p class="text-sm text-center" x-show="memantau" x-cloak role="status">Mengecek status pembayaran...</p>
@@ -88,7 +88,7 @@
                         @foreach (array_values($langkah) as $i => [$nama, $waktu])
                             <li class="text-center space-y-2">
                                 <span class="mx-auto size-10 rounded-full theme-border flex items-center justify-center {{ $waktu ? 'bg-accent' : 'bg-white opacity-40' }}">
-                                    @if ($waktu)<x-icon name="check" class="size-5" />@else<span class="font-bold">{{ $i + 1 }}</span>@endif
+                                    @if ($waktu)<x-ikon name="check" class="size-5" />@else<span class="font-bold">{{ $i + 1 }}</span>@endif
                                 </span>
                                 <span class="block text-sm font-bold">{{ $nama }}</span>
                                 <span class="block text-xs text-night-sky-300">{{ $waktu?->translatedFormat('d M, H.i') ?? 'belum' }}</span>
@@ -177,7 +177,7 @@
                     @endif
                 </div>
                 <a href="{{ $waTanya }}" target="_blank" rel="noopener" class="button button-white w-full">
-                    <x-icon name="whatsapp" class="size-5" /><span class="relative z-[1]">Tanya soal pesanan ini</span>
+                    <x-ikon name="whatsapp" class="size-5" /><span class="relative z-[1]">Tanya soal pesanan ini</span>
                 </a>
             </aside>
         </div>

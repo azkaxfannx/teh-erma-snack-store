@@ -41,7 +41,7 @@
         @csrf
         <input type="hidden" name="product_id" value="{{ $product->id }}">
         <button type="submit" class="button button-white button-sm" @disabled($soldOut)>
-            <x-icon name="plus" class="size-4" /><span>{{ $soldOut ? 'Stok habis' : 'Keranjang' }}</span>
+            <x-ikon name="plus" class="size-4" /><span>{{ $soldOut ? 'Stok habis' : 'Keranjang' }}</span>
         </button>
     </form>
 </div>

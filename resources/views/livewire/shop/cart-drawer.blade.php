@@ -11,7 +11,7 @@
         <div class="flex items-center justify-between gap-4 px-6 py-5 border-b-2 border-cream-500">
             <h2 id="judul-keranjang" class="heading-sm !text-2xl">Keranjang <span class="text-night-sky-300 font-medium">({{ $this->quote->itemCount }})</span></h2>
             <button type="button" class="size-12 rounded-full theme-border bg-accent flex items-center justify-center transition-colors interactive:bg-primary interactive:text-white" x-on:click="open = false" aria-label="Tutup keranjang">
-                <x-icon name="close" class="size-5" />
+                <x-ikon name="close" class="size-5" />
             </button>
         </div>
 
@@ -27,13 +27,15 @@
                     <p class="body-sm mt-2">Pilih camilan favoritmu dulu, nanti ongkirnya dihitung di checkout.</p>
                 </div>
                 <a href="{{ route('products.index') }}" class="button button-primary">
-                    <x-icon name="sparkle" class="size-3" /><span>Lihat camilan</span><x-icon name="sparkle" class="size-3" />
+                    <x-ikon name="sparkle" class="size-3" /><span>Lihat camilan</span><x-ikon name="sparkle" class="size-3" />
                 </a>
             </div>
         @else
             <ul class="flex-1 overflow-y-auto px-6 py-4 divide-y-2 divide-cream-500" role="list">
                 @foreach ($this->quote->lines as $line)
-                    @php($p = $line->product)
+                    @php
+                        $p = $line->product;
+                    @endphp
                     <li class="flex gap-4 py-4" wire:key="baris-{{ $p->id }}">
                         <a href="{{ route('products.show', $p) }}" class="shrink-0 size-20 rounded-2xl bg-cream-500 overflow-hidden">
                             @if ($p->image_url)
@@ -48,9 +50,9 @@
                             <div class="text-sm text-night-sky-300 mt-1">{{ \App\Support\Money::rupiah($line->unitPrice) }} / bungkus</div>
                             <div class="mt-3 flex items-center justify-between gap-3">
                                 <div class="inline-flex items-center rounded-full border-2 border-primary bg-white">
-                                    <button type="button" class="size-9 flex items-center justify-center rounded-full interactive:bg-cream-500" wire:click="decrement({{ $p->id }})" aria-label="Kurangi {{ $p->name }}"><x-icon name="minus" class="size-4" /></button>
+                                    <button type="button" class="size-9 flex items-center justify-center rounded-full interactive:bg-cream-500" wire:click="decrement({{ $p->id }})" aria-label="Kurangi {{ $p->name }}"><x-ikon name="minus" class="size-4" /></button>
                                     <span class="min-w-8 text-center font-bold tabular-nums" aria-live="polite">{{ $line->qty }}</span>
-                                    <button type="button" class="size-9 flex items-center justify-center rounded-full interactive:bg-cream-500" wire:click="increment({{ $p->id }})" aria-label="Tambah {{ $p->name }}"><x-icon name="plus" class="size-4" /></button>
+                                    <button type="button" class="size-9 flex items-center justify-center rounded-full interactive:bg-cream-500" wire:click="increment({{ $p->id }})" aria-label="Tambah {{ $p->name }}"><x-ikon name="plus" class="size-4" /></button>
                                 </div>
                                 <button type="button" class="text-sm underline underline-offset-4 interactive:no-underline" wire:click="remove({{ $p->id }})">Hapus</button>
                             </div>
@@ -66,7 +68,7 @@
                 </div>
                 <p class="text-sm text-night-sky-300">Ongkir dihitung di halaman checkout sesuai alamat dan kurir yang kamu pilih.</p>
                 <a href="{{ route('checkout') }}" class="button button-primary w-full">
-                    <x-icon name="sparkle" class="size-3" /><span>Checkout</span><x-icon name="sparkle" class="size-3" />
+                    <x-ikon name="sparkle" class="size-3" /><span>Checkout</span><x-ikon name="sparkle" class="size-3" />
                 </a>
                 <button type="button" class="block mx-auto text-sm font-medium underline underline-offset-4" x-on:click="open = false">Lanjut belanja</button>
             </div>

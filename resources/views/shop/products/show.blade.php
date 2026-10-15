@@ -72,7 +72,7 @@
                         <ul class="space-y-3">
                             @foreach ($komposisi as $bahan)
                                 <li class="flex items-center gap-4 rounded-2xl bg-cream-200 px-5 py-4 lg:py-5">
-                                    <x-icon name="sparkle" class="size-4 shrink-0 text-accent" />
+                                    <x-ikon name="sparkle" class="size-4 shrink-0 text-accent" />
                                     <span class="text-lg lg:text-xl font-bold leading-tight">{{ \Illuminate\Support\Str::ucfirst($bahan) }}</span>
                                 </li>
                             @endforeach
@@ -118,7 +118,7 @@
                                         <option value="{{ route('products.show', $opsi->slug) }}" @selected($opsi->id === $product->id)>{{ $opsi->name }}</option>
                                     @endforeach
                                 </select>
-                                <x-icon name="chevron-down" class="size-4 absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                                <x-ikon name="chevron-down" class="size-4 absolute right-5 top-1/2 -translate-y-1/2 pointer-events-none" />
                             </div>
                         </div>
                     @endif
@@ -132,18 +132,18 @@
                             <span class="label !mb-0" id="label-jumlah">Jumlah</span>
                             <div class="inline-flex items-center rounded-full border-2 border-primary bg-white" role="group" aria-labelledby="label-jumlah">
                                 <button type="button" class="size-11 flex items-center justify-center rounded-full disabled:opacity-30" x-on:click="qty = Math.max(1, qty - 1)" x-bind:disabled="qty <= 1" aria-label="Kurangi">
-                                    <x-icon name="minus" class="size-4" />
+                                    <x-ikon name="minus" class="size-4" />
                                 </button>
                                 <input type="number" name="qty" min="1" x-bind:max="max" x-model.number="qty" inputmode="numeric" aria-label="Jumlah bungkus"
                                        class="w-12 text-center text-lg font-bold bg-transparent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                        x-on:change="qty = Math.min(max, Math.max(1, parseInt(qty) || 1))" @disabled($habis)>
                                 <button type="button" class="size-11 flex items-center justify-center rounded-full disabled:opacity-30" x-on:click="qty = Math.min(max, qty + 1)" x-bind:disabled="qty >= max" aria-label="Tambah">
-                                    <x-icon name="plus" class="size-4" />
+                                    <x-ikon name="plus" class="size-4" />
                                 </button>
                             </div>
                         </div>
                         <button type="submit" class="button button-primary w-full !py-6" @disabled($habis)>
-                            <x-icon name="plus" class="size-3.5" /><span class="relative z-[1]">{{ $habis ? 'Stok habis' : 'Tambah ke keranjang' }}</span><x-icon name="plus" class="size-3.5" />
+                            <x-ikon name="plus" class="size-3.5" /><span class="relative z-[1]">{{ $habis ? 'Stok habis' : 'Tambah ke keranjang' }}</span><x-ikon name="plus" class="size-3.5" />
                         </button>
                         <p class="text-sm text-center">
                             @if ($habis)
@@ -156,7 +156,7 @@
                         </p>
                     </form>
                     <a href="{{ $waPesan }}" target="_blank" rel="noopener" class="button button-white w-full">
-                        <x-icon name="whatsapp" class="size-5" /><span class="relative z-[1]">Pesan lewat WhatsApp</span>
+                        <x-ikon name="whatsapp" class="size-5" /><span class="relative z-[1]">Pesan lewat WhatsApp</span>
                     </a>
 
                     {{-- accordion (rujukan: Ingredients, Nutrition Facts, Product Testing; garis bawah 1px, ikon plus) --}}
@@ -177,7 +177,7 @@
                                             x-on:click="buka = buka === '{{ $kunci }}' ? null : '{{ $kunci }}'"
                                             x-bind:aria-expanded="buka === '{{ $kunci }}'" aria-controls="panel-{{ $kunci }}">
                                         <span>{{ $judulPanel }}</span>
-                                        <x-icon name="plus" class="size-4 transition-transform duration-200" x-bind:class="buka === '{{ $kunci }}' && 'rotate-45'" />
+                                        <x-ikon name="plus" class="size-4 transition-transform duration-200" x-bind:class="buka === '{{ $kunci }}' && 'rotate-45'" />
                                     </button>
                                 </h2>
                                 <div id="panel-{{ $kunci }}" class="rte body-sm pb-5" x-show="buka === '{{ $kunci }}'" x-collapse x-cloak>
@@ -238,7 +238,7 @@
                     <img src="{{ asset('img/desain/kartu-semua.webp') }}" alt="Aneka camilan Teh Erma Snack dalam kantong zip" loading="lazy" class="absolute inset-0 size-full object-cover">
                 </div>
                 <div class="relative bg-linear-to-r from-gradient-start to-gradient-end px-6 py-12 md:px-12 lg:px-16 flex flex-col justify-center gap-6">
-                    <x-icon name="sparkle" class="size-4 text-white absolute top-8 left-8" />
+                    <x-ikon name="sparkle" class="size-4 text-white absolute top-8 left-8" />
                     <h2 id="judul-kenalan" class="heading-lg">Camilan rumahan, dikemas rapi</h2>
                     <div class="body-lg max-w-lg"><p>{{ \App\Support\Settings::get('store.description') }}</p></div>
                     <div>

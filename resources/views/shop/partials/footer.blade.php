@@ -50,15 +50,15 @@
                 </a>
                 <ul class="flex flex-row flex-wrap justify-center gap-x-3 gap-y-3 my-8" role="list">
                     <li class="size-10 xl:size-9 rounded-full border-2 border-black xl:border-primary bg-accent text-primary interactive:bg-white transition-all duration-200">
-                        <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="flex items-center justify-center size-full"><x-icon name="whatsapp" class="size-6" /><span class="sr-only">WhatsApp</span></a>
+                        <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="flex items-center justify-center size-full"><x-ikon name="whatsapp" class="size-6" /><span class="sr-only">WhatsApp</span></a>
                     </li>
                     <li class="size-10 xl:size-9 rounded-full border-2 border-black xl:border-primary bg-accent text-primary interactive:bg-white transition-all duration-200">
-                        <a href="mailto:{{ $store['email'] }}" class="flex items-center justify-center size-full"><x-icon name="mail" class="size-5" /><span class="sr-only">Email</span></a>
+                        <a href="mailto:{{ $store['email'] }}" class="flex items-center justify-center size-full"><x-ikon name="mail" class="size-5" /><span class="sr-only">Email</span></a>
                     </li>
                     @foreach (['instagram' => 'Instagram', 'tiktok' => 'TikTok', 'facebook' => 'Facebook', 'shopee' => 'Shopee'] as $key => $label)
                         @if (! empty($store['social'][$key]))
                             <li class="size-10 xl:size-9 rounded-full border-2 border-black xl:border-primary bg-accent text-primary interactive:bg-white transition-all duration-200">
-                                <a href="{{ $store['social'][$key] }}" target="_blank" rel="noopener" class="flex items-center justify-center size-full"><x-icon :name="$key" class="size-5" /><span class="sr-only">{{ $label }}</span></a>
+                                <a href="{{ $store['social'][$key] }}" target="_blank" rel="noopener" class="flex items-center justify-center size-full"><x-ikon :name="$key" class="size-5" /><span class="sr-only">{{ $label }}</span></a>
                             </li>
                         @endif
                     @endforeach
@@ -74,7 +74,7 @@
                 <nav class="space-y-2" aria-label="Kebijakan">
                     <ul class="flex flex-wrap justify-center gap-y-4 gap-x-8">
                         @foreach (($footerPages['legal'] ?? []) as $page)
-                            <li><a href="{{ route('page.fixed', $page['slug']) }}" class="text-white hover:text-white/80 focus-visible:text-white/80">{{ $page['title'] }}</a></li>
+                            <li><a href="{{ in_array($page['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $page['slug']) : route('page', $page['slug']) }}" class="text-white hover:text-white/80 focus-visible:text-white/80">{{ $page['title'] }}</a></li>
                         @endforeach
                     </ul>
                 </nav>

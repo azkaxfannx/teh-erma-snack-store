@@ -70,7 +70,7 @@
                     {{-- menu kiri --}}
                     <div class="flex order-1 flex-1">
                         <button type="button" class="relative lg:hidden -ml-2 size-12 p-3 flex flex-col justify-center" aria-label="Buka menu" x-on:click="menu = true" x-bind:aria-expanded="menu">
-                            <x-icon name="menu" class="size-6" />
+                            <x-ikon name="menu" class="size-6" />
                         </button>
                         <nav class="hidden lg:flex lg:items-center lg:-ml-3" aria-label="Menu utama">
                             <ul class="flex list-none p-0 m-0 lg:[&>li]:px-3">
@@ -78,7 +78,7 @@
                                     <button type="button" class="flex items-center gap-2 rounded-full px-3 py-1.5 lg:text-sm xl:text-lg font-medium transition-colors aria-expanded:bg-cream-500"
                                             x-on:click="meganav = !meganav" x-bind:aria-expanded="meganav" aria-controls="meganav-produk">
                                         <span>Produk</span>
-                                        <x-icon name="chevron-down" class="size-3.5 transition-transform duration-200" x-bind:class="meganav && 'rotate-180'" />
+                                        <x-ikon name="chevron-down" class="size-3.5 transition-transform duration-200" x-bind:class="meganav && 'rotate-180'" />
                                     </button>
                                 </li>
                                 <li class="flex min-h-27 items-center leading-none">
@@ -96,12 +96,12 @@
                         <a href="{{ route('order.lookup') }}" class="hidden xl:inline-flex rounded-full px-3 py-1.5 text-lg font-medium">Cek pesanan</a>
                         <button type="button" class="button button-primary-solid hidden lg:inline-flex !tracking-normal !normal-case !py-3 !text-base !font-medium !leading-[.95]"
                                 x-on:click="Livewire.dispatch('cart-open')">
-                            <x-icon name="bag" class="size-5" />
+                            <x-ikon name="bag" class="size-5" />
                             <span>Keranjang</span>
                             <span class="min-w-6 h-6 px-1.5 rounded-full bg-primary text-white text-xs font-bold inline-flex items-center justify-center" x-data="{ n: {{ $cartCount }} }" x-on:cart-count.window="n = $event.detail.count" x-text="n">{{ $cartCount }}</span>
                         </button>
                         <button type="button" class="lg:hidden relative -mr-2 size-12 p-3 flex items-center justify-center" aria-label="Buka keranjang" x-on:click="Livewire.dispatch('cart-open')">
-                            <x-icon name="bag" class="size-6" />
+                            <x-ikon name="bag" class="size-6" />
                             <span class="absolute top-1 right-0.5 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[0.6875rem] font-bold inline-flex items-center justify-center" x-data="{ n: {{ $cartCount }} }" x-on:cart-count.window="n = $event.detail.count" x-text="n" x-show="n > 0">{{ $cartCount }}</span>
                         </button>
                     </div>
@@ -115,7 +115,7 @@
                             <div class="heading-md">Produk kami</div>
                             <p class="body-md pb-4">Keripik, kerupuk, dan aneka snack dari Cilacap. Pilih yang kamu suka, kami kirim ke seluruh Indonesia.</p>
                             <a href="{{ route('products.index') }}" class="button button-primary w-full">
-                                <x-icon name="sparkle" class="size-3" /><span>Lihat semua</span><x-icon name="sparkle" class="size-3" />
+                                <x-ikon name="sparkle" class="size-3" /><span>Lihat semua</span><x-ikon name="sparkle" class="size-3" />
                             </a>
                         </div>
                         <div class="col-span-3 px-8 xl:px-12">
@@ -150,7 +150,7 @@
             {{-- menu HP layar penuh --}}
             <nav class="fixed z-40 inset-0 pt-28 bg-cream-200 overflow-y-auto lg:hidden" aria-label="Menu HP"
                  x-show="menu" x-cloak x-transition.opacity.duration.150ms>
-                <button type="button" class="absolute top-4 left-2 size-12 p-3" aria-label="Tutup menu" x-on:click="menu = false"><x-icon name="close" class="size-6" /></button>
+                <button type="button" class="absolute top-4 left-2 size-12 p-3" aria-label="Tutup menu" x-on:click="menu = false"><x-ikon name="close" class="size-6" /></button>
                 <div class="px-gutter pb-16 divide-y-2 divide-cream-500 space-y-6 *:pb-6">
                     <ul class="space-y-4">
                         <li><a href="{{ route('products.index') }}" class="block py-2 text-xl font-medium leading-7">Semua camilan</a></li>
@@ -168,7 +168,7 @@
                     </ul>
                     <div class="flex flex-col items-start gap-4">
                         <button type="button" class="button button-primary-solid !tracking-tight !normal-case !font-medium !text-base" x-on:click="menu = false; Livewire.dispatch('cart-open')">
-                            <x-icon name="bag" class="size-5" /><span>Lihat keranjang</span>
+                            <x-ikon name="bag" class="size-5" /><span>Lihat keranjang</span>
                         </button>
                     </div>
                 </div>
@@ -188,7 +188,7 @@
     <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener"
        class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
        aria-label="Chat WhatsApp {{ $store['name'] }}">
-        <x-icon name="whatsapp" class="size-8" />
+        <x-ikon name="whatsapp" class="size-8" />
     </a>
 
     @livewireScripts

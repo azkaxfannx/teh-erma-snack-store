@@ -11,13 +11,16 @@
     {{-- 1. HERO: foto penuh, teks rata kiri di bawah (desktop) dan tengah (HP), satu tombol --}}
     <section class="relative bg-primary text-white" aria-label="Sorotan">
         <div class="grid-stack justify-items-end lg:min-h-[min(calc(100svh-9rem),56rem)]">
-            <picture class="contents">
+            {{-- picture harus anak langsung grid-stack (bukan display:contents) supaya menumpuk dengan teks --}}
+            <picture class="block w-full h-full justify-self-stretch">
                 <source media="(min-width: 64rem)" srcset="{{ asset('img/desain/hero-desktop-1600.webp') }} 1600w, {{ asset('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
                 <img src="{{ asset('img/desain/hero-mobile.webp') }}" alt="Kantong camilan Teh Erma Snack berisi kerupuk seblak dan keripik ubi ungu, melayang di latar oranye"
                      width="1536" height="2736" fetchpriority="high"
-                     class="size-full min-h-[37.5rem] lg:min-h-0 object-cover object-center">
+                     class="size-full min-h-[37.5rem] lg:min-h-0 object-cover object-center lg:object-[80%_50%]">
             </picture>
-            <div class="relative z-10 w-full self-end bg-linear-to-t from-black/45 via-black/15 to-transparent lg:bg-linear-to-r lg:from-black/30 lg:via-black/5 lg:to-transparent">
+            {{-- lapisan gelap setinggi hero, gradasi halus tanpa tepi: menjaga kontras teks putih di atas latar oranye --}}
+            <div class="w-full h-full justify-self-stretch pointer-events-none bg-linear-to-t from-black/55 via-black/15 via-45% to-transparent lg:bg-linear-to-r lg:from-black/45 lg:via-black/15 lg:via-40% lg:to-transparent lg:to-60%" aria-hidden="true"></div>
+            <div class="relative z-10 w-full self-end">
                 <div class="px-gutter lg:container grid gap-gutter md:grid-cols-6 lg:grid-cols-12 items-end">
                     <div class="rte md:col-span-full lg:col-span-6 xl:col-span-5 pb-9 py-gutter lg:px-0 text-center lg:text-left space-y-4 lg:space-y-5 md:max-w-3xl md:mx-auto lg:max-w-none lg:mx-0">
                         <h1 class="heading-md uppercase">{{ \App\Support\Settings::get('home.hero_title') }}</h1>
@@ -26,7 +29,7 @@
                         </div>
                         <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col lg:flex-row items-center lg:justify-start">
                             <a href="{{ route('products.index') }}" class="button button-primary">
-                                <x-icon name="sparkle" class="size-3" /><span>{{ \App\Support\Settings::get('home.hero_cta') }}</span><x-icon name="sparkle" class="size-3" />
+                                <x-ikon name="sparkle" class="size-3" /><span>{{ \App\Support\Settings::get('home.hero_cta') }}</span><x-ikon name="sparkle" class="size-3" />
                             </a>
                         </div>
                     </div>
@@ -49,7 +52,7 @@
                 </div>
                 <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col lg:flex-row items-start">
                     <a href="{{ route('products.index') }}" class="button button-primary">
-                        <x-icon name="sparkle" class="size-3" /><span>Lihat semua camilan</span><x-icon name="sparkle" class="size-3" />
+                        <x-ikon name="sparkle" class="size-3" /><span>Lihat semua camilan</span><x-ikon name="sparkle" class="size-3" />
                     </a>
                 </div>
             </div>
@@ -90,10 +93,10 @@
                     </div>
                     <div class="splide__arrows mx-2 flex px-half-gutter justify-between static lg:-mt-6 lg:absolute lg:top-1/2 lg:h-0 lg:inset-x-0">
                         <button type="button" class="splide__arrow splide__arrow--prev relative z-30 transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">
-                            <x-icon name="arrow-left" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                            <x-ikon name="arrow-left" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
                         </button>
                         <button type="button" class="splide__arrow splide__arrow--next relative z-30 transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Berikutnya">
-                            <x-icon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                            <x-ikon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
                         </button>
                     </div>
                 </div>
@@ -117,13 +120,15 @@
                 <div class="col-span-6 lg:col-start-3 lg:col-span-8 xl:col-start-4 xl:col-span-6">
                     <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-row justify-center">
                         @foreach ($categories as $i => $category)
-                            @php($warna = \App\Support\CategoryColor::for($category->slug, $i))
+                            @php
+                                $warna = \App\Support\CategoryColor::for($category->slug, $i);
+                            @endphp
                             <a href="{{ route('products.index', ['kategori' => $category->slug]) }}" class="button button-primary-solid" style="background-color: {{ $warna['hex'] }}">
-                                <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]">{{ $category->name }}</span><x-icon name="sparkle" class="size-3" />
+                                <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">{{ $category->name }}</span><x-ikon name="sparkle" class="size-3" />
                             </a>
                         @endforeach
                         <a href="{{ route('products.index') }}" class="button button-primary-solid" style="background-color: #3bbfad">
-                            <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]">Semua camilan</span><x-icon name="sparkle" class="size-3" />
+                            <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">Semua camilan</span><x-ikon name="sparkle" class="size-3" />
                         </a>
                     </div>
                 </div>
@@ -197,10 +202,10 @@
             <div class="splide -mx-3 lg:-mx-4.5 pb-7.5 md:pb-11.5" data-carousel="kategori" aria-label="Kategori camilan">
                 <div class="splide__arrows mx-2 flex px-half-gutter justify-between absolute top-full inset-x-0">
                     <button type="button" class="splide__arrow splide__arrow--prev transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">
-                        <x-icon name="arrow-left" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                        <x-ikon name="arrow-left" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
                     </button>
                     <button type="button" class="splide__arrow splide__arrow--next transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Berikutnya">
-                        <x-icon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                        <x-ikon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
                     </button>
                 </div>
                 <div class="splide__track !overflow-visible">
@@ -213,7 +218,7 @@
                                     </div>
                                     <span class="absolute bottom-0 inset-x-0 p-5 lg:p-8 text-center z-10 block">
                                         <span class="bg-white text-primary group-interactive:bg-primary group-interactive:text-white transition-colors rounded-full leading-none py-3 px-4 sm:py-4 sm:px-8 inline-flex gap-2 sm:gap-4 items-center justify-center text-sm sm:text-lg font-extrabold tracking-wide uppercase">
-                                            <x-icon name="sparkle" class="size-[13px]" />{{ $kartu['nama'] }}<x-icon name="sparkle" class="size-[13px]" />
+                                            <x-ikon name="sparkle" class="size-[13px]" />{{ $kartu['nama'] }}<x-ikon name="sparkle" class="size-[13px]" />
                                         </span>
                                     </span>
                                 </a>
@@ -257,14 +262,14 @@
                         </div>
                         <div class="border-t-2 border-x-2 border-primary/20 bg-bright-yellow/20 py-3 text-center flex flex-wrap items-center justify-center" role="cell">
                             @if ($web === 'ya')
-                                <span class="size-10 md:size-12 rounded-full bg-accent theme-border flex items-center justify-center"><x-icon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
+                                <span class="size-10 md:size-12 rounded-full bg-accent theme-border flex items-center justify-center"><x-ikon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
                             @else
                                 <span class="body-sm md:body-md lg:body-lg">{{ $web }}</span>
                             @endif
                         </div>
                         <div class="border-t-2 border-primary/20 py-3 text-center flex flex-wrap items-center justify-center" role="cell">
                             @if ($wa === 'ya')
-                                <span class="size-10 md:size-12 rounded-full bg-white theme-border flex items-center justify-center"><x-icon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
+                                <span class="size-10 md:size-12 rounded-full bg-white theme-border flex items-center justify-center"><x-ikon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
                             @else
                                 <span class="body-sm md:body-md lg:body-lg">{{ $wa }}</span>
                             @endif

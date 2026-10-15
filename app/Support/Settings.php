@@ -57,7 +57,7 @@ final class Settings
 
         'soundbox.announce_cash' => false,
 
-        'home.hero_title' => 'Camilan rumahan, renyahnya bikin nambah',
+        'home.hero_title' => 'Renyahnya bikin nambah',
         'home.hero_subtitle' => 'Keripik, kerupuk, dan snack gurih dari Teh Erma di Cilacap, dikemas rapi dan dikirim ke seluruh Indonesia.',
         'home.hero_cta' => 'Belanja sekarang',
         'home.announcement' => null,

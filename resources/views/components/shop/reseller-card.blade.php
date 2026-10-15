@@ -10,7 +10,7 @@
                     <div class="body-md"><p>{{ \App\Support\Settings::get('reseller.summary') }}</p></div>
                     <div class="pt-2">
                         <a href="{{ route('reseller') }}" class="button button-white">
-                            <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]">Daftar reseller</span><x-icon name="sparkle" class="size-3" />
+                            <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">Daftar reseller</span><x-ikon name="sparkle" class="size-3" />
                         </a>
                     </div>
                 </div>

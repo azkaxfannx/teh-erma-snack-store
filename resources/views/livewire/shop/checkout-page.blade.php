@@ -197,10 +197,10 @@
                     @error('agree')<p class="text-sm text-[#b42318]">{{ $message }}</p>@enderror
 
                     <button type="submit" class="button button-primary w-full !py-5" wire:loading.attr="disabled" wire:target="placeOrder">
-                        <x-icon name="sparkle" class="size-3" />
+                        <x-ikon name="sparkle" class="size-3" />
                         <span class="relative z-[1]" wire:loading.remove wire:target="placeOrder">Buat pesanan dan bayar</span>
                         <span class="relative z-[1]" wire:loading wire:target="placeOrder">Memproses...</span>
-                        <x-icon name="sparkle" class="size-3" />
+                        <x-ikon name="sparkle" class="size-3" />
                     </button>
                     <p class="text-xs text-center">Sesudah ini halaman pembayaran Midtrans terbuka: QRIS, virtual account bank, atau e-wallet. Stok kamu kami tahan sampai batas waktu bayar.</p>
                 </div>

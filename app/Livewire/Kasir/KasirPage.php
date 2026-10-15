@@ -28,7 +28,7 @@ use Livewire\Component;
  * Layar kasir tablet: buka shift, pilih produk, bayar tunai atau QRIS dinamis, struk, tutup shift.
  * Langkah layar: 'jual' (grid + keranjang), 'tunai', 'qris', 'lunas', 'tutup'.
  */
-#[Layout('layouts.kasir')]
+#[Layout('components.layouts.kasir')]
 #[Title('Kasir')]
 class KasirPage extends Component
 {

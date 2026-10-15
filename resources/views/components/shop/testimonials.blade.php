@@ -17,7 +17,7 @@
                                     @if ($t->rating)
                                         <p class="flex gap-1 text-accent" aria-label="Nilai {{ $t->rating }} dari 5">
                                             @for ($i = 1; $i <= 5; $i++)
-                                                <x-icon name="sparkle" class="size-4 {{ $i <= $t->rating ? '' : 'opacity-25' }}" />
+                                                <x-ikon name="sparkle" class="size-4 {{ $i <= $t->rating ? '' : 'opacity-25' }}" />
                                             @endfor
                                         </p>
                                     @endif
@@ -38,10 +38,10 @@
                 </div>
                 <div class="splide__arrows flex justify-center gap-4 absolute bottom-0 inset-x-0">
                     <button type="button" class="splide__arrow splide__arrow--prev flex justify-center items-center size-12 rounded-full theme-border bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">
-                        <x-icon name="arrow-left" class="w-[21px] h-[18px]" />
+                        <x-ikon name="arrow-left" class="w-[21px] h-[18px]" />
                     </button>
                     <button type="button" class="splide__arrow splide__arrow--next flex justify-center items-center size-12 rounded-full theme-border bg-accent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Berikutnya">
-                        <x-icon name="arrow-right" class="w-[21px] h-[18px]" />
+                        <x-ikon name="arrow-right" class="w-[21px] h-[18px]" />
                     </button>
                 </div>
             </div>

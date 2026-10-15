@@ -1,0 +1,32 @@
+{{-- Halaman konten (tentang kami, cara pesan, pengiriman, kebijakan). Isi ditulis di panel; token kontak sudah diganti controller. --}}
+@php
+    $lain = collect($footerPages)->flatten(1)->reject(fn ($p) => $p['slug'] === $page->slug)->values();
+@endphp
+<x-layouts.shop :title="$page->title" :description="$page->meta_description ?: $page->excerpt" :canonical="$page->url()">
+    <x-shop.breadcrumb :items="[[$page->title, null]]" />
+
+    <article class="container pb-16 lg:pb-24">
+        <header class="max-w-3xl mx-auto text-center space-y-5 pb-10 lg:pb-14">
+            <h1 class="heading-xl text-balance">{{ $page->title }}</h1>
+            @if ($page->excerpt)
+                <p class="body-lg">{{ $page->excerpt }}</p>
+            @endif
+            <p class="text-xs text-night-sky-300">Terakhir diperbarui {{ $page->updated_at?->translatedFormat('d F Y') }}</p>
+        </header>
+
+        <div class="max-w-3xl mx-auto rte body-md lg:body-lg">
+            {!! $body !!}
+        </div>
+
+        @if ($lain->isNotEmpty())
+            <nav class="max-w-3xl mx-auto mt-14 pt-8 border-t-2 border-cream-500" aria-label="Halaman lain">
+                <p class="label">Halaman lain</p>
+                <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3">
+                    @foreach ($lain as $p)
+                        <li><a href="{{ in_array($p['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $p['slug']) : route('page', $p['slug']) }}" class="font-medium underline underline-offset-4 interactive:no-underline">{{ $p['title'] }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
+        @endif
+    </article>
+</x-layouts.shop>

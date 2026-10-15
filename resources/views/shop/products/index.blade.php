@@ -36,7 +36,7 @@
                             <option value="{{ $cat->slug }}" @selected($activeCategory?->id === $cat->id)>{{ $cat->name }}</option>
                         @endforeach
                     </select>
-                    <x-icon name="chevron-down" class="size-3.5 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <x-ikon name="chevron-down" class="size-3.5 absolute right-0 top-1/2 -translate-y-1/2 pointer-events-none" />
                 </div>
                 <div class="relative">
                     <label for="filter-cari" class="sr-only">Cari camilan</label>
@@ -67,7 +67,7 @@
                 </p>
                 <div class="flex flex-wrap justify-center gap-4 pt-2">
                     <a href="{{ route('products.index') }}" class="button button-primary"><span>Lihat semua camilan</span></a>
-                    <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="button button-white"><x-icon name="whatsapp" class="size-5" /><span>Tanya lewat WhatsApp</span></a>
+                    <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="button button-white"><x-ikon name="whatsapp" class="size-5" /><span>Tanya lewat WhatsApp</span></a>
                 </div>
             </div>
         @else

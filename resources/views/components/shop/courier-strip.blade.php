@@ -12,9 +12,9 @@
 <section class="pt-12 pb-12 overflow-x-hidden" aria-labelledby="{{ $id }}">
     <div class="space-y-4 md:space-y-6 xl:space-y-9">
         <div class="container flex flex-row justify-center items-center gap-4">
-            <x-icon name="sparkle" class="size-[13px] text-accent" />
+            <x-ikon name="sparkle" class="size-[13px] text-accent" />
             <h2 id="{{ $id }}" class="heading-xs lg:heading-2xs relative">{{ $heading }}</h2>
-            <x-icon name="sparkle" class="size-[13px] text-accent" />
+            <x-ikon name="sparkle" class="size-[13px] text-accent" />
         </div>
         <div class="md:container">
             <div class="md:rounded-3xl whitespace-nowrap overflow-hidden flex flex-nowrap bg-accent py-7 md:py-10 marquee-track-30">
@@ -30,7 +30,7 @@
         @if ($pickup)
             <div class="flex justify-center items-center gap-4">
                 <div class="relative">
-                    <div class="size-8 absolute right-full mr-3 top-0 -mt-1 p-0.5 text-primary"><x-icon name="map-pin" class="size-7" /></div>
+                    <div class="size-8 absolute right-full mr-3 top-0 -mt-1 p-0.5 text-primary"><x-ikon name="map-pin" class="size-7" /></div>
                     <a class="button-text-large" href="{{ route('contact') }}">
                         <span class="relative z-[1]">Ambil sendiri di Cilacap</span>
                         <x-wave-underline :width="190" />

@@ -25,7 +25,8 @@ class PageController extends Controller
     {
         return view('shop.faq', [
             'faqs' => Faq::query()->published()->get()->map(function (Faq $faq) {
-                $faq->answer = self::renderTokens($faq->answer);
+                // jawaban FAQ teks biasa: escape dulu, baru token kontak diganti tautan
+                $faq->answer = self::renderTokens(nl2br(e($faq->answer)));
 
                 return $faq;
             }),

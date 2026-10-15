@@ -33,6 +33,10 @@ class KasirAuthController extends Controller
         }
 
         $user = Auth::user();
+        if (! $user->is_active) {
+            Auth::logout();
+            throw ValidationException::withMessages(['email' => 'Akun ini sedang dinonaktifkan. Hubungi pemilik toko.']);
+        }
         if (! $user->canUseKasir()) {
             Auth::logout();
             throw ValidationException::withMessages(['email' => 'Akun ini tidak punya akses kasir.']);
