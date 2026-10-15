@@ -42,6 +42,20 @@ class TerjemahanTest extends TestCase
             ->assertSessionHasErrors(['name' => 'Kolom nama wajib diisi.', 'city' => 'Kolom kota wajib diisi.']);
     }
 
+    public function test_panel_memakai_istilah_password_bukan_kata_sandi(): void
+    {
+        $this->assertSame('Password', __('filament-panels::auth/pages/login.form.password.label'));
+        $this->assertSame('Email atau password salah.', __('filament-panels::auth/pages/login.messages.failed'));
+        $this->assertSame('Password baru', __('filament-panels::auth/pages/edit-profile.form.password.label'));
+        $this->assertSame('Tampilkan password', __('filament-forms::components.text_input.actions.show_password.label'));
+        // override hanya menimpa key yang ditulis; key lain tetap dari terjemahan paket
+        $this->assertSame('Masuk', __('filament-panels::auth/pages/login.form.actions.authenticate.label'));
+
+        $this->get('/admin/login')->assertOk()->assertSee('Password')->assertDontSee('kata sandi')->assertDontSee('Kata sandi');
+        $this->actingAs(\App\Models\User::factory()->owner()->create())
+            ->get('/admin/profile')->assertOk()->assertDontSee('kata sandi')->assertDontSee('Kata sandi');
+    }
+
     public function test_login_kasir_salah_format_email_berbahasa_indonesia(): void
     {
         $this->from('/kasir/masuk')->post('/kasir/masuk', ['email' => 'bukan-email', 'password' => ''])
