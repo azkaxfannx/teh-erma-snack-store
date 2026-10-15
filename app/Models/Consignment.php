@@ -34,4 +34,19 @@ class Consignment extends Model
     {
         return $this->hasMany(ConsignmentItem::class);
     }
+
+    public function isOpen(): bool
+    {
+        return $this->status === 'open';
+    }
+
+    public function totalQty(): int
+    {
+        return (int) $this->items->sum('qty_consigned');
+    }
+
+    public function totalValue(): int
+    {
+        return (int) $this->items->sum(fn (ConsignmentItem $item) => $item->qty_consigned * $item->price);
+    }
 }

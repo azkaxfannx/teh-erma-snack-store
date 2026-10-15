@@ -42,4 +42,46 @@ class CashTransaction extends Model
     {
         return $this->morphTo();
     }
+
+    public function isAutomatic(): bool
+    {
+        return $this->reference_type !== null && $this->reference_id !== null;
+    }
+
+    public function sourceLabel(): ?string
+    {
+        if (! $this->isAutomatic()) {
+            return null;
+        }
+
+        $ref = $this->reference;
+        if (! $ref) {
+            $base = class_basename($this->reference_type);
+
+            return "{$base} #{$this->reference_id}";
+        }
+
+        if ($ref instanceof Payment) {
+            $code = $ref->order?->code ?? ('#'.$ref->order_id);
+
+            return "Pembayaran {$code}";
+        }
+
+        if ($ref instanceof Consignment) {
+            return "Titip jual {$ref->code}";
+        }
+
+        if (isset($ref->code)) {
+            $base = class_basename($ref);
+            $prefix = match ($base) {
+                'Purchase' => 'Belanja',
+                'Order' => 'Pesanan',
+                default => $base,
+            };
+
+            return "{$prefix} {$ref->code}";
+        }
+
+        return class_basename($ref)." #{$ref->id}";
+    }
 }

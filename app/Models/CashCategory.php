@@ -18,4 +18,9 @@ class CashCategory extends Model
     {
         return $this->hasMany(CashTransaction::class);
     }
+
+    public function isUsed(): bool
+    {
+        return $this->transactions()->exists();
+    }
 }
