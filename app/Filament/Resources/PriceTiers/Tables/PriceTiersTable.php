@@ -21,7 +21,7 @@ class PriceTiersTable
     public static function configure(Table $table): Table
     {
         return $table
-            ->description('Harga ini otomatis dipakai di pesanan manual untuk pelanggan bertipe reseller atau agen. Jika ada beberapa aturan yang memenuhi, sistem memilih harga terbaik (termurah) untuk pelanggan.')
+            ->description('Harga ini otomatis dipakai di pesanan manual untuk pelanggan bertipe reseller atau agen. Produk yang punya aturan sendiri hanya memakai aturannya sendiri; aturan "Semua produk" berlaku untuk produk lain. Kalau beberapa aturan minimal belinya terpenuhi, dipakai harga yang paling murah.')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('product')->orderBy('customer_type')->orderBy('product_id')->orderBy('min_qty'))
             ->columns([
                 TextColumn::make('customer_type')

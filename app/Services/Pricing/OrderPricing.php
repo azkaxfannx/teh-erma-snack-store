@@ -82,16 +82,17 @@ class OrderPricing
     {
         $tiers ??= $this->tiersFor($customerType, [$product->id]);
 
+        // Produk yang punya aturan sendiri hanya memakai aturannya sendiri: harga khusus yang ditulis pemilik untuk
+        // produk itu tidak boleh terpotong lagi oleh aturan "semua produk". Di antara aturan yang minimal belinya
+        // terpenuhi, dipakai harga termurah (biasanya tingkat jumlah tertinggi). Tidak pernah lebih mahal dari ecer.
+        $own = $tiers->filter(fn (PriceTier $t): bool => $t->product_id !== null && (int) $t->product_id === $product->id);
+        $rules = $own->isNotEmpty() ? $own : $tiers->filter(fn (PriceTier $t): bool => $t->product_id === null);
+
         $best = (int) $product->price;
-        foreach ($tiers as $tier) {
-            /** @var PriceTier $tier */
-            if ($tier->product_id !== null && $tier->product_id !== $product->id) {
-                continue;
+        foreach ($rules as $tier) {
+            if ($qty >= $tier->min_qty) {
+                $best = min($best, $tier->priceFor($product));
             }
-            if ($qty < $tier->min_qty) {
-                continue;
-            }
-            $best = min($best, $tier->priceFor($product));
         }
 
         return max(0, $best);
