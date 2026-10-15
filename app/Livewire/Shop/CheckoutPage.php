@@ -24,7 +24,7 @@ use Throwable;
  * ringkasan, lalu buat pesanan dan buka pembayaran Midtrans. Pencarian tujuan sengaja lewat tombol Cari (bukan
  * ketik langsung) karena kuota RajaOngkir Starter cuma 100 hit per hari.
  */
-#[Layout('layouts.shop')]
+#[Layout('components.layouts.shop')]
 #[Title('Checkout')]
 class CheckoutPage extends Component
 {
@@ -270,6 +270,6 @@ class CheckoutPage extends Component
     {
         return view('livewire.shop.checkout-page', [
             'pickupEnabled' => (bool) Settings::get('shipping.pickup_enabled', true),
-        ]);
+        ])->layoutData(['noindex' => true]);
     }
 }

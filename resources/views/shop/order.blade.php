@@ -1,0 +1,238 @@
+{{--
+    Status pesanan untuk pembeli tamu. Status SELALU dari database (controller mengecek Status API Midtrans kalau masih
+    menunggu), tidak pernah dari parameter redirect. Tombol bayar membuka popup Snap; sesudah popup ditutup halaman
+    memeriksa status ringan tiap 4 detik selama 2 menit.
+--}}
+@php
+    use App\Enums\OrderStatus;
+    use App\Support\Money;
+    $status = $order->status;
+    $menunggu = $status === OrderStatus::PendingPayment;
+    $batasBayar = $payment?->expires_at ?? $order->payment_due_at;
+    $langkah = [
+        ['Dibayar', $order->paid_at],
+        ['Dikemas', $order->processed_at],
+        $order->fulfillment === \App\Enums\Fulfillment::Pickup ? ['Diambil', $order->completed_at] : ['Dikirim', $order->shipped_at],
+        ['Selesai', $order->completed_at],
+    ];
+    if ($order->fulfillment === \App\Enums\Fulfillment::Pickup) {
+        unset($langkah[3]);
+    }
+    $waTanya = \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau tanya soal pesanan '.$order->code.'.');
+@endphp
+<x-layouts.shop :title="'Pesanan '.$order->code" :noindex="true">
+    @if ($menunggu)
+        <x-slot:head>
+            <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}" defer></script>
+        </x-slot:head>
+    @endif
+
+    <section class="container pt-12 pb-16 lg:pb-24"
+             x-data="pesanan({ payUrl: @js(route('order.pay', [$order->code, $order->access_token])), statusUrl: @js(route('order.status', [$order->code, $order->access_token])), autoOpen: @js($menunggu && $justCreated) })">
+
+        {{-- Kepala status --}}
+        <div class="max-w-3xl mx-auto text-center space-y-4 pb-10">
+            <p class="label">Pesanan {{ $order->code }} &middot; {{ $order->created_at->translatedFormat('d M Y, H.i') }} WIB</p>
+            <h1 class="heading-lg">
+                @switch($status)
+                    @case(OrderStatus::PendingPayment) Tinggal bayar, ya @break
+                    @case(OrderStatus::Paid) Pembayaran diterima @break
+                    @case(OrderStatus::Processing) Pesananmu sedang dikemas @break
+                    @case(OrderStatus::Shipped) Pesananmu dalam perjalanan @break
+                    @case(OrderStatus::Completed) Pesanan selesai. Selamat ngemil! @break
+                    @case(OrderStatus::Cancelled) Pesanan dibatalkan @break
+                    @case(OrderStatus::Returned) Pesanan diretur @break
+                    @default {{ $status->getLabel() }}
+                @endswitch
+            </h1>
+            @if ($justCreated)
+                <p class="body-md rounded-2xl bg-accent-200 px-5 py-3 inline-block">Pesanan sudah tercatat. Simpan link halaman ini untuk cek status kapan saja.</p>
+            @endif
+        </div>
+
+        <div class="grid lg:grid-cols-12 gap-gutter items-start">
+            <div class="lg:col-span-7 space-y-8">
+                {{-- Kotak bayar --}}
+                @if ($menunggu)
+                    <div class="rounded-3xl bg-white theme-border theme-drop-shadow-lg p-6 lg:p-8 space-y-5">
+                        <div class="flex flex-wrap items-baseline justify-between gap-3">
+                            <p class="text-lg font-medium">Total yang dibayar</p>
+                            <p class="text-3xl font-bold tracking-tight">{{ Money::rupiah($order->total) }}</p>
+                        </div>
+                        @if ($batasBayar)
+                            <p class="text-sm">Bayar sebelum <strong>{{ $batasBayar->translatedFormat('d M Y, H.i') }} WIB</strong>. Lewat dari itu pesanan batal otomatis dan stok dilepas.</p>
+                        @endif
+                        @if ($payment?->va_number)
+                            <div class="rounded-2xl bg-cream-200 p-4 flex items-center justify-between gap-4" x-data="{ disalin: false }">
+                                <div>
+                                    <p class="label !mb-1">{{ $payment->channelLabel() }}</p>
+                                    <p class="text-xl font-bold tracking-wider tabular-nums">{{ $payment->va_number }}</p>
+                                </div>
+                                <button type="button" class="button button-white button-sm" x-on:click="navigator.clipboard.writeText(@js($payment->va_number)); disalin = true; setTimeout(() => disalin = false, 2000)">
+                                    <span x-text="disalin ? 'Tersalin' : 'Salin'">Salin</span>
+                                </button>
+                            </div>
+                        @endif
+                        <button type="button" class="button button-primary w-full !py-5" x-on:click="bayar()" x-bind:disabled="memuat">
+                            <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]" x-text="memuat ? 'Membuka pembayaran...' : 'Bayar sekarang'">Bayar sekarang</span><x-icon name="sparkle" class="size-3" />
+                        </button>
+                        <p class="text-sm text-[#b42318]" x-show="pesan" x-text="pesan" role="alert" x-cloak></p>
+                        <p class="text-sm text-center" x-show="memantau" x-cloak role="status">Mengecek status pembayaran...</p>
+                        <p class="text-xs text-center">Pembayaran diproses Midtrans: QRIS, virtual account bank, atau e-wallet. Sudah bayar tapi status belum berubah? Tunggu sebentar lalu muat ulang halaman ini.</p>
+                    </div>
+                @endif
+
+                {{-- Progres --}}
+                @if ($status->isPaidLike())
+                    <ol class="grid grid-cols-{{ count($langkah) }} gap-2" aria-label="Progres pesanan">
+                        @foreach (array_values($langkah) as $i => [$nama, $waktu])
+                            <li class="text-center space-y-2">
+                                <span class="mx-auto size-10 rounded-full theme-border flex items-center justify-center {{ $waktu ? 'bg-accent' : 'bg-white opacity-40' }}">
+                                    @if ($waktu)<x-icon name="check" class="size-5" />@else<span class="font-bold">{{ $i + 1 }}</span>@endif
+                                </span>
+                                <span class="block text-sm font-bold">{{ $nama }}</span>
+                                <span class="block text-xs text-night-sky-300">{{ $waktu?->translatedFormat('d M, H.i') ?? 'belum' }}</span>
+                            </li>
+                        @endforeach
+                    </ol>
+                @endif
+
+                @if ($order->tracking_number)
+                    <div class="rounded-3xl bg-cream-500 p-6 flex flex-wrap items-center justify-between gap-4" x-data="{ disalin: false }">
+                        <div>
+                            <p class="label !mb-1">Nomor resi {{ $order->courier_name }} {{ $order->courier_service }}</p>
+                            <p class="text-xl font-bold tracking-wide">{{ $order->tracking_number }}</p>
+                        </div>
+                        <button type="button" class="button button-white button-sm" x-on:click="navigator.clipboard.writeText(@js($order->tracking_number)); disalin = true; setTimeout(() => disalin = false, 2000)">
+                            <span x-text="disalin ? 'Tersalin' : 'Salin resi'">Salin resi</span>
+                        </button>
+                    </div>
+                @endif
+
+                @if ($status === OrderStatus::Cancelled)
+                    <div class="rounded-3xl bg-cream-500 p-6 space-y-2">
+                        @if ($order->cancel_reason)<p><strong>Alasan:</strong> {{ $order->cancel_reason }}</p>@endif
+                        @if ($paidPayment)
+                            <p>Pembayaranmu sudah kami terima, jadi dananya kami kembalikan sesuai <a href="{{ route('page.fixed', 'kebijakan-pengembalian') }}" class="font-bold underline">Kebijakan Pengembalian</a>.</p>
+                        @else
+                            <p>Belum ada pembayaran yang masuk untuk pesanan ini. Mau pesan lagi? <a href="{{ route('products.index') }}" class="font-bold underline">Lihat camilan</a>.</p>
+                        @endif
+                    </div>
+                @endif
+
+                {{-- Barang --}}
+                <div class="space-y-4">
+                    <h2 class="heading-xs">Isi pesanan</h2>
+                    <ul class="divide-y-2 divide-cream-500 border-y-2 border-cream-500">
+                        @foreach ($order->items as $item)
+                            <li class="flex items-center gap-4 py-4">
+                                <span class="shrink-0 size-16 rounded-xl bg-cream-500 overflow-hidden">
+                                    @if ($item->product?->image_url)<img src="{{ $item->product->image_url }}" alt="" class="size-full object-cover" loading="lazy">@endif
+                                </span>
+                                <span class="flex-1 min-w-0">
+                                    <span class="block font-bold leading-tight">{{ $item->name }}</span>
+                                    <span class="block text-sm text-night-sky-300">{{ $item->qty }} x {{ Money::rupiah($item->price) }}</span>
+                                </span>
+                                <span class="font-bold whitespace-nowrap">{{ Money::rupiah($item->line_total) }}</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                    <dl class="space-y-2 text-sm max-w-sm ml-auto">
+                        <div class="flex justify-between"><dt>Subtotal</dt><dd class="font-bold">{{ Money::rupiah($order->subtotal) }}</dd></div>
+                        <div class="flex justify-between"><dt>Ongkir</dt><dd class="font-bold">{{ Money::rupiah($order->shipping_cost) }}</dd></div>
+                        @if ($order->discount > 0)<div class="flex justify-between"><dt>Potongan</dt><dd class="font-bold">-{{ Money::rupiah($order->discount) }}</dd></div>@endif
+                        <div class="flex justify-between border-t-2 border-cream-500 pt-2 text-lg"><dt class="font-bold">Total</dt><dd class="font-bold">{{ Money::rupiah($order->total) }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <aside class="lg:col-span-5 space-y-6">
+                <div class="rounded-3xl bg-cream-500 p-6 lg:p-8 space-y-4 text-sm">
+                    @if ($order->fulfillment === \App\Enums\Fulfillment::Pickup)
+                        <div>
+                            <p class="label !mb-1">Ambil sendiri di</p>
+                            <p class="font-medium">{{ $store['address'] }}</p>
+                            @if ($store['hours'])<p>Jam buka: {{ $store['hours'] }}</p>@endif
+                            <p class="mt-2">Tunjukkan nomor pesanan <strong>{{ $order->code }}</strong> saat mengambil.</p>
+                        </div>
+                    @else
+                        <div>
+                            <p class="label !mb-1">Dikirim ke</p>
+                            <p class="font-bold">{{ $order->recipient_name }} &middot; {{ \App\Support\Phone::display($order->recipient_phone) }}</p>
+                            <p>{{ $order->fullAddress() }}</p>
+                        </div>
+                        <div>
+                            <p class="label !mb-1">Kurir</p>
+                            <p>{{ trim($order->courier_name.' '.$order->courier_service) ?: strtoupper((string) $order->courier_code) }}@if ($order->courier_etd), estimasi {{ $order->courier_etd }}@endif</p>
+                        </div>
+                    @endif
+                    @if ($paidPayment)
+                        <div>
+                            <p class="label !mb-1">Dibayar lewat</p>
+                            <p>{{ $paidPayment->channelLabel() }} &middot; {{ $paidPayment->paid_at?->translatedFormat('d M Y, H.i') }}</p>
+                        </div>
+                    @endif
+                    @if ($order->notes)
+                        <div><p class="label !mb-1">Catatanmu</p><p>{{ $order->notes }}</p></div>
+                    @endif
+                </div>
+                <a href="{{ $waTanya }}" target="_blank" rel="noopener" class="button button-white w-full">
+                    <x-icon name="whatsapp" class="size-5" /><span class="relative z-[1]">Tanya soal pesanan ini</span>
+                </a>
+            </aside>
+        </div>
+    </section>
+
+    <x-slot:scripts>
+        <script>
+            document.addEventListener('alpine:init', () => {
+                Alpine.data('pesanan', ({ payUrl, statusUrl, autoOpen }) => ({
+                    memuat: false,
+                    memantau: false,
+                    pesan: '',
+                    init() {
+                        if (autoOpen) {
+                            // tunggu snap.js selesai dimuat (script defer)
+                            const coba = (n) => (window.snap ? this.bayar() : n > 0 && setTimeout(() => coba(n - 1), 300));
+                            coba(20);
+                        }
+                    },
+                    async bayar() {
+                        this.memuat = true;
+                        this.pesan = '';
+                        try {
+                            const res = await fetch(payUrl, { method: 'POST', headers: { 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || @js(csrf_token()), Accept: 'application/json' } });
+                            const data = await res.json();
+                            if (!data.ok) throw new Error(data.message || 'Pembayaran belum bisa dibuka.');
+                            if (!window.snap) { window.location.href = data.redirect_url; return; }
+                            window.snap.pay(data.token, {
+                                onSuccess: () => this.pantau(),
+                                onPending: () => this.pantau(),
+                                onError: () => { this.pesan = 'Pembayaran gagal diproses. Coba lagi atau pilih cara bayar lain.'; },
+                                onClose: () => this.pantau(),
+                            });
+                        } catch (e) {
+                            this.pesan = e.message;
+                        } finally {
+                            this.memuat = false;
+                        }
+                    },
+                    pantau() {
+                        if (this.memantau) return;
+                        this.memantau = true;
+                        let sisa = 30;
+                        const cek = async () => {
+                            try {
+                                const res = await fetch(statusUrl, { headers: { Accept: 'application/json' } });
+                                const data = await res.json();
+                                if (data.status !== 'pending_payment') { window.location.reload(); return; }
+                            } catch (e) {}
+                            if (--sisa > 0) setTimeout(cek, 4000); else this.memantau = false;
+                        };
+                        cek();
+                    },
+                }));
+            });
+        </script>
+    </x-slot:scripts>
+</x-layouts.shop>

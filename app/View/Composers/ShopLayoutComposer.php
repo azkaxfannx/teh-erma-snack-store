@@ -1,0 +1,60 @@
+<?php
+
+namespace App\View\Composers;
+
+use App\Models\Category;
+use App\Models\Page;
+use App\Models\Product;
+use App\Support\Cart;
+use App\Support\Money;
+use App\Support\Phone;
+use App\Support\Settings;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\View\View;
+
+/** Data bersama untuk layout toko: menu, favorit di meganav, footer, kontak, jumlah keranjang. */
+class ShopLayoutComposer
+{
+    public function compose(View $view): void
+    {
+        $shared = Cache::remember('shop.layout.v1', now()->addMinutes(10), function (): array {
+            $products = Product::query()->visible()->get(['id', 'name', 'slug', 'image', 'price', 'is_featured', 'sort_order']);
+            $prices = $products->pluck('price')->unique();
+
+            return [
+                'navCategories' => Category::query()->active()->get(['id', 'name', 'slug'])->toArray(),
+                'navFavorites' => $products->where('is_featured', true)->take(3)->map(fn (Product $p) => [
+                    'name' => $p->name, 'slug' => $p->slug, 'image' => $p->image_url, 'price' => $p->price,
+                ])->values()->all(),
+                'footerPages' => Page::query()->published()->get(['slug', 'title', 'footer_group'])->groupBy('footer_group')->toArray(),
+                'singlePrice' => $prices->count() === 1 ? (int) $prices->first() : null,
+            ];
+        });
+
+        $wa = Settings::whatsapp();
+        $view->with([
+            'store' => [
+                'name' => Settings::storeName(),
+                'tagline' => (string) Settings::get('store.tagline'),
+                'email' => (string) Settings::get('store.email'),
+                'wa' => $wa,
+                'waDisplay' => Phone::display($wa),
+                'waLink' => Phone::waLink($wa, 'Halo '.Settings::storeName().', saya mau tanya soal camilan.'),
+                'address' => Settings::fullAddress(),
+                'hours' => Settings::get('store.opening_hours'),
+                'social' => array_filter(Settings::group('social')),
+            ],
+            'announcement' => Settings::get('home.announcement')
+                ?: ($shared['singlePrice'] ? 'Semua camilan '.Money::rupiah($shared['singlePrice']).' per bungkus. Bayar pakai QRIS, transfer bank, atau e-wallet.' : 'Bayar pakai QRIS, transfer bank, atau e-wallet.'),
+            'navCategories' => $shared['navCategories'],
+            'navFavorites' => $shared['navFavorites'],
+            'footerPages' => $shared['footerPages'],
+            'cartCount' => Cart::count(),
+        ]);
+    }
+
+    public static function forget(): void
+    {
+        Cache::forget('shop.layout.v1');
+    }
+}

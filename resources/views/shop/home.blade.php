@@ -1,0 +1,309 @@
+{{--
+    Beranda. Urutan, ukuran, jarak, dan perilaku tiap section mengikuti beranda lesserevil.com (bedah 16 Okt 2026,
+    docs/desain-rujukan.md). Isi diganti fakta toko sendiri; bukti sosial milik rujukan (logo jaringan ritel,
+    klaim organik) tidak disalin, bentuk section-nya diisi hal yang benar tentang toko ini.
+--}}
+@php
+    $allowNegative = (bool) \App\Support\Settings::get('stock.allow_negative', false);
+@endphp
+<x-layouts.shop :description="\App\Support\Settings::get('store.description')">
+
+    {{-- 1. HERO: foto penuh, teks rata kiri di bawah (desktop) dan tengah (HP), satu tombol --}}
+    <section class="relative bg-primary text-white" aria-label="Sorotan">
+        <div class="grid-stack justify-items-end lg:min-h-[min(calc(100svh-9rem),56rem)]">
+            <picture class="contents">
+                <source media="(min-width: 64rem)" srcset="{{ asset('img/desain/hero-desktop-1600.webp') }} 1600w, {{ asset('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
+                <img src="{{ asset('img/desain/hero-mobile.webp') }}" alt="Kantong camilan Teh Erma Snack berisi kerupuk seblak dan keripik ubi ungu, melayang di latar oranye"
+                     width="1536" height="2736" fetchpriority="high"
+                     class="size-full min-h-[37.5rem] lg:min-h-0 object-cover object-center">
+            </picture>
+            <div class="relative z-10 w-full self-end bg-linear-to-t from-black/45 via-black/15 to-transparent lg:bg-linear-to-r lg:from-black/30 lg:via-black/5 lg:to-transparent">
+                <div class="px-gutter lg:container grid gap-gutter md:grid-cols-6 lg:grid-cols-12 items-end">
+                    <div class="rte md:col-span-full lg:col-span-6 xl:col-span-5 pb-9 py-gutter lg:px-0 text-center lg:text-left space-y-4 lg:space-y-5 md:max-w-3xl md:mx-auto lg:max-w-none lg:mx-0">
+                        <h1 class="heading-md uppercase">{{ \App\Support\Settings::get('home.hero_title') }}</h1>
+                        <div class="body-md lg:body-xl">
+                            <p>{{ \App\Support\Settings::get('home.hero_subtitle') }}</p>
+                        </div>
+                        <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col lg:flex-row items-center lg:justify-start">
+                            <a href="{{ route('products.index') }}" class="button button-primary">
+                                <x-icon name="sparkle" class="size-3" /><span>{{ \App\Support\Settings::get('home.hero_cta') }}</span><x-icon name="sparkle" class="size-3" />
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 2. Pita berjalan --}}
+    <x-marquee />
+
+    {{-- 3. Carousel produk dengan kolom judul (rujukan: "Healthier-for-you snacks you'll love") --}}
+    <section class="pt-8 pb-12 md:pt-12 md:pb-12 overflow-x-hidden" aria-labelledby="judul-favorit">
+        <div class="container relative z-10 grid grid-cols-1 gap-y-9 lg:gap-gutter lg:grid-cols-12">
+            <div class="rte relative z-10 text-center flex flex-col items-center justify-center lg:text-left lg:block lg:col-span-4 lg:self-center">
+                <div class="hidden lg:block -z-[1] absolute inset-y-0 -right-gutter mr-2 w-screen bg-cream-200 pointer-events-none" role="presentation"></div>
+                <h2 id="judul-favorit" class="heading-md relative">Camilan yang bikin nagih</h2>
+                <div class="body-lg relative">
+                    <p>Keripik, kerupuk, dan aneka snack gurih buat teman ngeteh, bekal, atau stok jualan. Pilih, masukkan keranjang, kami kirim.</p>
+                </div>
+                <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col lg:flex-row items-start">
+                    <a href="{{ route('products.index') }}" class="button button-primary">
+                        <x-icon name="sparkle" class="size-3" /><span>Lihat semua camilan</span><x-icon name="sparkle" class="size-3" />
+                    </a>
+                </div>
+            </div>
+            <div class="lg:col-span-8 z-0">
+                <div class="splide -mx-2 pb-4" data-carousel="produk" aria-label="Daftar camilan">
+                    <div class="splide__track !overflow-visible mb-5 lg:mb-0">
+                        <ul class="splide__list">
+                            @foreach ($products as $product)
+                                <li class="splide__slide flex">
+                                    <div class="px-2 flex flex-col w-full">
+                                        <div class="relative bg-cream-500 rounded-3xl group p-4 lg:p-6 border-2 border-transparent overflow-hidden transition interactive:theme-border interactive:theme-drop-shadow-lg interactive:bg-white flex-1 w-full flex flex-col">
+                                            <a class="absolute inset-0 z-20 rounded-3xl" href="{{ route('products.show', $product) }}" aria-label="{{ $product->name }}"></a>
+                                            <figure>
+                                                <div class="aspect-[1/1.25] rounded-2xl relative -m-4 p-4 lg:-m-6 lg:p-6 xl:-m-8 xl:p-8">
+                                                    <span class="block w-full absolute top-0 inset-x-0 p-24 aspect-square" aria-hidden="true">
+                                                        <span class="rounded-full block size-full bg-accent blur-[4rem] opacity-0 group-interactive:opacity-100 transition-opacity duration-300"></span>
+                                                    </span>
+                                                    @if ($product->image_url)
+                                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" width="1200" height="1200" loading="lazy"
+                                                             class="block size-full object-contain object-center relative z-10 rounded-2xl mix-blend-multiply">
+                                                    @endif
+                                                </div>
+                                            </figure>
+                                            <div class="flex justify-between gap-4 pt-4 xl:pt-5 xl:gap-6 mt-auto">
+                                                <div class="flex flex-col gap-1 xl:gap-2.5">
+                                                    <h3 class="heading-xs font-bold">{{ $product->name }}</h3>
+                                                    @if ($product->tagline)
+                                                        <p class="body-sm xl:body-md">{{ $product->tagline }}</p>
+                                                    @endif
+                                                    <p class="body-md font-bold">{{ \App\Support\Money::rupiah($product->price) }}</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            @endforeach
+                        </ul>
+                    </div>
+                    <div class="splide__arrows mx-2 flex px-half-gutter justify-between static lg:-mt-6 lg:absolute lg:top-1/2 lg:h-0 lg:inset-x-0">
+                        <button type="button" class="splide__arrow splide__arrow--prev relative z-30 transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">
+                            <x-icon name="arrow-left" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                        </button>
+                        <button type="button" class="splide__arrow splide__arrow--next relative z-30 transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Berikutnya">
+                            <x-icon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 4. Strip kurir --}}
+    <x-shop.courier-strip />
+
+    {{-- 5. Pill kategori dengan potongan camilan melayang (rujukan: "Curb your cravings by giving in to them") --}}
+    <section class="overflow-hidden relative pt-18 pb-34 md:pt-20 md:pb-20" aria-labelledby="judul-kategori">
+        <div class="md:container px-gutter relative">
+            <div class="relative grid grid-cols-6 gap-gutter xl:gap-y-10 lg:grid-cols-12 py-8">
+                <div class="col-span-6 lg:col-start-3 lg:col-span-8 text-center space-y-6">
+                    <h2 id="judul-kategori" class="heading-2xl relative">Ngemil apa hari ini? Pilih sesukamu</h2>
+                    <div class="hidden md:block md:mt-8 lg:mt-12 xl:mt-17.5">
+                        <div class="body-lg relative"><p>Jelajahi kategori</p></div>
+                    </div>
+                </div>
+                <div class="col-span-6 lg:col-start-3 lg:col-span-8 xl:col-start-4 xl:col-span-6">
+                    <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-row justify-center">
+                        @foreach ($categories as $i => $category)
+                            @php($warna = \App\Support\CategoryColor::for($category->slug, $i))
+                            <a href="{{ route('products.index', ['kategori' => $category->slug]) }}" class="button button-primary-solid" style="background-color: {{ $warna['hex'] }}">
+                                <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]">{{ $category->name }}</span><x-icon name="sparkle" class="size-3" />
+                            </a>
+                        @endforeach
+                        <a href="{{ route('products.index') }}" class="button button-primary-solid" style="background-color: #3bbfad">
+                            <x-icon name="sparkle" class="size-3" /><span class="relative z-[1]">Semua camilan</span><x-icon name="sparkle" class="size-3" />
+                        </a>
+                    </div>
+                </div>
+                <div class="bg-white rounded-[100%] size-full absolute -z-[1] blur-[150px]" aria-hidden="true"></div>
+            </div>
+            {{-- tujuh aset melayang: posisi, ukuran, rotasi, dan durasi sama dengan rujukan --}}
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] top-[5%] max-w-[65px] md:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto -rotate-15" src="{{ asset('img/desain/potongan-tahu-bulat.webp') }}" alt="" loading="lazy">
+            </div>
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] top-[3%] max-w-[70px] md:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-keciput.webp') }}" alt="" loading="lazy">
+            </div>
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex -left-6 bottom-[35%] max-w-[75px]" style="--animation-duration: 11000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-ketempling.webp') }}" alt="" loading="lazy">
+            </div>
+            <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex right-[5%] top-[40%] max-w-[95px] max-h-[95px] min-[1380px]:max-w-[125px] min-[1380px]:max-h-[125px] min-[1380px]:right-[2%] min-[1380px]:top-[45%]" style="--animation-duration: 6000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto -rotate-35" src="{{ asset('img/desain/potongan-kerupuk-kulit.webp') }}" alt="" loading="lazy">
+            </div>
+            <div class="pointer-events-none animate-drift absolute -z-[1] hidden min-[1380px]:flex left-[7%] top-[45%] max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-kondang.webp') }}" alt="" loading="lazy">
+            </div>
+            <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex left-[12%] bottom-12 max-w-[55px]" style="--animation-duration: 7000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-potato-stik.webp') }}" alt="" loading="lazy">
+            </div>
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[12%] bottom-12 max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
+                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-tahu-bulat.webp') }}" alt="" loading="lazy">
+            </div>
+        </div>
+    </section>
+
+    {{-- 6. Kartu misi bergradasi (rujukan: "Snack clean, live bold.") --}}
+    <section class="py-12" aria-label="Tentang Teh Erma">
+        <div class="md:container relative px-0 md:px-6 lg:px-[36px]">
+            <div class="relative md:rounded-3xl overflow-hidden w-full xl:w-10/12 mx-auto" style="background: linear-gradient(90deg, rgba(255, 163, 0, 1), rgba(201, 139, 219, 1) 100%);">
+                <div class="rte flex flex-col text-center items-center mx-auto py-12 px-6 md:px-0 gap-y-7 md:max-w-[75%] relative z-10">
+                    <span class="inline-block tag-sm">Camilan gurih dari Cilacap</span>
+                    <div class="body-2xl relative">
+                        <p>Kami ingin camilan enak gampang didapat: dikemas rapi dalam kantong zip yang bisa ditutup lagi, bisa dipesan dari HP, dan dikirim ke mana pun di Indonesia.</p>
+                    </div>
+                    <x-wave-underline :width="157" />
+                </div>
+            </div>
+            <div class="pointer-events-none animate-drift absolute top-full -mt-30 -left-12 lg:top-1/2 lg:-mt-24 xl:-mt-49 w-56 h-58.5 xl:w-92 xl:h-98 z-20" aria-hidden="true">
+                <div class="rotate-[-13.45deg] aspect-[92/98] relative">
+                    <img class="object-contain block w-full h-auto relative z-10" src="{{ asset('img/desain/maskot-kantong.webp') }}" alt="" loading="lazy">
+                    <div class="absolute inset-0 bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 7. Carousel kategori berfoto (rujukan: "Snacks that satisfy") --}}
+    @php
+        $kartuKategori = $categories->map(fn ($c) => [
+            'nama' => $c->name,
+            'url' => route('products.index', ['kategori' => $c->slug]),
+            'gambar' => asset('img/desain/kartu-'.match ($c->slug) { 'keripik' => 'keripik', 'kerupuk' => 'kerupuk', default => 'aneka' }.'.webp'),
+        ])->push(['nama' => 'Semua camilan', 'url' => route('products.index'), 'gambar' => asset('img/desain/kartu-semua.webp')]);
+    @endphp
+    <section class="w-full overflow-hidden" aria-labelledby="judul-pilih">
+        <div class="relative container py-14 space-y-8">
+            <div class="relative z-10">
+                <div class="space-y-4 md:space-y-0 flex flex-col items-center justify-center text-center md:text-left md:flex-row md:justify-between md:items-center">
+                    <h2 id="judul-pilih" class="heading-md relative">Pilih kesukaanmu</h2>
+                    <a class="button-text-large" href="{{ route('products.index') }}">
+                        <span class="relative z-[1]">Lihat semua camilan</span>
+                        <x-wave-underline :width="159" />
+                    </a>
+                </div>
+            </div>
+            <div class="splide -mx-3 lg:-mx-4.5 pb-7.5 md:pb-11.5" data-carousel="kategori" aria-label="Kategori camilan">
+                <div class="splide__arrows mx-2 flex px-half-gutter justify-between absolute top-full inset-x-0">
+                    <button type="button" class="splide__arrow splide__arrow--prev transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">
+                        <x-icon name="arrow-left" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                    </button>
+                    <button type="button" class="splide__arrow splide__arrow--next transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Berikutnya">
+                        <x-icon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
+                    </button>
+                </div>
+                <div class="splide__track !overflow-visible">
+                    <ul class="splide__list">
+                        @foreach ($kartuKategori as $kartu)
+                            <li class="splide__slide px-3 lg:px-4.5">
+                                <a href="{{ $kartu['url'] }}" class="block relative group theme-drop-shadow-lg rounded-3xl aspect-[1/1.288]">
+                                    <div class="absolute overflow-hidden inset-0 rounded-3xl theme-border bg-cream-500">
+                                        <img src="{{ $kartu['gambar'] }}" alt="" loading="lazy" class="size-full object-cover object-center transition-transform duration-250 group-interactive:scale-115 group-interactive:rotate-4 rounded-2xl">
+                                    </div>
+                                    <span class="absolute bottom-0 inset-x-0 p-5 lg:p-8 text-center z-10 block">
+                                        <span class="bg-white text-primary group-interactive:bg-primary group-interactive:text-white transition-colors rounded-full leading-none py-3 px-4 sm:py-4 sm:px-8 inline-flex gap-2 sm:gap-4 items-center justify-center text-sm sm:text-lg font-extrabold tracking-wide uppercase">
+                                            <x-icon name="sparkle" class="size-[13px]" />{{ $kartu['nama'] }}<x-icon name="sparkle" class="size-[13px]" />
+                                        </span>
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 8. Tabel banding (rujukan: "How we snack up"; banding dengan merek lain diganti banding dua cara pesan di toko ini) --}}
+    @php
+        $baris = [
+            ['Harga sama untuk semua cara pesan', 'ya', 'ya'],
+            ['Ongkir langsung terlihat', 'ya', 'Dihitung admin'],
+            ['Bayar QRIS, transfer bank, e-wallet', 'ya', 'Transfer manual'],
+            ['Status dan resi bisa dicek sendiri', 'ya', 'Lewat chat'],
+            ['Bisa tanya-tanya dulu', 'Tombol WhatsApp', 'ya'],
+        ];
+    @endphp
+    <section class="py-16 md:py-18" aria-labelledby="judul-banding">
+        <div class="md:container px-gutter xl:grid xl:grid-cols-12 gap-gutter">
+            <div class="xl:col-start-2 col-span-10">
+                <div class="w-full lg:w-2/3 xl:w-1/2 xl:max-w-124 mx-auto text-center space-y-4 pb-16 md:pb-18">
+                    <div class="max-w-72 mx-auto md:max-w-full">
+                        <h2 id="judul-banding" class="heading-lg relative">Pesan lewat web atau WhatsApp?</h2>
+                    </div>
+                    <div class="body-lg relative"><p>Dua-duanya bisa dan harganya sama. Ini bedanya, supaya kamu pilih yang paling enak.</p></div>
+                </div>
+                <div class="-mx-gutter md:mx-0 grid grid-cols-[1.5fr_1.2fr_1.2fr] sm:grid-cols-3 *:p-2 md:*:p-4 lg:*:p-5.5" role="table" aria-label="Banding cara pesan">
+                    <div role="columnheader"><span class="sr-only">Hal</span></div>
+                    <div class="bg-bright-yellow/20 border-x-2 border-primary/20 text-center flex flex-col items-center justify-center gap-1 font-bold py-3 rounded-t-2xl" role="columnheader">
+                        <img src="{{ asset('img/logo-96.png') }}" alt="" class="size-12 md:size-16 rounded-full">
+                        <span class="text-sm md:text-base">Pesan di web</span>
+                    </div>
+                    <div class="text-center flex items-center justify-center flex-col body-xl font-bold py-3 !leading-snug" role="columnheader">Pesan lewat WhatsApp</div>
+                    @foreach ($baris as [$hal, $web, $wa])
+                        <div class="border-t-2 border-primary/20 py-3 body-lg md:body-xl font-bold flex flex-wrap justify-center items-start flex-col" role="rowheader">
+                            <div class="ml-gutter md:ml-0">{{ $hal }}</div>
+                        </div>
+                        <div class="border-t-2 border-x-2 border-primary/20 bg-bright-yellow/20 py-3 text-center flex flex-wrap items-center justify-center" role="cell">
+                            @if ($web === 'ya')
+                                <span class="size-10 md:size-12 rounded-full bg-accent theme-border flex items-center justify-center"><x-icon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
+                            @else
+                                <span class="body-sm md:body-md lg:body-lg">{{ $web }}</span>
+                            @endif
+                        </div>
+                        <div class="border-t-2 border-primary/20 py-3 text-center flex flex-wrap items-center justify-center" role="cell">
+                            @if ($wa === 'ya')
+                                <span class="size-10 md:size-12 rounded-full bg-white theme-border flex items-center justify-center"><x-icon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
+                            @else
+                                <span class="body-sm md:body-md lg:body-lg">{{ $wa }}</span>
+                            @endif
+                        </div>
+                    @endforeach
+                    <div class="border-t-2 border-primary/20 min-h-8" role="presentation"></div>
+                    <div class="border-t-2 border-x-2 border-primary/20 bg-bright-yellow/20 py-3 text-center min-h-8 rounded-b-2xl" role="presentation"></div>
+                    <div class="border-t-2 border-primary/20 min-h-8" role="presentation"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {{-- 9. Section foto dan teks berlatar lavender (rujukan: "Healthier. Tastier. Hard to put down-ier.") --}}
+    <section class="pt-12 pb-12" aria-labelledby="judul-split">
+        <div class="md:container">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-gutter md:rounded-3xl overflow-hidden lg:min-h-[37.5rem]" style="background: #DDB6E3;">
+                <div class="relative lg:order-2 overflow-hidden bg-black lg:rounded-3xl">
+                    <img src="{{ asset('img/desain/split-keranjang.webp') }}" alt="Kantong-kantong camilan Teh Erma Snack di dalam keranjang rotan" loading="lazy" width="1600" height="1600" class="object-cover size-full">
+                </div>
+                <div class="flex flex-col justify-center items-center space-y-6 py-8 xl:pt-16 xl:pb-18 px-gutter relative z-0">
+                    <div class="lg:max-w-125 xl:max-w-138 rte">
+                        <h2 id="judul-split" class="heading-lg-alt relative">Renyah. Gurih. Bikin nambah.</h2>
+                        <div class="relative rte">
+                            <p>Teh Erma Snack menyiapkan aneka camilan kering dari Cilacap: keripik, kerupuk, dan snack gurih untuk teman ngeteh, bekal sekolah, oleh-oleh, atau stok jualan.</p>
+                        </div>
+                        <ul class="space-y-2">
+                            <li>Dikemas dalam kantong zip yang bisa ditutup lagi</li>
+                            <li>Ongkir dan pilihan kurir terlihat sebelum bayar</li>
+                            <li>Melayani pesanan eceran dan reseller</li>
+                        </ul>
+                        <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col items-start">
+                            <a href="{{ route('page.fixed', 'tentang-kami') }}" class="button button-white">
+                                <span class="relative z-[1]">Tentang kami</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</x-layouts.shop>
