@@ -50,6 +50,11 @@ class Production extends Model
         return $this->hasMany(ProductionItem::class);
     }
 
+    public function lots(): HasMany
+    {
+        return $this->hasMany(StockLot::class);
+    }
+
     public function isPosted(): bool
     {
         return $this->status === 'posted';
