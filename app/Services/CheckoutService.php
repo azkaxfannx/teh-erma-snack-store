@@ -183,7 +183,7 @@ class CheckoutService
         }
 
         $attempt = (int) $order->payments()->count() + 1;
-        $reference = $order->code.'-'.$attempt;
+        $reference = OrderCode::midtransReference($order->code, $attempt);
         $items = $this->midtransItems($order);
 
         $sum = array_sum(array_map(fn (array $i): int => $i['price'] * $i['quantity'], $items));

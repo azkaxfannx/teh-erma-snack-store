@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Order;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Nomor pesanan TES-YYMMDD-NNNN, urut per hari. Dua pesanan yang dibuat di milidetik yang sama bisa berebut
@@ -27,6 +28,16 @@ final class OrderCode
         $n = $last ? ((int) substr($last, strlen($prefix))) + 1 : 1;
 
         return $prefix.str_pad((string) $n, 4, '0', STR_PAD_LEFT);
+    }
+
+    /**
+     * order_id Midtrans: nomor pesanan, nomor percobaan, lalu 5 karakter acak. Bagian acak wajib ada karena Midtrans
+     * menolak order_id yang pernah dipakai di merchant itu, sedangkan nomor pesanan mulai lagi dari 0001 tiap hari dan
+     * sesudah database di-reset, dan database lokal serta production memakai merchant sandbox yang sama.
+     */
+    public static function midtransReference(string $orderCode, int $attempt): string
+    {
+        return $orderCode.'-'.$attempt.'-'.Str::upper(Str::random(5));
     }
 
     /**

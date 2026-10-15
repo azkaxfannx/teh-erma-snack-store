@@ -156,7 +156,7 @@ class PosService
         $this->stock->reserve($order);
 
         $attempt = (int) $order->payments()->count() + 1;
-        $reference = $order->code.'-'.$attempt;
+        $reference = OrderCode::midtransReference($order->code, $attempt);
         $minutes = max(15, (int) config('midtrans.qris_expiry_minutes', 15));
 
         try {

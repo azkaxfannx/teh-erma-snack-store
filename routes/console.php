@@ -2,7 +2,8 @@
 
 use Illuminate\Support\Facades\Schedule;
 
-// Di VPS Windows, Task Scheduler menjalankan `php artisan schedule:run` tiap menit (lihat scripts/deploy).
+// Di VPS Windows, task TehErmaSnack-Scheduler menjalankan `php artisan schedule:run` tiap menit
+// (scripts/server/pasang-scheduler.ps1 di root repo).
 Schedule::command('toko:sinkron-pembayaran')->everyFiveMinutes()->withoutOverlapping(10);
 
 // Antrean (notifikasi lonceng admin) tanpa proses yang hidup terus: diproses tiap menit lalu berhenti.

@@ -127,7 +127,7 @@ class PaymentFlowTest extends TestCase
 
         $payment = app(CheckoutService::class)->startSnapPayment($order);
 
-        $this->assertSame($order->code.'-1', $payment->reference);
+        $this->assertMatchesRegularExpression('/^'.preg_quote($order->code, '/').'-1-[A-Z0-9]{5}$/', $payment->reference);
         $this->assertSame('snap-token-uji', $payment->snap_token);
         Http::assertSent(function (Request $request) use ($order): bool {
             if (! str_contains($request->url(), 'snap/v1/transactions')) {
