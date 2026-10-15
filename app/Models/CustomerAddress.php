@@ -21,4 +21,21 @@ class CustomerAddress extends Model
     {
         return $this->belongsTo(Customer::class);
     }
+
+    protected static function booted(): void
+    {
+        static::saving(function (CustomerAddress $address): void {
+            if ($address->is_default && $address->customer_id) {
+                $query = static::query()
+                    ->where('customer_id', $address->customer_id)
+                    ->where('is_default', true);
+
+                if ($address->exists) {
+                    $query->whereKeyNot($address->getKey());
+                }
+
+                $query->update(['is_default' => false]);
+            }
+        });
+    }
 }
