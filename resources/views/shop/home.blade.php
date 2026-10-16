@@ -10,8 +10,11 @@
 
     {{-- 1. HERO: foto penuh, teks rata kiri di bawah (desktop) dan tengah (HP), satu tombol --}}
     <section class="relative bg-primary text-white" aria-label="Sorotan">
-        {{-- tinggi = layar dikurangi header dan pita, seperti rujukan (641 px di HP 390x844, 756 px di 1440x900) --}}
-        <div class="relative grid-stack justify-items-end h-[max(32rem,calc(100svh-12.6875rem))] lg:h-auto lg:min-h-[min(calc(100svh-9rem),56rem)]">
+        {{-- tinggi persis rumus hero rujukan (CSS variable LesserEvil, dibaca 16 Okt 2026): di bawah 1024 px = tinggi foto HP
+             mereka (rasio 1261/767 = 164.41vw) dijepit 600 px sampai 100vh - 144 px; mulai 1024 px = min(57vw, 100vh - 144 px).
+             Rumus lama (100svh - 203 px) cuma cocok di 390 dan 1440: 697 lawan 756 px di 768, 756 lawan 584 px di 1024
+             (alat/rujukan/bedah-section.mjs). min-h, bukan h: teks yang lebih tinggi tetap memanjangkan hero, tidak meluber --}}
+        <div class="relative grid-stack justify-items-end min-h-[max(600px,min(164.41vw,calc(100vh-144px)))] lg:min-h-[min(57vw,calc(100vh-144px))]">
             {{-- foto dan lapisan gelap absolut: tinggi hero ditentukan rumus layar, bukan tinggi asli foto --}}
             <picture class="absolute inset-0 block">
                 <source media="(min-width: 64rem)" srcset="{{ \App\Support\Aset::url('img/desain/hero-desktop-1600.webp') }} 1600w, {{ \App\Support\Aset::url('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
@@ -109,6 +112,10 @@
                             <x-ikon name="arrow-right" class="w-[21px] h-[18px] lg:w-[25px] lg:h-[21px]" />
                         </button>
                     </div>
+                    {{-- ruang ul.splide__pagination rujukan (16 px, sesudah panah seperti urutan DOM mereka). Titik rujukan 0x0 px:
+                         tidak terlihat tapi tetap bisa di-focus keyboard, cacat aksesibilitas yang tidak disalin; cukup ruangnya.
+                         Tanpa ruang ini kolom judul dan penutupnya 16 px lebih pendek (alat/rujukan/bedah-section.mjs, 16 Okt 2026) --}}
+                    <div class="h-4" aria-hidden="true"></div>
                 </div>
             </div>
         </div>
@@ -118,7 +125,9 @@
     <x-shop.courier-strip />
 
     {{-- 5. Pill kategori dengan potongan camilan melayang (rujukan: "Curb your cravings by giving in to them") --}}
-    <section class="overflow-hidden relative pt-18 pb-34 md:pt-20 md:pb-20" aria-labelledby="judul-kategori">
+    {{-- padding per breakpoint = CSS variable section rujukan: HP 4.5/8.5rem, tablet 5/5rem, desktop 2/6rem (nilai desktop
+         dulu terlewat, jadi di 1024 ke atas 80/80 px lawan 32/96 px) --}}
+    <section class="overflow-hidden relative pt-18 pb-34 md:pt-20 md:pb-20 lg:pt-8 lg:pb-24" aria-labelledby="judul-kategori">
         <div class="md:container px-gutter relative">
             <div class="relative grid grid-cols-6 gap-gutter xl:gap-y-10 lg:grid-cols-12 py-8">
                 <div class="col-span-6 lg:col-start-3 lg:col-span-8 text-center space-y-6">
@@ -128,7 +137,9 @@
                     </div>
                 </div>
                 <div class="col-span-6 lg:col-start-3 lg:col-span-8 xl:col-start-4 xl:col-span-6">
-                    <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-row justify-center">
+                    {{-- tanpa pt: kelas rujukan rte:pt-2 lg:rte:pt-4 hanya berlaku di dalam .rte, dan grup pill ini di luar .rte
+                         (rujukan terukur padding 0; salinan lama pt-2 lg:pt-4 menambah 16 px) --}}
+                    <div class="flex gap-4 lg:gap-6 flex-wrap flex-row justify-center">
                         @foreach ($categories as $i => $category)
                             @php
                                 $warna = \App\Support\CategoryColor::for($category->slug, $i);
@@ -180,7 +191,8 @@
                 {{-- pb-32 di HP: maskot yang menyeberang ke section berikut berhenti di ruang kosong ini, bukan di atas baris
                      terakhir paragraf (paragraf Indonesia lebih panjang dari rujukan; audit 16 Okt 2026) --}}
                 <div class="rte flex flex-col text-center items-center mx-auto pt-12 pb-32 md:pb-12 px-6 md:px-0 gap-y-7 md:max-w-[75%] relative z-10">
-                    <span class="inline-block tag-sm">Camilan gurih dari Cilacap</span>
+                    {{-- dibungkus div blok seperti div.shopify-block rujukan: line box 24 px, bukan 18 px span langsung di flex --}}
+                    <div><span class="inline-block tag-sm">Camilan gurih dari Cilacap</span></div>
                     <div class="body-2xl relative">
                         <p>Kami ingin camilan enak gampang didapat: dikemas rapi dalam kantong zip yang bisa ditutup lagi, bisa dipesan dari HP, dan dikirim ke mana pun di Indonesia.</p>
                     </div>
@@ -249,6 +261,8 @@
                         @endforeach
                     </div>
                 </div>
+                {{-- ruang ul.splide__pagination rujukan (16 px), lihat carousel produk di atas --}}
+                <div class="h-4" aria-hidden="true"></div>
             </div>
         </div>
     </section>
@@ -278,7 +292,13 @@
                     <div class="col-span-3 grid grid-cols-subgrid *:p-2 md:*:p-4 lg:*:p-5.5" role="row">
                     <div role="columnheader"><span class="sr-only">Hal</span></div>
                     <div class="bg-bright-yellow/20 border-x-2 border-primary/20 text-center flex flex-col items-center justify-center gap-1 font-bold py-3 rounded-t-2xl" role="columnheader">
-                        <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" loading="lazy" class="size-12 md:size-16 rounded-full">
+                        {{-- tiga bintang kecil di sekitar logo seperti header kolom rujukan (dekorasi, aria-hidden) --}}
+                        <span class="relative inline-block">
+                            <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" loading="lazy" class="size-12 md:size-16 rounded-full">
+                            <x-ikon name="sparkle" class="absolute size-3 md:size-4 -top-1 -right-5 md:-right-7 text-bright-orange" />
+                            <x-ikon name="sparkle" class="absolute size-2 md:size-2.5 top-6 md:top-8 -right-7 md:-right-10 text-bright-orange" />
+                            <x-ikon name="sparkle" class="absolute size-2 md:size-2.5 top-8 md:top-10 -left-6 md:-left-9 text-bright-orange" />
+                        </span>
                         <span class="text-sm md:text-base">Pesan di web</span>
                     </div>
                     <div class="text-center flex items-center justify-center flex-col body-xl font-bold py-3 !leading-snug" role="columnheader">Pesan lewat WhatsApp</div>
@@ -290,14 +310,15 @@
                         </div>
                         <div class="border-t-2 border-x-2 border-primary/20 bg-bright-yellow/20 py-3 text-center flex flex-wrap items-center justify-center" role="cell">
                             @if ($web === 'ya')
-                                <span class="size-10 md:size-12 rounded-full bg-accent theme-border flex items-center justify-center"><x-ikon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
+                                {{-- ilustrasi jempol 50x54 seperti ikon tabel rujukan (dulu lingkaran centang 48 px; baris jadi 100 px seperti rujukan) --}}
+                                <span class="flex"><x-shop.jempol class="w-10 h-11 md:w-12.5 md:h-13.5" /><span class="sr-only">Ya</span></span>
                             @else
                                 <span class="body-sm md:body-md lg:body-lg">{{ $web }}</span>
                             @endif
                         </div>
                         <div class="border-t-2 border-primary/20 py-3 text-center flex flex-wrap items-center justify-center" role="cell">
                             @if ($wa === 'ya')
-                                <span class="size-10 md:size-12 rounded-full bg-white theme-border flex items-center justify-center"><x-ikon name="check" class="size-6" /><span class="sr-only">Ya</span></span>
+                                <span class="flex"><x-shop.jempol redup class="w-10 h-11 md:w-12.5 md:h-13.5" /><span class="sr-only">Ya</span></span>
                             @else
                                 <span class="body-sm md:body-md lg:body-lg">{{ $wa }}</span>
                             @endif
@@ -315,9 +336,11 @@
     </section>
 
     {{-- 9. Section foto dan teks berlatar lavender (rujukan: "Healthier. Tastier. Hard to put down-ier.") --}}
-    <section class="pt-12 pb-12" aria-labelledby="judul-split">
+    {{-- padding bawah desktop 4rem dan tinggi minimal 813 px = CSS variable section rujukan (--padding-bottom-desktop,
+         --min-height); dulu 3rem dan 600 px, jadi section 762 lawan 925 px di 1440 --}}
+    <section class="pt-12 pb-12 lg:pb-16" aria-labelledby="judul-split">
         <div class="md:container">
-            <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-gutter md:rounded-3xl overflow-hidden lg:min-h-[37.5rem]" style="background: #DDB6E3;">
+            <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-gutter md:rounded-3xl overflow-hidden lg:min-h-[813px]" style="background: #DDB6E3;">
                 <div class="relative lg:order-2 overflow-hidden bg-black lg:rounded-3xl">
                     <img src="{{ \App\Support\Aset::url('img/desain/split-keranjang-800.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/split-keranjang.webp', [800, 1200], 1600) }}"
                          sizes="(min-width: 1024px) 50vw, 100vw" alt="Kantong-kantong camilan Teh Erma Snack di dalam keranjang rotan" loading="lazy" width="1600" height="1600" class="object-cover size-full">

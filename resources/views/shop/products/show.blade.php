@@ -27,11 +27,15 @@
 
     <x-shop.breadcrumb :items="[['Produk', route('products.index')], ...($product->category ? [[$product->category->name, route('categories.show', $product->category)]] : []), [$product->name, null]]" />
 
-    {{-- wadah 1304 px di 1440 seperti blok produk rujukan (gutter 68 px) --}}
-    <section class="container xl:px-[4.25rem] pb-12 lg:pb-16" aria-label="{{ $product->name }}">
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-y-8 lg:gap-x-gutter">
+    {{-- kelas blok produk rujukan persis (div.product, dibedah ulang 16 Okt 2026 malam): px-gutter lg:container, grid 1 kolom
+         di HP (galeri DULU, lalu judul dan form), 2 kolom mulai 768, 12 kolom mulai 1280 (galeri 7, form 4, kolom 12
+         kosong). Port lama memakai wadah 1304 px, lebar wadah yang paling sering muncul di halaman itu, bukan lebar blok
+         produknya (1368 px), dan di HP menaruh foto di bawah form. Tanpa padding bawah seperti section produk rujukan (0/0):
+         jarak ke baris ikon cukup padding atas section itu (48 px HP, 96 px desktop) --}}
+    <section aria-label="{{ $product->name }}">
+        <div class="px-gutter lg:container gap-gutter grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12">
             {{-- KIRI: galeri --}}
-            <div class="lg:col-span-7 space-y-gutter order-2 lg:order-1">
+            <div class="xl:col-span-7 relative space-y-gutter">
                 <div class="flex justify-center rounded-[1.25rem] overflow-hidden">
                     @if ($product->image_url)
                         <img src="{{ $product->image_url }}" alt="{{ $product->name }}, kemasan kantong zip Teh Erma Snack" width="1200" height="1200" fetchpriority="high"
@@ -64,9 +68,9 @@
                 @endif
             </div>
 
-            {{-- KANAN: info dan beli (lengket saat galeri digulir di desktop) --}}
-            <div class="lg:col-start-8 lg:col-span-5 xl:col-start-8 xl:col-span-4 xl:pl-6 order-1 lg:order-2">
-                <div class="lg:sticky lg:top-8 space-y-6" x-data="{ qty: {{ $habis ? 0 : 1 }}, max: {{ $maxQty }} }">
+            {{-- KANAN: info dan beli, lengket saat galeri digulir mulai 768 (kelas .product-form-section rujukan) --}}
+            <div class="md:self-start md:sticky md:pl-1 md:inset-x-0 md:top-0 xl:col-span-4">
+                <div class="space-y-4 lg:space-y-6" x-data="{ qty: {{ $habis ? 0 : 1 }}, max: {{ $maxQty }} }">
                     <div class="space-y-4">
                         @if ($product->category)
                             <a href="{{ route('categories.show', $product->category) }}" class="tag {{ $warna['tag'] }} inline-flex items-center rounded-full px-3 min-h-[1.625rem] text-[0.625rem] font-semibold">{{ $product->category->name }}</a>
@@ -142,8 +146,10 @@
                         <x-ikon name="whatsapp" class="size-5" /><span class="relative z-[1]">Pesan lewat WhatsApp</span>
                     </a>
 
-                    {{-- accordion (rujukan: Ingredients, Nutrition Facts, Product Testing; garis bawah 1px, ikon plus) --}}
-                    <div class="divide-y divide-primary/20 border-y border-primary/20" x-data="{ buka: null }">
+                    {{-- accordion, rule rujukan (main-kb69Fjcd.css, dibaca 16 Okt 2026): tiap item garis BAWAH 1px warna teks 20
+                         persen, item berikutnya margin-top -1.25rem di atas jarak 24px (celah 4px), TANPA garis di atas item
+                         pertama, judul 16px tebal 400. Dulu divide-y + border-y: garis atas ekstra, jarak 57 lawan 61px --}}
+                    <div class="space-y-1" x-data="{ buka: null }">
                         @php
                             $panel = [];
                             if ($komposisi->isNotEmpty() || $alergen->isNotEmpty() || $product->may_contain) {
@@ -154,16 +160,20 @@
                             $panel['bayar'] = 'Pembayaran';
                         @endphp
                         @foreach ($panel as $kunci => $judulPanel)
-                            <div>
+                            <div class="border-b border-primary/20">
                                 <h2>
-                                    <button type="button" class="w-full flex items-center justify-between py-4 text-left text-base font-medium"
+                                    <button type="button" class="w-full flex items-center justify-between py-4 text-left text-base"
                                             x-on:click="buka = buka === '{{ $kunci }}' ? null : '{{ $kunci }}'"
                                             x-bind:aria-expanded="buka === '{{ $kunci }}'" aria-controls="panel-{{ $kunci }}">
                                         <span>{{ $judulPanel }}</span>
-                                        <x-ikon name="plus" class="size-4 transition-transform duration-200" x-bind:class="buka === '{{ $kunci }}' && 'rotate-45'" />
+                                        {{-- seperti rujukan: "+" saat tertutup, "-" saat terbuka (dulu plus diputar jadi silang) --}}
+                                        <x-ikon name="plus" class="size-4" x-show="buka !== '{{ $kunci }}'" />
+                                        <x-ikon name="minus" class="size-4" x-show="buka === '{{ $kunci }}'" x-cloak />
                                     </button>
                                 </h2>
-                                <div id="panel-{{ $kunci }}" class="rte body-sm pb-5" x-show="buka === '{{ $kunci }}'" x-collapse x-cloak>
+                                {{-- isi di kotak bertepi seperti isi akordeon rujukan (pb-4 > border border-cream-900 rounded-2xl p-4 text-sm) --}}
+                                <div id="panel-{{ $kunci }}" class="pb-4" x-show="buka === '{{ $kunci }}'" x-collapse x-cloak>
+                                    <div class="rte border border-cream-900 rounded-2xl p-4 text-sm">
                                     @switch($kunci)
                                         @case('komposisi')
                                             @if ($komposisi->isNotEmpty())<p><strong>Komposisi:</strong> {{ $product->ingredients }}</p>@endif
@@ -188,6 +198,7 @@
                                             <p><a href="{{ route('page.fixed', 'cara-pesan') }}">Lihat cara pesan</a></p>
                                             @break
                                     @endswitch
+                                    </div>
                                 </div>
                             </div>
                         @endforeach

@@ -3,8 +3,10 @@
     // Ikon garis sederhana yang digambar sendiri (bukan salinan aset rujukan). fill/stroke ikut currentColor.
     $paths = [
         'sparkle' => ['fill', 'M6.5 0c.6 3.6 2.9 5.9 6.5 6.5-3.6.6-5.9 2.9-6.5 6.5C5.9 9.4 3.6 7.1 0 6.5 3.6 5.9 5.9 3.6 6.5 0z', '0 0 13 13'],
-        'arrow-right' => ['stroke', 'M4 12h15m-6-6 6 6-6 6', '0 0 24 24'],
-        'arrow-left' => ['stroke', 'M20 12H5m6-6-6 6 6 6', '0 0 24 24'],
+        // panah carousel: proporsi panah rujukan (kotak 22x20, batang hampir selebar kotak, kepala siku 90 derajat, ujung
+        // tajam), digambar ulang sebagai garis 1.9 unit. Versi lama (0 0 24 24, ujung bulat) tampil 16 px lawan 25 px rujukan
+        'arrow-right' => ['siku', 'M.27 9.83H20.43M11.88 1.28l8.55 8.55-8.55 8.55', '0 0 22 20'],
+        'arrow-left' => ['siku', 'M21.73 9.83H1.57M10.12 1.28 1.57 9.83l8.55 8.55', '0 0 22 20'],
         'arrow-up' => ['stroke', 'M12 20V5m-6 6 6-6 6 6', '0 0 24 24'],
         'chevron-down' => ['stroke', 'm6 9 6 6 6-6', '0 0 24 24'],
         'chevron-right' => ['stroke', 'm9 6 6 6-6 6', '0 0 24 24'],
@@ -38,6 +40,6 @@
     [$mode, $d, $vb] = $paths[$name] ?? $paths['info'];
 @endphp
 <svg {{ $attributes->merge(['class' => $class]) }} viewBox="{{ $vb }}" aria-hidden="true" focusable="false"
-    @if ($mode === 'fill') fill="currentColor" @else fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" @endif>
+    @if ($mode === 'fill') fill="currentColor" @elseif ($mode === 'siku') fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="butt" stroke-linejoin="miter" @else fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" @endif>
     <path d="{{ $d }}" />
 </svg>

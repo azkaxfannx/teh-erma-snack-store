@@ -19,17 +19,18 @@
                 <div class="col-span-full lg:col-span-8 xl:col-span-5 lg:col-start-4 xl:col-start-3">
                     {{-- h2: di halaman tanpa h2 (keranjang, cek pesanan, kontak) h3 di sini meloncati level heading --}}
                     <h2 class="font-bold text-2xl lg:text-[1.875rem] mb-3">Mau jualan camilan Teh Erma?</h2>
-                    <p class="mb-5">Kami menerima reseller dari kota mana pun. Tinggalkan nomor WhatsApp, admin akan menghubungimu dengan daftar harga dan syaratnya.</p>
+                    <p class="mb-7">Kami menerima reseller dari kota mana pun. Tinggalkan nomor WhatsApp, admin akan menghubungimu dengan daftar harga dan syaratnya.</p>
                     {{-- jalan pintas ke form reseller: nomor ini hanya mengisi kolom WhatsApp di sana (boleh kosong), jadi tanpa
                          penanda; tanda wajibnya ada di form reseller --}}
                     {{-- ukuran dan posisi disalin dari form newsletter footer rujukan yang diukur (alat/rujukan/bedah-form-baris.mjs,
-                         16 Okt 2026): kolom 64 px tepi 1 px, label pb 6 px, tombol 56 px SEGARIS tepi bawah dengan kolom
+                         16 Okt 2026): jarak teks ke form 28 px, label 25 px total (line-height 19 + pb 6), kolom 64 px tepi
+                         1 px, tombol 56 px SEGARIS tepi bawah dengan kolom
                          (align-self flex-end), jarak 14/15 px; di HP tombol turun dan selebar kolom. Dulu tombol self-start
                          menempel ke atas LABEL, 28 px lebih tinggi dari tengah kolom (heuristic STANDAR BJ, gate sebaris di
                          alat/uji/audit-section.mjs) --}}
                     <form action="{{ route('reseller') }}" method="get" class="flex flex-col sm:flex-row gap-3.5 sm:gap-[15px]">
                         <label class="flex-1 min-w-0">
-                            <span class="block font-bold leading-[25px] pb-1.5">Nomor WhatsApp</span>
+                            <span class="block font-bold leading-[19px] pb-1.5">Nomor WhatsApp</span>
                             <input type="tel" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" class="field !rounded-2xl !border !border-cream-900 h-16 !py-0" data-penanda="pintasan">
                         </label>
                         <button type="submit" class="button button-primary-solid !rounded-[82px] !py-[1.125rem] !px-11 !text-base !leading-none w-full sm:w-auto sm:self-end">Daftar</button>

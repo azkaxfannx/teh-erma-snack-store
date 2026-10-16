@@ -188,7 +188,7 @@
                         <div class="col-span-3 pr-12 space-y-4">
                             <div class="heading-md">Produk kami</div>
                             <p class="body-md pb-4">Keripik, kerupuk, dan aneka snack dari Cilacap. Pilih yang kamu suka, kami kirim ke seluruh Indonesia.</p>
-                            <a href="{{ route('products.index') }}" class="button button-primary w-full">
+                            <a href="{{ route('products.index') }}" class="button button-primary w-full meganav-content-button">
                                 <x-ikon name="sparkle" class="size-3" /><span>Lihat semua</span><x-ikon name="sparkle" class="size-3" />
                             </a>
                         </div>

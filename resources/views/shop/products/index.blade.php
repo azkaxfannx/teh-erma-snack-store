@@ -19,9 +19,16 @@
 
     <x-shop.breadcrumb :items="$remah" />
 
-    {{-- Judul (rujukan: h1 96px/700 di tengah, pita 339px dengan padding 48/48, tanpa paragraf; deskripsi cukup di meta) --}}
+    {{-- Judul (rujukan: h1 96px/700 di tengah, padding 48/48, lalu subjudul body-xl 22px berjarak 32px; dibedah ulang 16 Okt
+         2026 malam, bedah pertama siang itu belum memuat subjudul). Subjudul kategori = deskripsi isian owner kalau pendek,
+         selain itu satu kalimat umum tanpa klaim angka --}}
+    @php
+        $deskripsiKategori = trim(strip_tags((string) $activeCategory?->description));
+        $subjudul = $deskripsiKategori !== '' && mb_strlen($deskripsiKategori) <= 140 ? $deskripsiKategori : 'Temukan camilan favoritmu, lalu pesan langsung dari sini.';
+    @endphp
     <section class="container py-12 text-center">
         <h1 class="heading-display max-w-4xl mx-auto text-balance">{{ $activeCategory?->name ?? 'Camilan gurih dari Cilacap' }}</h1>
+        <p class="body-xl relative mt-8 max-w-3xl mx-auto text-balance">{{ $subjudul }}</p>
     </section>
 
     {{-- Bilah filter dan grid (rujukan: pilihan filter berjajar, jumlah hasil di kanan). Kata cari menyaring kartu di
@@ -80,7 +87,8 @@
                 </div>
             </div>
             @if ($products->isNotEmpty())
-                <ul class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 md:gap-x-gutter gap-y-10 lg:gap-y-14">
+                {{-- kelas grid rujukan persis (.collection-products): jarak baris 32/40/60 px di HP/sm/md ke atas --}}
+                <ul class="grid grid-cols-2 lg:grid-cols-3 gap-x-4 sm:gap-gutter gap-y-8 sm:gap-y-10 md:gap-y-15">
                     @foreach ($products as $product)
                         <li class="flex" x-show="cocok({{ $product->id }})" @unless (in_array($product->id, $cocok, true)) style="display: none" @endunless>
                             <x-shop.product-card :product="$product" :available="$available[$product->id] ?? null" :allow-negative="$allowNegative" heading-tag="h3" class="w-full" />

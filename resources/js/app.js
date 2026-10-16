@@ -55,7 +55,9 @@ window.bersihkanGalat = (el) => {
 /*
  * Carousel toko. Konfigurasi disalin dari opsi Splide yang terukur di lesserevil.com (bedah 16 Okt 2026):
  * produk = 1 kartu + intip 2rem di HP, 2 kartu mulai 640px; kategori = 1/2/3 kartu dengan intip yang mengecil.
- * Panah memakai markup .splide__arrows di Blade, titik halaman dimatikan seperti rujukan.
+ * Panah memakai markup .splide__arrows di Blade. Titik halaman dimatikan: di rujukan titiknya 0x0 px (tidak terlihat, tapi
+ * tetap bisa di-focus keyboard, jadi tidak disalin), sedangkan ul-nya memakan 16 px; ruang itu diganti div h-4 aria-hidden
+ * di Blade supaya panah dan tinggi section sama dengan rujukan (bedah 16 Okt 2026).
  */
 const CAROUSEL = {
     produk: {
