@@ -15,16 +15,22 @@ use Illuminate\View\View;
 /** Data bersama untuk layout toko: menu, favorit di meganav, footer, kontak, jumlah keranjang. */
 class ShopLayoutComposer
 {
+    /** Naikkan versinya tiap bentuk data berubah, supaya cache lama di server tidak dipakai dengan bentuk baru. */
+    private const KUNCI = 'shop.layout.v2';
+
     public function compose(View $view): void
     {
-        $shared = Cache::remember('shop.layout.v1', now()->addMinutes(10), function (): array {
-            $products = Product::query()->visible()->get(['id', 'name', 'slug', 'image', 'price', 'is_featured', 'sort_order']);
+        $shared = Cache::remember(self::KUNCI, now()->addMinutes(10), function (): array {
+            $products = Product::query()->visible()->with('category:id,name')
+                ->get(['id', 'category_id', 'name', 'slug', 'image', 'price', 'is_featured', 'sort_order']);
             $prices = $products->pluck('price')->unique();
 
             return [
                 'navCategories' => Category::query()->active()->get(['id', 'name', 'slug'])->toArray(),
+                // kategori untuk pill kartu favorit meganav (rujukan: pill di bawah gambar produk)
                 'navFavorites' => $products->where('is_featured', true)->take(3)->map(fn (Product $p) => [
                     'name' => $p->name, 'slug' => $p->slug, 'image' => $p->thumbUrl(), 'price' => $p->price,
+                    'category' => $p->category?->name,
                 ])->values()->all(),
                 'footerPages' => Page::query()->published()->get(['slug', 'title', 'footer_group'])->groupBy('footer_group')->toArray(),
                 'singlePrice' => $prices->count() === 1 ? (int) $prices->first() : null,
@@ -56,6 +62,6 @@ class ShopLayoutComposer
 
     public static function forget(): void
     {
-        Cache::forget('shop.layout.v1');
+        Cache::forget(self::KUNCI);
     }
 }

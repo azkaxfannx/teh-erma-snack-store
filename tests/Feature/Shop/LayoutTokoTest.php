@@ -52,7 +52,7 @@ class LayoutTokoTest extends TestCase
         $this->assertStringContainsString('aria-label="Buka keranjang, 3 bungkus"', $html);
         $this->assertStringNotContainsString('aria-label="Keunggulan"', $html);
         $this->assertStringContainsString('aria-label="Jeda pita berjalan"', $html);
-        $this->assertStringContainsString('<aside aria-label="Chat WhatsApp">', $html);
+        $this->assertStringContainsString('<aside aria-label="Chat WhatsApp"', $html);
     }
 
     /** Tombol kembali ke atas (heuristic STANDAR BG) ada di semua halaman toko, termasuk yang ber-Livewire. */
@@ -70,5 +70,25 @@ class LayoutTokoTest extends TestCase
             $this->assertStringContainsString('<a href="'.route('home').'" data-awal-halaman', $html, "$path: logo header tujuan focus");
             $this->assertMatchesRegularExpression('#<a href="[^"]+" target="_blank" rel="noopener" data-melayang#', $html, "$path: tombol WhatsApp ikut ditandai");
         }
+    }
+
+    /**
+     * Form reseller footer (heuristic STANDAR BJ, katalog 1188): tombol segaris tepi bawah dengan KOLOM, bukan rata atas
+     * label; kolom 64 px tepi 1 px dan flex penuh; di HP tombol selebar kolom. Angkanya dari form newsletter rujukan
+     * yang diukur; kesejajaran di browser dijaga gate `sebaris` di alat/uji/audit-section.mjs.
+     */
+    public function test_form_reseller_footer_tombol_segaris_bawah_dengan_kolom_seperti_rujukan(): void
+    {
+        $html = $this->get('/faq')->assertOk()->getContent();
+        $mulai = (int) strpos($html, '<form action="'.route('reseller').'"');
+        $form = substr($html, $mulai, (int) strpos($html, '</form>', $mulai) - $mulai);
+
+        $this->assertNotSame('', $form, 'form reseller footer ada');
+        $this->assertStringContainsString('class="flex flex-col sm:flex-row gap-3.5 sm:gap-[15px]"', $form);
+        $this->assertStringContainsString('<label class="flex-1 min-w-0">', $form, 'kolom flex penuh, tanpa max-w');
+        $this->assertStringContainsString('<span class="block font-bold leading-[25px] pb-1.5">Nomor WhatsApp</span>', $form);
+        $this->assertMatchesRegularExpression('#<input type="tel" name="wa"[^>]+class="field !rounded-2xl !border !border-cream-900 h-16 !py-0"#', $form);
+        $this->assertMatchesRegularExpression('#<button type="submit" class="[^"]*w-full sm:w-auto sm:self-end">Daftar</button>#', $form);
+        $this->assertStringNotContainsString('self-start', $form, 'tombol rata atas menempel ke label (bug 1188)');
     }
 }

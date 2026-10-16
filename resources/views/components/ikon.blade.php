@@ -8,6 +8,7 @@
         'arrow-up' => ['stroke', 'M12 20V5m-6 6 6-6 6 6', '0 0 24 24'],
         'chevron-down' => ['stroke', 'm6 9 6 6 6-6', '0 0 24 24'],
         'chevron-right' => ['stroke', 'm9 6 6 6-6 6', '0 0 24 24'],
+        'chevron-left' => ['stroke', 'm15 6-6 6 6 6', '0 0 24 24'],
         'bag' => ['stroke', 'M6 8h12l-1 12H7L6 8zm3 0V6a3 3 0 0 1 6 0v2', '0 0 24 24'],
         'menu' => ['stroke', 'M3 6h18M3 12h18M3 18h18', '0 0 24 24'],
         'close' => ['stroke', 'M6 6l12 12M18 6 6 18', '0 0 24 24'],

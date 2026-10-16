@@ -613,9 +613,15 @@
     }
 
     /* Header: latar gradasi krem dengan tepi bawah bergelombang (pola sama dengan rujukan, path digambar ulang) */
-    .site-header::after {
+    /* Gelombang ada di layer LATAR seperti rujukan (bedah-lapisan 16 Okt 2026): ::after milik div latar header (z -2)
+       dan milik panel meganav (z -1), z-index -1 di dalamnya. Logo yang menggantung (z auto) dicat di atasnya, dan panel
+       meganav yang terbuka menutup gelombang header lalu membawa gelombangnya sendiri di tepi bawah. Dulu ::after milik
+       #site-header (z auto, dicat paling akhir) sehingga gelombang memotong bagian bawah logo dan melintang di atas panel */
+    .site-header-bg::after,
+    .meganav-panel::after {
         content: '';
         position: absolute;
+        z-index: -1;
         left: 0;
         right: 0;
         top: 100%;
@@ -666,6 +672,12 @@
     .tag-putih {
         background: #fff;
         border-color: color-mix(in oklab, #f0e6d8 50%, transparent);
+    }
+    /* pill kartu favorit meganav (rujukan: tanpa latar, tepi warna teks 50 persen) */
+    .tag-netral {
+        background: transparent;
+        color: var(--color-primary);
+        border-color: color-mix(in oklab, var(--color-primary) 50%, transparent);
     }
 
     /* Bidang formulir toko */

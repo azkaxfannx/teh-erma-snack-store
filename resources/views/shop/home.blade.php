@@ -47,7 +47,11 @@
     {{-- 3. Carousel produk dengan kolom judul (rujukan: "Healthier-for-you snacks you'll love") --}}
     <section class="pt-8 pb-12 md:pt-12 md:pb-12 overflow-x-hidden" aria-labelledby="judul-favorit">
         <div class="container relative z-10 grid grid-cols-1 gap-y-9 lg:gap-gutter lg:grid-cols-12">
-            <div class="rte relative z-10 text-center flex flex-col items-center justify-center lg:text-left lg:block lg:col-span-4 lg:self-center">
+            {{-- kolom judul SETINGGI baris (tanpa self-center) dan isinya ditengahkan lewat align-content, persis kelas rujukan:
+                 penutup krem di belakangnya harus menutup kartu yang sudah lewat ke kiri SELURUHNYA. Dengan self-center kolom
+                 hanya setinggi teks (351 px lawan kartu 683 px) dan kotak judul terlihat mengambang menimpa tengah kartu
+                 pertama sesudah panah next diklik (alat/rujukan/bedah-carousel-kolom.mjs, 16 Okt 2026) --}}
+            <div class="rte relative z-10 text-center flex flex-col items-center justify-center lg:text-left lg:block lg:items-center lg:content-center lg:col-span-4">
                 <div class="hidden lg:block -z-[1] absolute inset-y-0 -right-gutter mr-2 w-screen bg-cream-200 pointer-events-none" role="presentation"></div>
                 <h2 id="judul-favorit" class="heading-md relative">Camilan yang bikin nagih</h2>
                 <div class="body-lg relative">

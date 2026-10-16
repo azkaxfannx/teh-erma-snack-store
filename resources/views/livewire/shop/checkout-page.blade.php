@@ -171,6 +171,12 @@
                                     <label wire:key="kurir-{{ $o->key() }}" class="flex items-center gap-4 rounded-2xl border-2 bg-white px-4 py-3.5 cursor-pointer border-cream-900 has-[:checked]:border-primary has-[:checked]:theme-drop-shadow">
                                         <input type="radio" name="kurir" value="{{ $o->key() }}" x-model="kurir" @checked($courierKey === $o->key()) class="accent-primary size-4 shrink-0">
                                         <span class="flex-1 min-w-0">
+                                            {{-- logo asli kurir (sama dengan strip kurir beranda) supaya pilihan dikenali dari logonya. Nama
+                                                 tetap ditulis, jadi gambarnya dekoratif; ukuran seimbang optik (luas sama, maks 72x24) --}}
+                                            @if ($logo = \App\Support\LogoKurir::untuk($o->courierCode))
+                                                @php($ukuranLogo = \App\Support\LogoKurir::ukuranOptik($logo, 1100, 72, 24))
+                                                <img src="{{ $logo['url'] }}" alt="" width="{{ $ukuranLogo['w'] }}" height="{{ $ukuranLogo['h'] }}" class="block mb-1.5" loading="lazy" decoding="async">
+                                            @endif
                                             <span class="block font-bold">{{ $o->label() }}</span>
                                             <span class="block text-xs text-night-sky-300">{{ $o->description }}@if ($o->etd) &middot; estimasi {{ $o->etd }}@endif</span>
                                         </span>

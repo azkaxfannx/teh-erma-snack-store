@@ -22,12 +22,17 @@
                     <p class="mb-5">Kami menerima reseller dari kota mana pun. Tinggalkan nomor WhatsApp, admin akan menghubungimu dengan daftar harga dan syaratnya.</p>
                     {{-- jalan pintas ke form reseller: nomor ini hanya mengisi kolom WhatsApp di sana (boleh kosong), jadi tanpa
                          penanda; tanda wajibnya ada di form reseller --}}
-                    <form action="{{ route('reseller') }}" method="get" class="flex flex-col sm:flex-row sm:items-end gap-4">
-                        <label class="flex-1 max-w-[18.5rem]">
-                            <span class="block font-bold mb-2">Nomor WhatsApp</span>
-                            <input type="tel" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" class="field !rounded-2xl !border-cream-900 h-12" data-penanda="pintasan">
+                    {{-- ukuran dan posisi disalin dari form newsletter footer rujukan yang diukur (alat/rujukan/bedah-form-baris.mjs,
+                         16 Okt 2026): kolom 64 px tepi 1 px, label pb 6 px, tombol 56 px SEGARIS tepi bawah dengan kolom
+                         (align-self flex-end), jarak 14/15 px; di HP tombol turun dan selebar kolom. Dulu tombol self-start
+                         menempel ke atas LABEL, 28 px lebih tinggi dari tengah kolom (heuristic STANDAR BJ, gate sebaris di
+                         alat/uji/audit-section.mjs) --}}
+                    <form action="{{ route('reseller') }}" method="get" class="flex flex-col sm:flex-row gap-3.5 sm:gap-[15px]">
+                        <label class="flex-1 min-w-0">
+                            <span class="block font-bold leading-[25px] pb-1.5">Nomor WhatsApp</span>
+                            <input type="tel" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" class="field !rounded-2xl !border !border-cream-900 h-16 !py-0" data-penanda="pintasan">
                         </label>
-                        <button type="submit" class="button button-primary-solid !rounded-[82px] !py-[1.125rem] !px-11 !text-base !leading-none self-start">Daftar</button>
+                        <button type="submit" class="button button-primary-solid !rounded-[82px] !py-[1.125rem] !px-11 !text-base !leading-none w-full sm:w-auto sm:self-end">Daftar</button>
                     </form>
                 </div>
                 <nav class="col-span-full md:col-span-3 2xl:col-span-2 lg:col-start-4 xl:col-start-8" aria-label="Menu footer">

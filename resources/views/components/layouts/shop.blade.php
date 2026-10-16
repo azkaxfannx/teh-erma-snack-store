@@ -111,11 +111,16 @@
         </div>
 
         {{-- Header: logo bulat di tengah menjorok ke hero, menu kiri, keranjang kanan, tepi bawah bergelombang --}}
+        {{-- menu-hp: kabar buka/tutup menu HP untuk tombol melayang (disembunyikan selama menu terbuka, karena x-trap.inert
+             menandai semua di luar panel aria-hidden padahal tombolnya tetap bisa diklik) --}}
         <div class="relative z-10 site-header" id="site-header"
-             x-data="{ menu: false, meganav: false }"
+             x-data="{ menu: false, meganav: false }" x-effect="$dispatch('menu-hp', menu)"
              x-on:keydown.escape.window="menu = false; meganav = false">
             <div class="lg:relative">
-                <div class="absolute inset-0 -z-[2]" style="background-image: linear-gradient(to bottom, #fbf6ee, #f0e6d8);"></div>
+                {{-- latar header membawa gelombang tepi bawahnya sebagai ::after (app.css .site-header-bg): seperti rujukan,
+                     gelombang ada di layer latar (z -2), jadi logo yang menggantung dicat DI ATAS gelombang dan panel
+                     meganav yang terbuka menutupinya (bedah-lapisan 16 Okt 2026; sebelumnya gelombang dicat di atas logo) --}}
+                <div class="site-header-bg absolute inset-0 -z-[2]" style="background-image: linear-gradient(to bottom, #fbf6ee, #f0e6d8);"></div>
                 <div class="px-4 lg:px-8 relative z-50 lg:static flex items-center justify-between py-4 lg:py-0 min-h-[4.375rem] xl:gap-4">
                     {{-- logo --}}
                     <div class="flex justify-center order-2 flex-1 grow shrink-0 lg:grow-0 lg:shrink xl:grow xl:shrink-0">
@@ -123,14 +128,17 @@
                         <a href="{{ route('home') }}" data-awal-halaman class="absolute left-1/2 -translate-x-1/2 top-[0.31rem] lg:top-2 block size-[4.44rem] lg:size-[7.9185rem] rounded-full transition-transform duration-150 interactive:-rotate-6" aria-label="{{ $store['name'] }}, ke beranda">
                             {{-- WebP 256 cukup untuk 71 px DPR 3 dan 127 px DPR 2 (PNG 512 lama 249 KB) --}}
                             <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" srcset="{{ \App\Support\Aset::url('img/logo-256.webp') }} 256w, {{ \App\Support\Aset::url('img/logo-512.webp') }} 512w" sizes="(min-width: 64rem) 127px, 71px"
-                                 alt="Logo {{ $store['name'] }}" width="256" height="256" class="size-full rounded-full drop-shadow-[-3px_4px_0_rgba(96,42,120,0.35)]">
+                                 alt="Logo {{ $store['name'] }}" width="256" height="256" class="size-full rounded-full">
                         </a>
                     </div>
 
                     {{-- menu kiri --}}
                     <div class="flex order-1 flex-1">
-                        <button type="button" class="relative lg:hidden -ml-2 size-12 p-3 flex flex-col justify-center" aria-label="Buka menu" x-on:click="menu = true" x-bind:aria-expanded="menu">
-                            <x-ikon name="menu" class="size-6" />
+                        {{-- toggle seperti rujukan: ikon garis berganti X saat terbuka, header tetap di atas panel menu --}}
+                        <button type="button" class="relative lg:hidden -ml-2 size-12 p-3 flex flex-col justify-center" aria-label="Buka menu" x-bind:aria-label="menu ? 'Tutup menu' : 'Buka menu'"
+                                x-on:click="menu = !menu" x-bind:aria-expanded="menu" aria-controls="menu-hp">
+                            <span class="absolute top-1/2 left-1/2 size-6 -mt-3 -ml-3" x-show="!menu" x-transition.scale.80><x-ikon name="menu" class="size-6" /></span>
+                            <span class="absolute top-1/2 left-1/2 size-6 -mt-3 -ml-3" x-show="menu" x-transition.scale.80 style="display: none"><x-ikon name="close" class="size-6" /></span>
                         </button>
                         <nav class="hidden lg:flex lg:items-center lg:-ml-3" aria-label="Menu utama">
                             <ul class="flex list-none p-0 m-0 lg:[&>li]:px-3">
@@ -170,39 +178,47 @@
                     </div>
                 </div>
 
-                {{-- meganav produk (desktop) --}}
-                <div id="meganav-produk" class="hidden lg:block absolute inset-x-0 top-0 pt-27 -z-[1] bg-linear-to-b from-cream-200 to-cream-500 shadow-lg"
+                {{-- meganav produk (desktop). Kelas kolom, link kategori, dan kartu favorit disalin dari meganav rujukan
+                     yang DIBUKA dan diukur (alat/rujukan/bedah-megamenu.mjs, 1024/1440/1920, 16 Okt 2026): container selebar
+                     layar padding 32 px, kartu putih bertepi krem dengan pill kategori, gelombang di tepi bawah panel
+                     (.meganav-panel::after). Tambahan toko: harga di kartu (PP 80/2019 Pasal 13, sama dengan kartu katalog) --}}
+                <div id="meganav-produk" class="meganav-panel hidden lg:block absolute inset-x-0 top-0 pt-27 -z-[1] bg-linear-to-b from-cream-200 to-cream-500 shadow-lg"
                      x-show="meganav" x-cloak x-transition.opacity.duration.150ms x-on:click.outside="meganav = false">
-                    <div class="container grid grid-cols-12 py-12 divide-x divide-cream-900">
-                        <div class="col-span-3 pr-8 space-y-4">
+                    <div class="grid grid-cols-12 px-8 py-12 divide-x divide-cream-900">
+                        <div class="col-span-3 pr-12 space-y-4">
                             <div class="heading-md">Produk kami</div>
                             <p class="body-md pb-4">Keripik, kerupuk, dan aneka snack dari Cilacap. Pilih yang kamu suka, kami kirim ke seluruh Indonesia.</p>
                             <a href="{{ route('products.index') }}" class="button button-primary w-full">
                                 <x-ikon name="sparkle" class="size-3" /><span>Lihat semua</span><x-ikon name="sparkle" class="size-3" />
                             </a>
                         </div>
-                        <div class="col-span-3 px-8 xl:px-12">
-                            <div class="text-xs uppercase font-bold mb-4 xl:mb-6 text-primary/80 tracking-wider">Kategori</div>
+                        <div class="col-span-3 pl-4 pr-8 xl:pl-8 xl:pr-12">
+                            <div class="text-xs uppercase font-bold leading-none tracking-[0.04em] mb-4 xl:mb-6 text-primary/80">Kategori</div>
                             <ul class="space-y-2">
                                 @foreach ($navCategories as $cat)
-                                    <li><a href="{{ route('categories.show', $cat['slug']) }}" class="py-0.5 text-lg font-bold interactive:underline">{{ $cat['name'] }}</a></li>
+                                    <li><a href="{{ route('categories.show', $cat['slug']) }}" class="inline-block py-2 heading-xs transition interactive:underline">{{ $cat['name'] }}</a></li>
                                 @endforeach
-                                <li><a href="{{ route('products.index') }}" class="py-0.5 text-lg font-bold interactive:underline">Semua camilan</a></li>
+                                <li><a href="{{ route('products.index') }}" class="inline-block py-2 heading-xs transition interactive:underline">Semua camilan</a></li>
                             </ul>
                         </div>
-                        <div class="col-span-6 px-8">
-                            <div class="text-xs uppercase font-bold mb-4 xl:mb-6 text-primary/80 tracking-wider">Favorit</div>
+                        <div class="col-span-6 pl-8">
+                            <div class="text-xs uppercase font-bold leading-none tracking-[0.04em] mb-4 xl:mb-6 text-primary/80">Favorit</div>
                             <div class="grid grid-cols-3 gap-4">
                                 @foreach ($navFavorites as $fav)
-                                    <a href="{{ route('products.show', $fav['slug']) }}" class="group block">
-                                        <div class="aspect-square rounded-2xl bg-cream-500 overflow-hidden">
+                                    <div class="border-2 border-cream-500 bg-white p-4 rounded-lg hover:shadow-lg transition">
+                                        <a href="{{ route('products.show', $fav['slug']) }}" class="flex flex-col items-center gap-3 text-center">
                                             @if ($fav['image'])
-                                                <img src="{{ $fav['image'] }}" alt="" class="size-full object-cover transition-transform duration-200 group-interactive:scale-105" loading="lazy">
+                                                <img src="{{ $fav['image'] }}" alt="" class="block w-full aspect-square object-contain object-center" loading="lazy">
                                             @endif
-                                        </div>
-                                        <div class="pt-3 font-bold leading-tight">{{ $fav['name'] }}</div>
-                                        <div class="text-sm">{{ \App\Support\Money::rupiah($fav['price']) }}</div>
-                                    </a>
+                                            @if (! empty($fav['category']))
+                                                {{-- satu baris (STANDAR C): di 1024 kartu cuma 103 px dan "ANEKA SNACK" patah dua; pill boleh
+                                                     melebar ke padding kartu --}}
+                                                <span class="tag tag-netral inline-flex items-center justify-center whitespace-nowrap min-h-[1.625rem] px-[0.88rem] rounded-full text-[0.625rem] font-semibold">{{ $fav['category'] }}</span>
+                                            @endif
+                                            <span class="heading-2xs">{{ $fav['name'] }}</span>
+                                            <span class="text-sm">{{ \App\Support\Money::rupiah($fav['price']) }}</span>
+                                        </a>
+                                    </div>
                                 @endforeach
                             </div>
                         </div>
@@ -210,30 +226,82 @@
                 </div>
             </div>
 
-            {{-- menu HP layar penuh --}}
-            <nav class="fixed z-40 inset-0 pt-28 bg-cream-200 overflow-y-auto lg:hidden" aria-label="Menu HP"
-                 x-show="menu" x-cloak x-transition.opacity.duration.150ms>
-                <button type="button" class="absolute top-4 left-2 size-12 p-3" aria-label="Tutup menu" x-on:click="menu = false"><x-ikon name="close" class="size-6" /></button>
-                <div class="px-gutter pb-16 divide-y-2 divide-cream-500 space-y-6 *:pb-6">
-                    <ul class="space-y-4">
-                        <li><a href="{{ route('products.index') }}" class="block py-2 text-xl font-medium leading-7">Semua camilan</a></li>
-                        @foreach ($navCategories as $cat)
-                            <li><a href="{{ route('categories.show', $cat['slug']) }}" class="block py-2 text-xl font-medium leading-7">{{ $cat['name'] }}</a></li>
-                        @endforeach
-                        <li><a href="{{ route('page.fixed', 'tentang-kami') }}" class="block py-2 text-xl font-medium leading-7">Tentang kami</a></li>
-                        <li><a href="{{ route('reseller') }}" class="block py-2 text-xl font-medium leading-7">Jadi reseller</a></li>
-                    </ul>
-                    <ul>
-                        <li><a href="{{ route('order.lookup') }}" class="block py-2 text-sm leading-loose">Cek pesanan</a></li>
-                        <li><a href="{{ route('page.fixed', 'cara-pesan') }}" class="block py-2 text-sm leading-loose">Cara pesan</a></li>
-                        <li><a href="{{ route('faq') }}" class="block py-2 text-sm leading-loose">FAQ</a></li>
-                        <li><a href="{{ route('contact') }}" class="block py-2 text-sm leading-loose">Kontak</a></li>
-                    </ul>
-                    <div class="flex flex-col items-start gap-4">
-                        <button type="button" class="button button-primary-solid !tracking-tight !normal-case !font-medium !text-base" x-on:click="menu = false; $store.keranjang.buka()">
-                            <x-ikon name="bag" class="size-5" /><span>Lihat keranjang</span>
-                        </button>
+            {{-- menu HP: struktur, kelas, dan perilaku disalin dari menu HP rujukan yang DIBUKA dan dibaca markup-nya
+                 (16 Okt 2026). Panel mulai di bawah header (pt-38 = 152 px) dan header tetap di atasnya, jadi tombol
+                 toggle (X) selalu terlihat; dulu panel menutupi header sehingga tombol tutupnya tersembunyi di belakang
+                 ikon hamburger yang hanya bisa membuka. x-trap.inert.noscroll: focus terkunci di panel, halaman di
+                 belakang tidak ikut tergulir; tombol "Tutup menu" sr-only untuk keyboard (header di luar trap) --}}
+            <nav id="menu-hp" class="fixed z-40 top-0 pt-38 bottom-0 inset-x-0 bg-cream-200 overflow-y-auto lg:hidden" aria-label="Menu HP"
+                 x-show="menu" x-cloak x-trap.inert.noscroll.noautofocus="menu" x-data="{ sub: false }" x-effect="if (! menu) sub = false"
+                 x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-x-full" x-transition:enter-end="opacity-100 translate-x-0"
+                 x-transition:leave="transition ease-in duration-200" x-transition:leave-start="opacity-100 translate-x-0" x-transition:leave-end="opacity-0 -translate-x-full">
+                <div class="relative px-gutter w-full h-full overflow-hidden">
+                    <div class="overflow-auto h-full -mx-gutter px-gutter divide-y-2 divide-cream-500 *:pb-6 space-y-6 pb-16">
+                        <ul class="space-y-4">
+                            <li class="leading-none">
+                                <a href="{{ route('products.index') }}" class="flex items-center space-x-2 py-2 text-xl font-medium leading-7 tracking-tight relative"
+                                   x-ref="produkHp" x-on:click.prevent="sub = true" x-bind:aria-expanded="sub" aria-controls="menu-hp-produk">
+                                    <span>Produk</span>
+                                    <span class="flex items-center justify-center absolute right-0 top-0 w-11 h-11" aria-hidden="true"><x-ikon name="chevron-right" class="size-4" /></span>
+                                </a>
+                                <div id="menu-hp-produk" class="absolute top-0 h-full left-0 w-full z-50 bg-cream-200 pb-10 overflow-auto transition"
+                                     x-show="sub" x-trap.inert.noautofocus="sub" style="display: none"
+                                     x-transition:enter-start="opacity-0 translate-x-4/5" x-transition:enter-end="opacity-100 translate-x-0"
+                                     x-transition:leave-start="translate-x-0 opacity-100" x-transition:leave-end="opacity-0 translate-x-4/5">
+                                    <div class="px-6 py-4 flex items-center space-x-2 bg-cream-200 sticky top-0">
+                                        <button type="button" class="text-lg flex items-center gap-3 justify-start text-[0.9375rem] cursor-pointer"
+                                                x-on:click="sub = false; $nextTick(() => $refs.produkHp.focus())">
+                                            <x-ikon name="chevron-left" class="size-3.5" />Kembali
+                                        </button>
+                                    </div>
+                                    <ul class="px-6 space-y-3 text-lg font-bold">
+                                        @foreach ($navCategories as $cat)
+                                            <li><a href="{{ route('categories.show', $cat['slug']) }}" class="block py-2 text-base font-bold leading-[1.16em] tracking-tight">{{ $cat['name'] }}</a></li>
+                                        @endforeach
+                                        <li><a href="{{ route('products.index') }}" class="block py-2 text-base font-bold leading-[1.16em] tracking-tight">Semua camilan</a></li>
+                                    </ul>
+                                    @if ($navFavorites)
+                                        <div class="border-t-2 border-cream-500 m-6"></div>
+                                        <div class="px-6">
+                                            <div class="text-xs uppercase font-bold text-primary/80 tracking-wider mb-4 pt-1">Favorit</div>
+                                            <div class="space-y-3">
+                                                @foreach ($navFavorites as $fav)
+                                                    <a href="{{ route('products.show', $fav['slug']) }}" class="flex items-center gap-4 p-4 bg-white border-2 border-cream-500 rounded-2xl hover:shadow-md transition">
+                                                        @if ($fav['image'])
+                                                            <img src="{{ $fav['image'] }}" alt="" class="w-16 h-16 object-contain rounded-lg shrink-0" width="64" height="64" loading="lazy">
+                                                        @endif
+                                                        <span class="block">
+                                                            @if (! empty($fav['category']))
+                                                                <span class="tag tag-netral inline-flex items-center justify-center align-middle leading-none whitespace-nowrap min-h-[1.375rem] sm:min-h-[1.625rem] px-3 rounded-full text-[0.5625rem] font-semibold">{{ $fav['category'] }}</span>
+                                                            @endif
+                                                            <span class="block text-lg leading-[1.15] mt-2 font-bold">{{ $fav['name'] }}</span>
+                                                            <span class="block text-sm mt-1">{{ \App\Support\Money::rupiah($fav['price']) }}</span>
+                                                        </span>
+                                                    </a>
+                                                @endforeach
+                                            </div>
+                                        </div>
+                                    @endif
+                                </div>
+                            </li>
+                            <li class="leading-none"><a href="{{ route('page.fixed', 'tentang-kami') }}" class="block py-2 text-xl font-medium leading-7 tracking-tight">Tentang kami</a></li>
+                            <li class="leading-none"><a href="{{ route('reseller') }}" class="block py-2 text-xl font-medium leading-7 tracking-tight">Jadi reseller</a></li>
+                        </ul>
+                        <ul>
+                            <li><a href="{{ route('order.lookup') }}" class="block py-2 text-sm leading-loose">Cek pesanan</a></li>
+                            <li><a href="{{ route('page.fixed', 'cara-pesan') }}" class="block py-2 text-sm leading-loose">Cara pesan</a></li>
+                            <li><a href="{{ route('faq') }}" class="block py-2 text-sm leading-loose">FAQ</a></li>
+                            <li><a href="{{ route('contact') }}" class="block py-2 text-sm leading-loose">Kontak</a></li>
+                        </ul>
+                        <ul class="flex flex-col items-start space-y-4">
+                            <li>
+                                <button type="button" class="button button-primary-solid !tracking-tight !leading-none !normal-case !font-medium !text-base" x-on:click="menu = false; $store.keranjang.buka()">
+                                    <x-ikon name="bag" class="size-5" /><span class="relative z-[1]">Lihat keranjang</span>
+                                </button>
+                            </li>
+                        </ul>
                     </div>
+                    <button type="button" x-on:click="menu = false" class="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:right-4 focus:z-50 focus:bg-cream-900 focus:text-black focus:px-4 focus:py-2 focus:rounded">Tutup menu</button>
                 </div>
             </nav>
         </div>
@@ -250,7 +318,7 @@
     {{-- Tombol WhatsApp melayang (rujukan Kartika Sari dan Amanda Brownies), di dalam landmark supaya pembaca layar
          tidak menemukannya di luar region (axe region). Tombol kembali ke atas (ujung footer) menumpuk tepat di atasnya:
          ubah posisi atau ukuran di sini = ubah juga di sana. data-melayang dipakai alat/uji/audit-section.mjs --}}
-    <aside aria-label="Chat WhatsApp">
+    <aside aria-label="Chat WhatsApp" x-data="{ menuHp: false }" x-on:menu-hp.window="menuHp = $event.detail" x-show="! menuHp">
         <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" data-melayang
            class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
            aria-label="Chat WhatsApp {{ $store['name'] }}">
