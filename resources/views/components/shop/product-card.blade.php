@@ -32,7 +32,8 @@
         </a>
     </figure>
     <{{ $headingTag }} class="mt-4 heading-xs font-bold">
-        <a href="{{ route('products.show', $product) }}" class="interactive:underline">{{ $product->name }}</a>
+        {{-- py-0.5 pada link inline: area tekan 23 jadi 27 px (WCAG 2.5.8, Bentuk 83) tanpa mengubah tinggi baris --}}
+        <a href="{{ route('products.show', $product) }}" class="py-0.5 interactive:underline">{{ $product->name }}</a>
     </{{ $headingTag }}>
     <div class="body-lg font-bold">{{ \App\Support\Money::rupiah($product->price) }}</div>
     @if ($product->category)

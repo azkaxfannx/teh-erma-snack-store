@@ -143,10 +143,10 @@
             {{-- tujuh aset melayang: posisi, ukuran, rotasi, dan durasi sama dengan rujukan mulai md. Di HP dua aset atas naik
                  ke padding atas section: judul Indonesia 3 baris, jadi di posisi rujukan (top 3-5%) keduanya duduk di
                  bawah baris pertama judul (rujukan di 390 menaruhnya di ATAS judul; audit 16 Okt 2026) --}}
-            <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] -top-16 max-w-[65px] md:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] -top-16 max-w-[65px] lg:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
                 <img class="object-contain block w-full h-auto -rotate-15" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 1380px) 135px, 65px" width="400" height="396" alt="" loading="lazy">
             </div>
-            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] -top-14 max-w-[70px] md:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] -top-14 max-w-[70px] lg:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
                 <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-keciput-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-keciput.webp', [200], 400) }}" sizes="70px" width="400" height="402" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex -left-6 bottom-[35%] max-w-[75px]" style="--animation-duration: 11000ms" aria-hidden="true">
@@ -161,7 +161,9 @@
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex left-[12%] bottom-12 max-w-[55px]" style="--animation-duration: 7000ms" aria-hidden="true">
                 <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-potato-stik-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-potato-stik.webp', [200], 400) }}" sizes="55px" width="400" height="361" alt="" loading="lazy">
             </div>
-            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[12%] bottom-12 max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
+            {{-- di HP turun ke padding bawah section (pb-34, selalu kosong): di posisi rujukan ia menimpa pill terakhir di
+                 320-330 dan 530-650, dan baris pill ikut berubah tiap owner menambah kategori (audit 16 Okt 2026) --}}
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[12%] -bottom-20 md:bottom-12 max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
                 <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="65px" width="400" height="396" alt="" loading="lazy">
             </div>
         </div>
@@ -181,9 +183,13 @@
                     <x-wave-underline :width="157" />
                 </div>
             </div>
-            <div class="pointer-events-none animate-drift absolute top-full -mt-24 md:-mt-30 -left-12 lg:top-1/2 lg:-mt-24 xl:-mt-49 w-44 h-46 md:w-56 md:h-58.5 xl:w-92 xl:h-98 z-20" aria-hidden="true">
+            {{-- ukuran dan posisi rujukan mulai 1572 (container mentok di 98.25rem). Di bawahnya kartu menyempit sementara
+                 paragraf kita jauh lebih panjang dari rujukan, jadi maskot diperkecil: 300 px di 1280-1571 (368 px menimpa baris
+                 pertama di 1284-1564), 224 px dan bergeser 16 px di lg (menimpa huruf "K" di 1024), 176 px di HP sampai md
+                 (menimpa judul section berikut di 768). Sweep tiap 10 px: alat/uji/cek-hiasan-lebar.mjs (16 Okt 2026) --}}
+            <div class="pointer-events-none animate-drift absolute top-full -mt-24 md:-mt-28 -left-12 lg:-left-16 xl:-left-12 lg:top-1/2 lg:-mt-24 xl:-mt-40 min-[1572px]:-mt-49 w-44 h-46 lg:w-56 lg:h-58.5 xl:w-75 xl:h-80 min-[1572px]:w-92 min-[1572px]:h-98 z-20" aria-hidden="true">
                 <div class="rotate-[-13.45deg] aspect-[92/98] relative">
-                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1280px) 368px, (min-width: 768px) 224px, 176px" width="700" height="714" alt="" loading="lazy">
+                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1572px) 368px, (min-width: 1280px) 300px, (min-width: 1024px) 224px, 176px" width="700" height="714" alt="" loading="lazy">
                     <div class="absolute inset-0 bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
                 </div>
             </div>

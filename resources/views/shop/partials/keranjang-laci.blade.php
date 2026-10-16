@@ -43,11 +43,12 @@
                 <span class="font-medium">Subtotal</span>
                 <span class="font-bold tabular-nums" x-text="$rupiah($store.keranjang.subtotal)"></span>
             </div>
-            <p class="text-sm text-night-sky-300">Ongkir dihitung di halaman checkout sesuai alamat dan kurir yang kamu pilih.</p>
+            <p class="text-sm text-night-sky-400">Ongkir dihitung di halaman checkout sesuai alamat dan kurir yang kamu pilih.</p>
             <a href="{{ route('checkout') }}" class="button button-primary w-full" x-on:click="$store.keranjang.pergi($event, $el.href)">
                 <x-ikon name="sparkle" class="size-3" /><span>Checkout</span><x-ikon name="sparkle" class="size-3" />
             </a>
-            <button type="button" class="block mx-auto text-sm font-medium underline underline-offset-4" x-on:click="$store.keranjang.tutup()">Lanjut belanja</button>
+            {{-- relative: lihat catatan "Lanjut belanja" di shop/cart.blade.php --}}
+            <button type="button" class="relative block mx-auto py-1 -my-1 text-sm font-medium underline underline-offset-4" x-on:click="$store.keranjang.tutup()">Lanjut belanja</button>
         </div>
     </aside>
 </div>

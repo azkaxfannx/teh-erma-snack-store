@@ -10,8 +10,28 @@ import { angkaUang, daftarKasir, ketikUang, lewatiTitik } from './kasir';
 const rupiah = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0));
 window.rupiah = rupiah;
 Object.assign(window, { angkaUang, ketikUang, lewatiTitik });
+
+/*
+ * Tombol kembali ke atas (heuristic STANDAR BG): tampil sesudah digulir 1,5 tinggi layar, gulir ke puncak (langsung
+ * lompat kalau pengguna minta gerak dikurangi), lalu focus pindah ke logo header supaya pengguna keyboard tidak
+ * tertinggal di bawah halaman. Deteksi lewat scroll pasif, bukan sentinel absolut yang ikut memperpanjang halaman pendek.
+ */
+const keAtas = () => ({
+    tampil: false,
+    ukur() {
+        this.tampil = window.scrollY > window.innerHeight * 1.5;
+    },
+    naik() {
+        const halus = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        window.scrollTo({ top: 0, behavior: halus ? 'smooth' : 'instant' });
+        const awal = [...document.querySelectorAll('[data-awal-halaman]')].find((el) => el.offsetParent !== null);
+        awal?.focus({ preventScroll: true });
+    },
+});
+
 document.addEventListener('alpine:init', () => {
     window.Alpine.magic('rupiah', () => rupiah);
+    window.Alpine.data('keAtas', keAtas);
     daftarKeranjang(window.Alpine);
     daftarKasir(window.Alpine);
 });

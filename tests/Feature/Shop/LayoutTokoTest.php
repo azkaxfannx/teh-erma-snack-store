@@ -54,4 +54,21 @@ class LayoutTokoTest extends TestCase
         $this->assertStringContainsString('aria-label="Jeda pita berjalan"', $html);
         $this->assertStringContainsString('<aside aria-label="Chat WhatsApp">', $html);
     }
+
+    /** Tombol kembali ke atas (heuristic STANDAR BG) ada di semua halaman toko, termasuk yang ber-Livewire. */
+    public function test_tombol_kembali_ke_atas_ada_di_footer_menumpuk_di_atas_whatsapp_dan_logo_jadi_tujuan_focus(): void
+    {
+        $p = $this->makeProduct(5);
+        Cart::set($p->id, 1);
+
+        foreach (['/', '/produk', '/faq', '/checkout'] as $path) {
+            $html = $this->get($path)->assertOk()->getContent();
+            $footer = substr($html, (int) strpos($html, '<footer'), (int) strpos($html, '</footer>') - (int) strpos($html, '<footer'));
+
+            $this->assertStringContainsString('x-data="keAtas"', $footer, "$path: tombol di dalam footer (landmark)");
+            $this->assertMatchesRegularExpression('#<button type="button" data-melayang x-show="tampil"[^>]+style="display: none"[^>]+aria-label="Kembali ke atas">#', $footer, "$path: tersembunyi sampai digulir");
+            $this->assertStringContainsString('<a href="'.route('home').'" data-awal-halaman', $html, "$path: logo header tujuan focus");
+            $this->assertMatchesRegularExpression('#<a href="[^"]+" target="_blank" rel="noopener" data-melayang#', $html, "$path: tombol WhatsApp ikut ditandai");
+        }
+    }
 }

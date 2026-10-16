@@ -49,11 +49,17 @@
                 </div>
             </div>
 
-            <div class="flex flex-col items-center mt-12">
+            <div class="relative flex flex-col items-center mt-12">
                 <a href="{{ route('home') }}" class="block size-[8.5rem] md:size-[9.9375rem] rounded-full" aria-label="{{ $store['name'] }}, ke beranda">
                     <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" srcset="{{ \App\Support\Aset::url('img/logo-256.webp') }} 256w, {{ \App\Support\Aset::url('img/logo-512.webp') }} 512w" sizes="(min-width: 768px) 159px, 136px"
                          alt="Logo {{ $store['name'] }}" width="512" height="512" loading="lazy" class="size-full rounded-full">
                 </a>
+                {{-- di bawah md potongan ketempling duduk di kiri logo: posisi rujukan (kiri bawah) menimpa baris alamat penjual,
+                     baris yang tidak ada di rujukan dan panjangnya mengikuti alamat di pengaturan (audit 16 Okt 2026). Baris logo
+                     hanya berisi logo, jadi tempat ini tetap kosong berapa pun panjang alamat dan jumlah ikon sosial --}}
+                <div class="md:hidden pointer-events-none animate-drift absolute z-[1] size-[62px] -left-8 top-9" style="--animation-duration: 7000ms" role="presentation">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="62px" width="400" height="399" alt="" loading="lazy">
+                </div>
                 <ul class="flex flex-row flex-wrap justify-center gap-x-3 gap-y-3 my-8" role="list">
                     <li class="size-10 xl:size-9 rounded-full border-2 border-black xl:border-primary bg-accent text-primary interactive:bg-white transition-all duration-200">
                         <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="flex items-center justify-center size-full"><x-ikon name="whatsapp" class="size-6" /><span class="sr-only">WhatsApp</span></a>
@@ -84,8 +90,8 @@
                         @endforeach
                     </ul>
                 </nav>
-                <div class="pointer-events-none animate-drift absolute z-[1] size-[62px] -left-8 bottom-48 md:size-[87px] md:left-4 md:bottom-32" style="--animation-duration: 7000ms" role="presentation">
-                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="(min-width: 768px) 87px, 62px" width="400" height="399" alt="" loading="lazy">
+                <div class="hidden md:block pointer-events-none animate-drift absolute z-[1] size-[87px] left-4 bottom-32" style="--animation-duration: 7000ms" role="presentation">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="87px" width="400" height="399" alt="" loading="lazy">
                 </div>
                 <div class="pointer-events-none animate-drift absolute z-[1] w-[52px] h-[52px] bottom-72 right-[1%] md:right-28 md:bottom-48 md:w-20 md:h-[70px]" style="--animation-duration: 4000ms" role="presentation">
                     <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 768px) 80px, 52px" width="400" height="396" alt="" loading="lazy">
@@ -93,5 +99,17 @@
                 <div class="text-white/85">&copy; {{ now()->year }} <a href="{{ route('home') }}" class="text-white">{{ $store['name'] }}</a></div>
             </div>
         </div>
+    </div>
+
+    {{-- Tombol kembali ke atas (heuristic STANDAR BG). Posisinya fixed, menumpuk tepat di atas tombol WhatsApp melayang
+         (layouts/shop.blade.php): segaris tengahnya, jarak 12 px. Di dalam footer supaya ada di landmark (axe region) dan
+         urutan bacanya di ujung halaman, tempat tombol ini memang dipakai. Tersembunyi (display none, keluar dari urutan
+         Tab) sampai halaman digulir 1,5 layar, jadi halaman pendek tidak pernah menampilkannya --}}
+    <div x-data="keAtas" x-init="ukur()" x-on:scroll.window.passive="ukur()" x-on:resize.window="ukur()">
+        <button type="button" data-melayang x-show="tampil" x-transition.opacity.duration.200ms style="display: none" x-on:click="naik()"
+                class="fixed z-30 right-5 bottom-[calc(5.25rem+env(safe-area-inset-bottom))] lg:right-7 lg:bottom-[5.75rem] size-12 rounded-full bg-white border-2 border-primary text-primary flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
+                aria-label="Kembali ke atas">
+            <x-ikon name="arrow-up" class="size-5" />
+        </button>
     </div>
 </footer>

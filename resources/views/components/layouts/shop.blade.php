@@ -119,7 +119,8 @@
                 <div class="px-4 lg:px-8 relative z-50 lg:static flex items-center justify-between py-4 lg:py-0 min-h-[4.375rem] xl:gap-4">
                     {{-- logo --}}
                     <div class="flex justify-center order-2 flex-1 grow shrink-0 lg:grow-0 lg:shrink xl:grow xl:shrink-0">
-                        <a href="{{ route('home') }}" class="absolute left-1/2 -translate-x-1/2 top-[0.31rem] lg:top-2 block size-[4.44rem] lg:size-[7.9185rem] rounded-full transition-transform duration-150 interactive:-rotate-6" aria-label="{{ $store['name'] }}, ke beranda">
+                        {{-- data-awal-halaman: tujuan focus sesudah tombol kembali ke atas (footer) ditekan --}}
+                        <a href="{{ route('home') }}" data-awal-halaman class="absolute left-1/2 -translate-x-1/2 top-[0.31rem] lg:top-2 block size-[4.44rem] lg:size-[7.9185rem] rounded-full transition-transform duration-150 interactive:-rotate-6" aria-label="{{ $store['name'] }}, ke beranda">
                             {{-- WebP 256 cukup untuk 71 px DPR 3 dan 127 px DPR 2 (PNG 512 lama 249 KB) --}}
                             <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" srcset="{{ \App\Support\Aset::url('img/logo-256.webp') }} 256w, {{ \App\Support\Aset::url('img/logo-512.webp') }} 512w" sizes="(min-width: 64rem) 127px, 71px"
                                  alt="Logo {{ $store['name'] }}" width="256" height="256" class="size-full rounded-full drop-shadow-[-3px_4px_0_rgba(96,42,120,0.35)]">
@@ -184,9 +185,9 @@
                             <div class="text-xs uppercase font-bold mb-4 xl:mb-6 text-primary/80 tracking-wider">Kategori</div>
                             <ul class="space-y-2">
                                 @foreach ($navCategories as $cat)
-                                    <li><a href="{{ route('categories.show', $cat['slug']) }}" class="text-lg font-bold interactive:underline">{{ $cat['name'] }}</a></li>
+                                    <li><a href="{{ route('categories.show', $cat['slug']) }}" class="py-0.5 text-lg font-bold interactive:underline">{{ $cat['name'] }}</a></li>
                                 @endforeach
-                                <li><a href="{{ route('products.index') }}" class="text-lg font-bold interactive:underline">Semua camilan</a></li>
+                                <li><a href="{{ route('products.index') }}" class="py-0.5 text-lg font-bold interactive:underline">Semua camilan</a></li>
                             </ul>
                         </div>
                         <div class="col-span-6 px-8">
@@ -247,9 +248,10 @@
     @include('shop.partials.keranjang-laci')
 
     {{-- Tombol WhatsApp melayang (rujukan Kartika Sari dan Amanda Brownies), di dalam landmark supaya pembaca layar
-         tidak menemukannya di luar region (axe region) --}}
+         tidak menemukannya di luar region (axe region). Tombol kembali ke atas (ujung footer) menumpuk tepat di atasnya:
+         ubah posisi atau ukuran di sini = ubah juga di sana. data-melayang dipakai alat/uji/audit-section.mjs --}}
     <aside aria-label="Chat WhatsApp">
-        <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener"
+        <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" data-melayang
            class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
            aria-label="Chat WhatsApp {{ $store['name'] }}">
             <x-ikon name="whatsapp" class="size-8" />

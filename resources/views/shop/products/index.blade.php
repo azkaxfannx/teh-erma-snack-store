@@ -55,9 +55,10 @@
                     </div>
                     {{-- tombol hanya untuk tanpa JavaScript: dengan JavaScript saringannya sudah berlaku saat diketik --}}
                     <button type="submit" class="button button-primary-solid !py-3.5 !px-5 !text-sm !gap-2" x-init="$el.hidden = true">Terapkan</button>
-                    <button type="button" class="text-sm font-medium underline interactive:no-underline" x-show="cari.trim() !== ''" x-on:click="cari = ''; $refs.cari.focus()" @if ($search === '') style="display: none" @endif>Hapus pencarian</button>
+                    {{-- py-1 -my-1: area tekan 28 px tanpa menambah tinggi baris yang terbungkus di HP --}}
+                    <button type="button" class="py-1 -my-1 text-sm font-medium underline interactive:no-underline" x-show="cari.trim() !== ''" x-on:click="cari = ''; $refs.cari.focus()" @if ($search === '') style="display: none" @endif>Hapus pencarian</button>
                     @if ($activeCategory)
-                        <a href="{{ route('products.index') }}" class="text-sm font-medium underline interactive:no-underline">Semua kategori</a>
+                        <a href="{{ route('products.index') }}" class="py-1 -my-1 text-sm font-medium underline interactive:no-underline">Semua kategori</a>
                     @endif
                 </div>
                 <p class="text-sm" aria-live="polite"><span x-text="jumlah">{{ count($cocok) }}</span> produk</p>

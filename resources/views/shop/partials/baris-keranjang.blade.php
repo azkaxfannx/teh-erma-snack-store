@@ -7,7 +7,8 @@
     </a>
     <div class="flex-1 min-w-0">
         <div class="flex items-start justify-between gap-3">
-            <a :href="item.url" class="font-bold leading-tight interactive:underline" x-text="item.nama"></a>
+            {{-- py-1 -my-1: area tekan 28 px (WCAG 2.5.8) tanpa menggeser teks maupun tinggi baris --}}
+            <a :href="item.url" class="py-1 -my-1 font-bold leading-tight interactive:underline" x-text="item.nama"></a>
             <span class="font-bold whitespace-nowrap tabular-nums" x-text="$rupiah(item.qty * item.harga)"></span>
         </div>
         <div class="text-sm text-night-sky-300 mt-1"><span x-text="$rupiah(item.harga)"></span> / bungkus</div>
@@ -17,7 +18,7 @@
                 <span class="min-w-8 text-center font-bold tabular-nums" aria-live="polite" x-text="item.qty"></span>
                 <button type="button" class="size-9 flex items-center justify-center rounded-full interactive:bg-cream-500" x-on:click="$store.keranjang.naik(item.id)" :aria-label="'Tambah ' + item.nama"><x-ikon name="plus" class="size-4" /></button>
             </div>
-            <button type="button" class="text-sm underline underline-offset-4 interactive:no-underline" x-on:click="$store.keranjang.hapus(item.id)">Hapus</button>
+            <button type="button" class="py-1 text-sm underline underline-offset-4 interactive:no-underline" x-on:click="$store.keranjang.hapus(item.id)">Hapus</button>
         </div>
     </div>
 </li>

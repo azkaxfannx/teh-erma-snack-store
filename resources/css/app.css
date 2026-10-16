@@ -604,10 +604,11 @@
     .marquee-track:hover > * {
         animation-play-state: paused;
     }
-    /* focus yang digulir ke bawah layar HP tidak berhenti di belakang tombol WhatsApp melayang (WCAG 2.4.11) */
+    /* focus yang digulir ke bawah layar HP tidak berhenti di belakang tumpukan tombol melayang (WCAG 2.4.11): tombol
+       kembali ke atas berakhir 132 px dari bawah layar (5.25rem + 3rem), plus jarak */
     @media (max-width: 63.98rem) {
         html {
-            scroll-padding-bottom: 6rem;
+            scroll-padding-bottom: 9rem;
         }
     }
 
@@ -706,5 +707,13 @@
         margin-left: 0.2em;
         color: #b42318;
         font-weight: 800;
+    }
+}
+
+/* Gerak dikurangi: gulir halaman (link anchor, skip link, tombol kembali ke atas) langsung lompat, tidak beranimasi
+   (WCAG 2.3.3). Sengaja DI LUAR @layer supaya menang atas scroll-behavior: smooth di layer base (heuristic katalog 800) */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
     }
 }

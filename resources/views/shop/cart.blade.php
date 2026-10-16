@@ -32,7 +32,7 @@
                             </a>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-start justify-between gap-3">
-                                    <a href="{{ route('products.show', $line->product) }}" class="font-bold leading-tight interactive:underline">{{ $line->product->name }}</a>
+                                    <a href="{{ route('products.show', $line->product) }}" class="py-1 -my-1 font-bold leading-tight interactive:underline">{{ $line->product->name }}</a>
                                     <span class="font-bold whitespace-nowrap tabular-nums">{{ \App\Support\Money::rupiah($line->lineTotal) }}</span>
                                 </div>
                                 <div class="text-sm text-night-sky-300 mt-1">{{ $line->qty }} x {{ \App\Support\Money::rupiah($line->unitPrice) }}</div>
@@ -52,7 +52,10 @@
                     </div>
                     <p class="text-sm">Ongkir dihitung di checkout sesuai alamat dan kurir yang kamu pilih.</p>
                     <a href="{{ route('checkout') }}" class="button button-primary w-full" x-on:click="$store.keranjang.pergi($event, $el.href)"><x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">Checkout</span><x-ikon name="sparkle" class="size-3" /></a>
-                    <a href="{{ route('products.index') }}" class="block text-center text-sm font-medium underline underline-offset-4">Lanjut belanja</a>
+                    {{-- py-1 -my-1: area tekan 28 px, posisi teks tetap. relative WAJIB: tombol Checkout di atasnya inline-flex
+                         (margin tidak collapse), jadi 4 px teratas link bertumpuk dengan line box tombol dan tanpa relative
+                         bagian itu tidak menerima klik (elementFromPoint memulangkan kartu, 16 Okt 2026) --}}
+                    <a href="{{ route('products.index') }}" class="relative block py-1 -my-1 text-center text-sm font-medium underline underline-offset-4">Lanjut belanja</a>
                 </div>
             </aside>
         </div>
