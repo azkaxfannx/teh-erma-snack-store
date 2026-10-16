@@ -123,6 +123,12 @@ class Product extends Model
         return ImageVariants::srcset($path ?? $this->image);
     }
 
+    /** srcset foto utama halaman produk: varian 600 dan 800 px plus foto asli (lihat ImageVariants::WIDTHS). */
+    public function mainImageSrcset(): ?string
+    {
+        return ImageVariants::srcsetFor($this->image, ImageVariants::WIDTHS);
+    }
+
     protected static function booted(): void
     {
         // varian kartu dibuat saat foto baru disimpan dari panel; kegagalan tidak boleh membatalkan simpan produk
@@ -131,7 +137,9 @@ class Product extends Model
                 return;
             }
             foreach (array_filter([$product->image, ...($product->gallery ?? [])]) as $path) {
-                ImageVariants::ensure($path);
+                foreach (ImageVariants::WIDTHS as $width) {
+                    ImageVariants::ensure($path, $width);
+                }
             }
         });
     }

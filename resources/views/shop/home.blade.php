@@ -18,8 +18,9 @@
             {{-- foto dan lapisan gelap absolut: tinggi hero ditentukan rumus layar, bukan tinggi asli foto --}}
             <picture class="absolute inset-0 block">
                 <source media="(min-width: 64rem)" srcset="{{ \App\Support\Aset::url('img/desain/hero-desktop-1600.webp') }} 1600w, {{ \App\Support\Aset::url('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
-                {{-- HP: varian 720 px untuk layar 412 px DPR 1,75 (gambar LCP), 1080 px untuk DPR 2,5 ke atas --}}
-                <img src="{{ \App\Support\Aset::url('img/desain/hero-mobile-720.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/hero-mobile.webp', [720], 1080) }}" sizes="100vw"
+                {{-- HP (gambar LCP): varian 720 untuk 360 px DPR 2, 800 untuk 412 px DPR 1,75 (butuh 721 px: tanpa varian 800
+                     browser loncat ke 1080, 257 KB lawan 152 KB; Lighthouse 16 Okt 2026 malam), 1080 untuk DPR 2,5 ke atas --}}
+                <img src="{{ \App\Support\Aset::url('img/desain/hero-mobile-720.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/hero-mobile.webp', [720, 800], 1080) }}" sizes="100vw"
                      alt="Kantong camilan Teh Erma Snack berisi kerupuk seblak dan keripik ubi ungu, melayang di latar oranye"
                      width="1080" height="1924" fetchpriority="high"
                      class="size-full object-cover object-center lg:object-[80%_50%]">

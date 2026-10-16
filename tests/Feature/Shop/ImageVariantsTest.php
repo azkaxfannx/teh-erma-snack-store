@@ -42,7 +42,15 @@ class ImageVariantsTest extends TestCase
         $this->assertStringContainsString('src="'.Storage::disk('public')->url('produk/abc-600.webp').'"', $html);
         $this->assertStringContainsString('srcset="'.Storage::disk('public')->url('produk/abc-600.webp').' 600w', $html);
         // halaman produk dan data terstruktur tetap memakai foto asli resolusi penuh
-        $this->assertStringContainsString('"image":["'.Storage::disk('public')->url('produk/abc.webp'), $this->get('/produk/keripik-uji')->getContent());
+        $halaman = $this->get('/produk/keripik-uji')->getContent();
+        $this->assertStringContainsString('"image":["'.Storage::disk('public')->url('produk/abc.webp'), $halaman);
+
+        // varian 800 untuk foto utama halaman produk (LCP di HP): 600, 800, lalu asli, dengan sizes kolomnya
+        Storage::disk('public')->assertExists(['produk/abc-800.webp', 'produk/galeri-800.webp']);
+        $this->assertSame([800, 600], array_slice(getimagesize(Storage::disk('public')->path('produk/galeri-800.webp')), 0, 2));
+        $harap = Storage::disk('public')->url('produk/abc-600.webp').' 600w, '.Storage::disk('public')->url('produk/abc-800.webp').' 800w, '.Storage::disk('public')->url('produk/abc.webp').' 1600w';
+        $this->assertSame($harap, $product->mainImageSrcset());
+        $this->assertStringContainsString('srcset="'.$harap.'" sizes="(min-width: 1200px) 544px, (min-width: 768px) 50vw, calc(100vw - 48px)"', $halaman);
     }
 
     public function test_foto_kecil_tidak_dibuatkan_varian_dan_tidak_diberi_srcset(): void
@@ -52,9 +60,22 @@ class ImageVariantsTest extends TestCase
 
         $product = $this->makeProduct(5, ['image' => 'produk/kecil.webp']);
 
-        Storage::disk('public')->assertMissing('produk/kecil-600.webp');
+        Storage::disk('public')->assertMissing(['produk/kecil-600.webp', 'produk/kecil-800.webp']);
         $this->assertSame(Storage::disk('public')->url('produk/kecil.webp'), $product->thumbUrl());
         $this->assertNull($product->imageSrcset());
+        $this->assertNull($product->mainImageSrcset());
+    }
+
+    public function test_foto_700_hanya_dapat_varian_600(): void
+    {
+        Storage::fake('public');
+        Storage::disk('public')->put('produk/sedang.webp', $this->webp(700, 700));
+
+        $product = $this->makeProduct(5, ['image' => 'produk/sedang.webp']);
+
+        Storage::disk('public')->assertExists('produk/sedang-600.webp');
+        Storage::disk('public')->assertMissing('produk/sedang-800.webp');
+        $this->assertSame(Storage::disk('public')->url('produk/sedang-600.webp').' 600w, '.Storage::disk('public')->url('produk/sedang.webp').' 700w', $product->mainImageSrcset());
     }
 
     public function test_command_mengisi_varian_yang_belum_ada(): void
@@ -65,9 +86,10 @@ class ImageVariantsTest extends TestCase
         Product::withoutEvents(fn () => $this->makeProduct(5, ['image' => 'produk/lama.webp']));
         Storage::disk('public')->assertMissing('produk/lama-600.webp');
 
-        $this->artisan('toko:varian-gambar')->expectsOutputToContain('varian ada atau dibuat: 1')->assertSuccessful();
+        // dihitung per varian: satu foto 1200 px = varian 600 dan 800
+        $this->artisan('toko:varian-gambar')->expectsOutputToContain('varian ada atau dibuat: 2')->assertSuccessful();
 
-        Storage::disk('public')->assertExists('produk/lama-600.webp');
+        Storage::disk('public')->assertExists(['produk/lama-600.webp', 'produk/lama-800.webp']);
         $this->assertSame('produk/lama-600.webp', ImageVariants::path('produk/lama.webp'));
         $this->assertSame('foto-600.webp', ImageVariants::path('foto.jpg'));
     }

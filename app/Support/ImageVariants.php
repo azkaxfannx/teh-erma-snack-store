@@ -16,6 +16,13 @@ final class ImageVariants
 {
     public const WIDTH = 600;
 
+    /**
+     * Lebar varian yang dibuat untuk tiap foto. 800 untuk foto utama halaman produk: di HP 412 px DPR 1,75 foto tampil
+     * 364 px (perlu 637 px), jadi tanpa 800 browser loncat dari 600 ke foto asli 1200 px (Lighthouse 16 Okt 2026 malam:
+     * foto itu jadi LCP sesudah galeri tampil lebih dulu di HP seperti rujukan, 100 KB terbuang).
+     */
+    public const WIDTHS = [600, 800];
+
     /** @var array<string, ?int> */
     private static array $widths = [];
 
@@ -53,6 +60,37 @@ final class ImageVariants
         }
 
         return $disk->url($variant)." {$width}w, ".$disk->url($path)." {$original}w";
+    }
+
+    /**
+     * srcset beberapa lebar varian yang ADA (dan lebih kecil dari foto asli) ditambah foto aslinya, misalnya
+     * "abc-600.webp 600w, abc-800.webp 800w, abc.webp 1200w"; null kalau tidak ada satu pun varian.
+     *
+     * @param  list<int>  $widths
+     */
+    public static function srcsetFor(?string $path, array $widths): ?string
+    {
+        if (blank($path)) {
+            return null;
+        }
+        $disk = Storage::disk('public');
+        $original = self::originalWidth($path);
+        if ($original === null) {
+            return null;
+        }
+        $out = [];
+        foreach ($widths as $width) {
+            $variant = self::path($path, $width);
+            if ($width < $original && $disk->exists($variant)) {
+                $out[] = $disk->url($variant)." {$width}w";
+            }
+        }
+        if ($out === []) {
+            return null;
+        }
+        $out[] = $disk->url($path)." {$original}w";
+
+        return implode(', ', $out);
     }
 
     /** Buat varian kalau belum ada. Foto yang lebarnya tidak lebih besar dari varian tidak perlu dibuatkan. */

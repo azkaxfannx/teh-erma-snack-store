@@ -38,7 +38,11 @@
             <div class="xl:col-span-7 relative space-y-gutter">
                 <div class="flex justify-center rounded-[1.25rem] overflow-hidden">
                     @if ($product->image_url)
-                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}, kemasan kantong zip Teh Erma Snack" width="1200" height="1200" fetchpriority="high"
+                        {{-- foto ini LCP di HP (tampil paling atas seperti rujukan): srcset 600/800/asli, sizes = lebar kolomnya
+                             (HP 100vw - 48px, 768 ke atas setengah layar, maksimal 544 px) --}}
+                        @php $srcsetUtama = $product->mainImageSrcset(); @endphp
+                        <img src="{{ $product->image_url }}" @if ($srcsetUtama) srcset="{{ $srcsetUtama }}" sizes="(min-width: 1200px) 544px, (min-width: 768px) 50vw, calc(100vw - 48px)" @endif
+                             alt="{{ $product->name }}, kemasan kantong zip Teh Erma Snack" width="1200" height="1200" fetchpriority="high"
                              class="w-full max-w-[34rem] h-auto object-contain mix-blend-multiply">
                     @endif
                 </div>
