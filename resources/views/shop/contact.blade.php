@@ -6,8 +6,16 @@
     $nib = Settings::get('store.nib');
     $pickup = (bool) Settings::get('shipping.pickup_enabled', true);
     $sosial = ['instagram' => 'Instagram', 'tiktok' => 'TikTok', 'facebook' => 'Facebook', 'shopee' => 'Shopee', 'tokopedia' => 'Tokopedia'];
+    $kota = \App\Support\Seo::city();
+    $judulPenuh = \App\Support\Seo::pickTitle('Kontak '.$store['name'].' di '.$kota.': WhatsApp dan alamat', 'Kontak '.$store['name'].' di '.$kota, 'Kontak | '.$store['name']);
+    $deskripsi = \App\Support\Seo::sentences([
+        'Hubungi '.$store['name'].' lewat WhatsApp '.$store['waDisplay'].($store['email'] ? ' atau email '.$store['email'] : '').'.',
+        'Alamat: '.$store['address'].'.',
+        $pickup ? 'Pembeli di '.$kota.' bisa ambil sendiri tanpa ongkir.' : null,
+    ]);
 @endphp
-<x-layouts.shop title="Kontak" :description="'Hubungi '.$store['name'].': WhatsApp '.$store['waDisplay'].', '.$store['address'].'.'">
+<x-layouts.shop :full-title="$judulPenuh" :description="$deskripsi"
+                :jsonld="[\App\Support\StructuredData::webPage('ContactPage', 'Kontak '.$store['name'], route('contact'), $deskripsi)]">
     <x-shop.breadcrumb :items="[['Kontak', null]]" />
 
     <section class="container pb-16 lg:pb-24">

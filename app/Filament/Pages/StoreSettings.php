@@ -28,6 +28,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Arr;
 
 class StoreSettings extends Page
 {
@@ -68,7 +69,9 @@ class StoreSettings extends Page
 
         $all['shipping.search_query'] = '';
 
-        $this->form->fill($all);
+        // kunci Settings datar ('store.name'), state form bersarang (data.store.name): tanpa undot semua field terbuka
+        // KOSONG, dan menyimpan form kosong itu menimpa pengaturan lama (ditemukan 16 Okt 2026)
+        $this->form->fill(Arr::undot($all));
     }
 
     public function form(Schema $schema): Schema
@@ -77,6 +80,17 @@ class StoreSettings extends Page
             ->statePath('data')
             ->components([
                 Tabs::make('Pengaturan')
+                    // tab yang tidak muat (ponsel) masuk menu "lainnya", bukan bilah yang menggulir mendatar
+                    // dengan tab tersembunyi (heuristic STANDAR C)
+                    ->scrollable(false)
+                    // Filament 5.10 tidak menutup menu itu sesudah butirnya diklik mouse atau jari, jadi menu tetap
+                    // menutupi form (terukur 16 Okt 2026: 9 butir masih terbuka 1,5 detik sesudah memilih). Menutup
+                    // saja tidak cukup: Filament membukanya lagi selama focus masih di butir overflow, jadi focus
+                    // dipindah ke pemicu menu (yang kini bertuliskan tab terpilih) lebih dulu. Hanya klik pointer
+                    // (detail > 0); Enter dari keyboard tetap memakai alur focus bawaan Filament.
+                    ->extraAlpineAttributes([
+                        'x-on:click' => 'if ($event.detail > 0 && $event.target.closest(\'.fi-sc-tabs-header-overflow-open\')) { $nextTick(() => { getOverflowTrigger()?.focus({ preventScroll: true }); closeOverflow() }) }',
+                    ])
                     ->tabs([
                         Tab::make('Toko')
                             ->schema([
@@ -245,6 +259,16 @@ class StoreSettings extends Page
                                     ->label('Waktu proses pesanan')
                                     ->helperText('Contoh: 1 sampai 2 hari kerja')
                                     ->maxLength(100),
+
+                                TextInput::make('returns.window_days')
+                                    ->label('Batas waktu pengajuan retur')
+                                    ->numeric()
+                                    ->integer()
+                                    ->minValue(1)
+                                    ->maxValue(30)
+                                    ->placeholder('2')
+                                    ->suffix('hari kerja')
+                                    ->helperText('Mengisi token {batas_retur} di halaman Kebijakan Pengembalian, Pengiriman, Syarat dan Ketentuan, serta FAQ, dan data kebijakan retur yang dibaca Google.'),
                             ]),
 
                         Tab::make('Checkout dan pembayaran')
@@ -358,6 +382,28 @@ class StoreSettings extends Page
                                     ->prefix('Rp')
                                     ->helperText('Dipakai laporan Pajak UMKM sebagai hitungan bantu.'),
                             ]),
+
+                        Tab::make('SEO dan analitik')
+                            ->schema([
+                                TextInput::make('seo.ga4_id')
+                                    ->label('Google Analytics 4: Measurement ID')
+                                    ->placeholder('G-XXXXXXXXXX')
+                                    ->maxLength(30)
+                                    ->regex('/^\s*G-[A-Z0-9]{4,20}\s*$/i')
+                                    ->validationMessages(['regex' => 'Format Measurement ID: G- lalu huruf dan angka, contoh G-XQL0WNBGSZ.'])
+                                    ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? strtoupper(trim($state)) : null)
+                                    ->helperText('Dari Google Analytics: Admin > Data streams > Web. Tag hanya terpasang di website production. Kosongkan untuk mematikan.'),
+                                TextInput::make('seo.google_verification')
+                                    ->label('Kode verifikasi Google Search Console')
+                                    ->maxLength(255)
+                                    ->dehydrateStateUsing(fn (?string $state): ?string => self::metaContent($state))
+                                    ->helperText('Tidak perlu kalau domain sudah diverifikasi lewat DNS. Boleh tempel tag meta utuh, yang disimpan hanya isi content-nya.'),
+                                TextInput::make('seo.bing_verification')
+                                    ->label('Kode verifikasi Bing Webmaster Tools')
+                                    ->maxLength(255)
+                                    ->dehydrateStateUsing(fn (?string $state): ?string => self::metaContent($state))
+                                    ->helperText('Hanya kalau Bing meminta tag meta msvalidate.01. Impor dari Google Search Console tidak butuh kode ini.'),
+                            ]),
                     ]),
             ]);
     }
@@ -408,6 +454,20 @@ class StoreSettings extends Page
 
         $options = collect($results)->pluck('label', 'id')->all();
         data_set($this->data, 'shipping._search_results', $options);
+    }
+
+    /** Isi atribut content dari tag meta verifikasi yang ditempel utuh; teks biasa dipakai apa adanya. */
+    public static function metaContent(?string $state): ?string
+    {
+        $state = trim((string) $state);
+        if ($state === '') {
+            return null;
+        }
+        if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', $state, $m)) {
+            return trim($m[1]);
+        }
+
+        return trim(strip_tags($state));
     }
 
     public function save(): void

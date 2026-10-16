@@ -1,3 +1,20 @@
+# Cache browser untuk file statis (Apache menyajikannya langsung, tanpa PHP). Tanpa header ini Cloudflare memberi
+# max-age 4 jam ke semuanya. Aturannya (skill deploy-bersih-cache): HANYA nama ber-hash yang boleh immutable.
+# - /build/assets/*: nama ber-hash dari Vite, setahun dan immutable.
+# - gambar ber-?v=<versi> (App\Support\Aset): URL berganti begitu isi file berubah, setahun tanpa immutable.
+# - gambar lain bernama tetap (foto produk, og-default, favicon): sehari, dan deploy tetap purge cache Cloudflare.
+<IfModule mod_headers.c>
+    <If "%{REQUEST_URI} =~ m#^/build/assets/#">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </If>
+    <ElseIf "%{REQUEST_URI} =~ m#\.(webp|png|jpe?g|svg|ico|gif|avif)$# && %{QUERY_STRING} =~ m#(^|&)v=[0-9a-f]{8}(&|$)#">
+        Header set Cache-Control "public, max-age=31536000"
+    </ElseIf>
+    <ElseIf "%{REQUEST_URI} =~ m#\.(webp|png|jpe?g|svg|ico|gif|avif)$#">
+        Header set Cache-Control "public, max-age=86400"
+    </ElseIf>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

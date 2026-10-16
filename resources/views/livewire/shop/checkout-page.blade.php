@@ -168,7 +168,7 @@
                         @foreach ($quote->lines as $line)
                             <li class="flex gap-3 items-center">
                                 <span class="relative shrink-0 size-14 rounded-xl bg-cream-200 overflow-hidden">
-                                    @if ($line->product->image_url)<img src="{{ $line->product->image_url }}" alt="" class="size-full object-cover" loading="lazy">@endif
+                                    @if ($line->product->image_url)<img src="{{ $line->product->thumbUrl() }}" alt="" class="size-full object-cover" loading="lazy">@endif
                                     <span class="absolute -top-1 -right-1 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[0.6875rem] font-bold inline-flex items-center justify-center">{{ $line->qty }}</span>
                                 </span>
                                 <span class="flex-1 min-w-0 text-sm font-medium leading-snug">{{ $line->product->name }}</span>

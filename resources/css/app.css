@@ -31,6 +31,8 @@
     --font-heading: 'Lexend Variable', 'Lexend', ui-sans-serif, system-ui, sans-serif;
 
     --color-primary: #602a78;
+    /* teks di atas warna rasa oranye, lavender, dan aqua: #602a78 hanya 3,51 sampai 4,40:1, ini 5,12 sampai 6,42:1 */
+    --color-primary-900: #3f1552;
     --color-primary-soft: #f2e8f6;
     --color-night-sky-200: #ddd2e2;
     --color-night-sky-300: #7d6b85;
@@ -608,6 +610,8 @@
     }
 
     /* Label kategori pada kartu produk (rujukan .tag LesserEvil: huruf besar, garis 1px warna 50 persen) */
+    /* teks ungu tua untuk SEMUA warna rasa: ungu merek hanya 3,51 sampai 4,40:1 di oranye, lavender, dan aqua (axe
+       color-contrast, Lighthouse 16 Okt 2026), dan satu grup pill memakai satu warna teks */
     .tag {
         letter-spacing: 0.06em;
         text-align: center;
@@ -615,6 +619,7 @@
         border: 1px solid;
         font-weight: 700;
         line-height: 1;
+        color: var(--color-primary-900);
     }
     .tag-kuning {
         background: var(--color-yellow);
@@ -631,6 +636,10 @@
     .tag-aqua {
         background: var(--color-aqua);
         border-color: color-mix(in oklab, #3bbfad 50%, transparent);
+    }
+    /* tombol pill berlatar warna rasa; hover dan fokus tetap putih di atas ungu (.button:hover lebih spesifik) */
+    .button-warna-rasa {
+        color: var(--color-primary-900);
     }
     .tag-putih {
         background: #fff;

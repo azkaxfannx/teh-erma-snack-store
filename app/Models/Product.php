@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\PermitType;
+use App\Support\ImageVariants;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -108,6 +109,31 @@ class Product extends Model
         $paths = array_values(array_filter([$this->image, ...($this->gallery ?? [])]));
 
         return array_map(fn (string $p): string => Storage::disk('public')->url($p), array_unique($paths));
+    }
+
+    /** URL foto ukuran kartu (varian 600 px kalau sudah dibuat, kalau belum foto aslinya). */
+    public function thumbUrl(?string $path = null): ?string
+    {
+        return ImageVariants::url($path ?? $this->image);
+    }
+
+    /** srcset varian 600 px plus foto asli, atau null kalau varian belum ada. */
+    public function imageSrcset(?string $path = null): ?string
+    {
+        return ImageVariants::srcset($path ?? $this->image);
+    }
+
+    protected static function booted(): void
+    {
+        // varian kartu dibuat saat foto baru disimpan dari panel; kegagalan tidak boleh membatalkan simpan produk
+        static::saved(function (Product $product): void {
+            if (! $product->wasRecentlyCreated && ! $product->wasChanged(['image', 'gallery'])) {
+                return;
+            }
+            foreach (array_filter([$product->image, ...($product->gallery ?? [])]) as $path) {
+                ImageVariants::ensure($path);
+            }
+        });
     }
 
     /** Stok yang bisa dijual di lokasi tertentu (on_hand dikurangi reservasi). */

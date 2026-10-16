@@ -14,6 +14,7 @@ class FaqInfolist
             ->components([
                 TextEntry::make('question'),
                 TextEntry::make('answer')
+                    ->html()
                     ->columnSpanFull(),
                 TextEntry::make('group')
                     ->placeholder('-'),

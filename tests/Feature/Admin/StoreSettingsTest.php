@@ -141,4 +141,68 @@ class StoreSettingsTest extends TestCase
 
         $this->assertSame('Judul Hero Terbaru Erma', Settings::get('home.hero_title'));
     }
+
+    public function test_tab_seo_menyimpan_ga4_huruf_besar_dan_isi_content_dari_tag_meta(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $this->actingAs($admin);
+        $this->makeProduct(5);
+        $dasar = ['store.name' => 'Teh Erma Snack', 'store.whatsapp' => '0852-9281-2328', 'shipping.couriers' => ['jne']];
+
+        Livewire::test(StoreSettings::class)
+            ->fillForm([
+                ...$dasar,
+                'seo.ga4_id' => ' g-abcd1234 ',
+                'seo.google_verification' => '<meta name="google-site-verification" content="kodeGoogle123" />',
+                'seo.bing_verification' => 'kodeBing456',
+                'returns.window_days' => 3,
+            ])
+            ->call('save')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('G-ABCD1234', Settings::get('seo.ga4_id'));
+        $this->assertSame('kodeGoogle123', Settings::get('seo.google_verification'));
+        $this->assertSame('kodeBing456', Settings::get('seo.bing_verification'));
+        $this->assertSame(3, (int) Settings::get('returns.window_days'));
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('<meta name="google-site-verification" content="kodeGoogle123">', $html);
+        $this->assertStringContainsString('<meta name="msvalidate.01" content="kodeBing456">', $html);
+
+        Livewire::test(StoreSettings::class)
+            ->fillForm([...$dasar, 'seo.ga4_id' => 'UA-12345-1'])
+            ->call('save')
+            ->assertHasFormErrors(['seo.ga4_id']);
+        $this->assertSame('G-ABCD1234', Settings::get('seo.ga4_id'));
+    }
+
+    public function test_form_terbuka_berisi_nilai_tersimpan_dan_bawaan_bukan_kosong(): void
+    {
+        // dulu fill() menerima kunci datar 'store.name' sehingga SEMUA field terbuka kosong
+        Settings::set('store.city', 'Purwokerto');
+        $this->actingAs(User::factory()->owner()->create());
+
+        Livewire::test(StoreSettings::class)->assertSchemaStateSet([
+            'store.name' => 'Teh Erma Snack',
+            'store.city' => 'Purwokerto',
+            'store.whatsapp' => '0852-9281-2328',
+            'shipping.couriers' => ['jne', 'jnt', 'sicepat', 'pos', 'anteraja', 'tiki'],
+            'tax.rate_percent' => 0.5,
+            'seo.ga4_id' => 'G-XQL0WNBGSZ',
+            'returns.window_days' => 2,
+        ]);
+    }
+
+    public function test_simpan_tanpa_mengubah_apa_pun_tidak_mengosongkan_pengaturan(): void
+    {
+        Settings::set('store.address', 'Jl. Yos Sudarso');
+        $this->actingAs(User::factory()->owner()->create());
+
+        Livewire::test(StoreSettings::class)->call('save')->assertHasNoFormErrors();
+
+        $this->assertSame('Jl. Yos Sudarso', Settings::get('store.address'));
+        $this->assertSame('Teh Erma Snack', Settings::storeName());
+        $this->assertSame('6285292812328', Settings::whatsapp());
+        $this->assertSame('1 sampai 2 hari kerja', Settings::get('shipping.process_days'));
+        $this->assertSame('G-XQL0WNBGSZ', Settings::get('seo.ga4_id'));
+    }
 }

@@ -5,6 +5,7 @@ namespace App\Livewire\Shop;
 use App\Models\Product;
 use App\Services\Pricing\PriceQuote;
 use App\Services\StockService;
+use App\Support\Analytics;
 use App\Support\Cart;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
@@ -67,6 +68,15 @@ class CartDrawer extends Component
 
         if ($wanted > 0) {
             Cart::set($product->id, $wanted);
+        }
+        if ($wanted > $current) {
+            // GA4 add_to_cart, diteruskan ke gtag oleh listener 'ga-event' di layout (production saja)
+            $added = $wanted - $current;
+            $this->dispatch('ga-event', name: 'add_to_cart', data: [
+                'currency' => 'IDR',
+                'value' => (int) $product->price * $added,
+                'items' => [Analytics::item($product, $added)],
+            ]);
         }
         $this->refreshCart();
         $this->open = true;

@@ -47,7 +47,7 @@ class PageForm
                             ->label('Isi halaman')
                             ->required()
                             ->columnSpanFull()
-                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {waktu_proses}'),
+                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {waktu_proses}, {batas_retur}'),
                     ])
                     ->columns(2),
 
@@ -56,6 +56,7 @@ class PageForm
                         TextInput::make('meta_description')
                             ->label('Meta deskripsi')
                             ->maxLength(320)
+                            ->helperText('Teks di bawah judul di hasil Google. Idealnya 50 sampai 160 karakter; lebih dari itu dipotong di batas kata, dan kalau kosong dirangkai dari ringkasan dan isi halaman.')
                             ->columnSpanFull(),
                         Select::make('footer_group')
                             ->label('Grup footer')

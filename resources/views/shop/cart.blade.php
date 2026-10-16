@@ -8,7 +8,7 @@
 
         @if ($quote->isEmpty())
             <div class="max-w-lg mx-auto text-center space-y-5 py-8">
-                <img src="{{ asset('img/logo-192.png') }}" alt="" class="size-24 rounded-full mx-auto">
+                <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" class="size-24 rounded-full mx-auto">
                 <p class="heading-xs">Keranjangmu masih kosong</p>
                 <p class="body-md">Pilih camilan dulu, nanti ongkirnya dihitung di checkout.</p>
                 <a href="{{ route('products.index') }}" class="button button-primary"><x-ikon name="sparkle" class="size-3" /><span>Lihat camilan</span><x-ikon name="sparkle" class="size-3" /></a>
@@ -23,7 +23,7 @@
                             @endphp
                             <li class="flex gap-4 py-5">
                                 <a href="{{ route('products.show', $p) }}" class="shrink-0 size-24 rounded-2xl bg-cream-500 overflow-hidden">
-                                    @if ($p->image_url)<img src="{{ $p->image_url }}" alt="" class="size-full object-cover" loading="lazy">@endif
+                                    @if ($p->image_url)<img src="{{ $p->thumbUrl() }}" alt="" width="96" height="96" class="size-full object-cover" loading="lazy">@endif
                                 </a>
                                 <div class="flex-1 min-w-0 flex flex-col justify-center gap-1">
                                     <a href="{{ route('products.show', $p) }}" class="heading-2xs interactive:underline">{{ $p->name }}</a>

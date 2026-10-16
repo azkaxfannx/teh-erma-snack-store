@@ -88,7 +88,7 @@ HTML,
 <h2>Ambil sendiri</h2>
 <p>Pembeli yang memilih <em>Ambil sendiri</em> tidak dikenai ongkos kirim. Ambil pesanan di alamat di atas sesudah pembayaran lunas. Hubungi WhatsApp {whatsapp} dulu untuk memastikan pesanan sudah siap.</p>
 <h2>Paket bermasalah</h2>
-<p>Kalau paket datang rusak, isinya salah atau kurang, atau terlambat dari perkiraan pengiriman, hubungi kami paling lambat 2 hari kerja sesudah paket diterima. Foto atau video saat membuka paket mempercepat proses pengecekan. Ketentuan lengkapnya ada di <a href="/kebijakan-pengembalian">Kebijakan Pengembalian Barang dan Dana</a>.</p>
+<p>Kalau paket datang rusak, isinya salah atau kurang, atau terlambat dari perkiraan pengiriman, hubungi kami paling lambat {batas_retur} sesudah paket diterima. Foto atau video saat membuka paket mempercepat proses pengecekan. Ketentuan lengkapnya ada di <a href="/kebijakan-pengembalian">Kebijakan Pengembalian Barang dan Dana</a>.</p>
 <p>Pastikan alamat dan nomor penerima yang kamu isi sudah benar. Paket yang kembali karena alamat atau nomor penerima keliru dapat dikirim ulang dengan ongkos kirim ulang ditanggung pembeli.</p>
 HTML,
             ],
@@ -101,7 +101,7 @@ HTML,
                 'body' => <<<'HTML'
 <p>Kebijakan ini mengikuti Peraturan Pemerintah Nomor 80 Tahun 2019 tentang Perdagangan Melalui Sistem Elektronik dan Undang-Undang Nomor 8 Tahun 1999 tentang Perlindungan Konsumen.</p>
 <h2>Kapan kamu bisa menukar barang atau membatalkan pembelian</h2>
-<p>Kamu bisa meminta penukaran barang atau pembatalan pembelian paling lambat <strong>2 hari kerja sejak barang diterima</strong> kalau:</p>
+<p>Kamu bisa meminta penukaran barang atau pembatalan pembelian paling lambat <strong>{batas_retur} sejak barang diterima</strong> kalau:</p>
 <ol>
 <li>barang yang dikirim salah atau tidak sesuai dengan pesanan;</li>
 <li>waktu pengiriman tidak sesuai dengan yang dijanjikan;</li>
@@ -160,7 +160,7 @@ HTML,
 <h2>4. Pengiriman</h2>
 <p>Ongkos kirim dihitung saat checkout dan dibayar bersama pesanan. Waktu proses dan ketentuan pengiriman lainnya ada di <a href="/pengiriman">Kebijakan Pengiriman</a>.</p>
 <h2>5. Penukaran, pembatalan, dan pengembalian dana</h2>
-<p>Kamu bisa meminta penukaran barang atau pembatalan pembelian paling lambat 2 hari kerja sejak barang diterima kalau barang salah atau tidak sesuai, waktu pengiriman tidak sesuai, ada cacat tersembunyi, rusak, atau kedaluwarsa. Ongkos kirim balik kami tanggung kecuali kesalahan terjadi karena ketidaktelitian pembeli. Rinciannya di <a href="/kebijakan-pengembalian">Kebijakan Pengembalian Barang dan Dana</a>.</p>
+<p>Kamu bisa meminta penukaran barang atau pembatalan pembelian paling lambat {batas_retur} sejak barang diterima kalau barang salah atau tidak sesuai, waktu pengiriman tidak sesuai, ada cacat tersembunyi, rusak, atau kedaluwarsa. Ongkos kirim balik kami tanggung kecuali kesalahan terjadi karena ketidaktelitian pembeli. Rinciannya di <a href="/kebijakan-pengembalian">Kebijakan Pengembalian Barang dan Dana</a>.</p>
 <h2>6. Layanan pengaduan</h2>
 <ul>
 <li><strong>Alamat dan kontak:</strong> {alamat}; WhatsApp {whatsapp}; email {email}.</li>
@@ -192,19 +192,24 @@ HTML,
 <li><strong>Saat checkout:</strong> nama, nomor WhatsApp, email (kalau diisi), nama dan nomor penerima, alamat pengiriman, catatan pesanan, serta produk dan jumlah yang dipesan.</li>
 <li><strong>Saat membayar:</strong> status pembayaran, metode, waktu, dan nomor referensi dari Midtrans. Nomor kartu, PIN, dan kata sandi bank tidak pernah kami terima atau simpan; semuanya dimasukkan langsung di halaman Midtrans.</li>
 <li><strong>Saat mendaftar reseller:</strong> nama, nomor WhatsApp, email, kota, jenis usaha, dan pesan yang kamu tulis.</li>
-<li><strong>Data teknis:</strong> alamat IP dan cookie sesi yang dibutuhkan supaya keranjang dan formulir bekerja. Kami tidak memasang iklan atau pelacak pihak ketiga.</li>
+<li><strong>Data teknis:</strong> alamat IP dan cookie sesi yang dibutuhkan supaya keranjang dan formulir bekerja.</li>
+<li><strong>Statistik kunjungan:</strong> kami memakai Google Analytics untuk menghitung kunjungan dan pembelian secara keseluruhan: halaman yang dibuka, produk yang dilihat atau dibeli beserta nomor pesanannya, jenis perangkat dan browser, perkiraan lokasi sampai tingkat kota, dan dari mana kunjungan datang. Google Analytics memasang cookie <code>_ga</code> di browsermu. Nama, nomor WhatsApp, email, dan alamatmu tidak kami kirim ke Google. Kami tidak memasang iklan.</li>
 </ul>
 <h2>Untuk apa data dipakai</h2>
 <ul>
 <li>memproses, mengemas, dan mengirim pesanan;</li>
 <li>menghubungimu soal pesanan, pembayaran, pengiriman, dan pengaduan;</li>
+<li>menghitung statistik kunjungan dan penjualan supaya toko ini bisa diperbaiki;</li>
 <li>memenuhi kewajiban hukum, termasuk pencatatan transaksi dan pajak.</li>
 </ul>
-<p>Dasar pemrosesannya adalah pelaksanaan perjanjian jual beli yang kamu buat saat memesan dan pemenuhan kewajiban hukum. Kalau kelak kami ingin mengirim promosi, kami akan meminta persetujuanmu lebih dulu dan kamu bisa menariknya kapan saja.</p>
+<p>Dasar pemrosesannya adalah pelaksanaan perjanjian jual beli yang kamu buat saat memesan dan pemenuhan kewajiban hukum. Kalau kelak kami ingin mengirim promosi, kami akan meminta persetujuanmu lebih dulu dan kamu bisa menariknya kapan saja. Statistik kunjungan diproses berdasarkan kepentingan yang sah untuk memperbaiki toko ini, dan kamu bisa menolaknya kapan saja.</p>
+<h2>Menolak statistik kunjungan</h2>
+<p>Blokir atau hapus cookie situs ini di pengaturan browser, atau pasang <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics Opt-out Browser Add-on</a>. Belanja tetap bisa dilakukan seperti biasa.</p>
 <h2>Pihak yang menerima data</h2>
 <ul>
 <li><strong>Midtrans</strong>, untuk memproses pembayaran;</li>
 <li><strong>perusahaan kurir</strong> yang kamu pilih, sebatas nama, nomor, dan alamat penerima;</li>
+<li><strong>Google</strong>, penyedia Google Analytics, sebatas statistik kunjungan di atas;</li>
 <li><strong>penyedia server</strong> tempat situs ini berjalan.</li>
 </ul>
 <p>Kami tidak menjual atau menyewakan datamu kepada siapa pun.</p>
@@ -236,15 +241,15 @@ HTML,
     private function faqs(): array
     {
         return [
-            ['Bagaimana cara pesan?', '<p>Pilih produk, masukkan ke keranjang, lalu checkout dengan mengisi nama, nomor WhatsApp, dan alamat. Tidak perlu bikin akun. Langkah lengkapnya ada di halaman <a href="/cara-pesan">Cara Pesan</a>.</p>', 'pesan'],
-            ['Bisa bayar pakai apa saja?', '<p>Pembayaran diproses Midtrans. Metode yang tersedia tampil di halaman pembayaran, contohnya QRIS, transfer virtual account bank, dan e-wallet.</p>', 'bayar'],
-            ['Berapa lama batas waktu bayar?', '<p>Batas waktu bayar tertulis di halaman pesananmu. Kalau lewat, pesanan batal otomatis tanpa biaya, dan kamu bisa membuat pesanan baru.</p>', 'bayar'],
-            ['Sudah bayar tapi status belum berubah?', '<p>Status biasanya berubah otomatis dalam beberapa menit. Buka lagi halaman pesananmu. Kalau sesudah 1 jam masih menunggu, kirim nomor pesanan dan bukti bayar ke WhatsApp kami.</p>', 'bayar'],
-            ['Pesanan dikirim pakai apa dan berapa ongkirnya?', '<p>Pilihan kurir dan ongkos kirimnya tampil saat checkout, dihitung otomatis dari berat paket dan alamat tujuan. Rinciannya di <a href="/pengiriman">Kebijakan Pengiriman</a>.</p>', 'kirim'],
-            ['Bisa ambil sendiri?', '<p>Bisa. Pilih <em>Ambil sendiri</em> saat checkout, tanpa ongkos kirim. Alamat pengambilan ada di halaman <a href="/kontak">Kontak</a>.</p>', 'kirim'],
-            ['Bagaimana cara cek status pesanan?', '<p>Buka link halaman pesanan yang muncul sesudah checkout, atau buka <a href="/cek-pesanan">Cek pesanan</a> lalu masukkan nomor pesanan dan nomor WhatsApp yang kamu pakai saat memesan.</p>', 'pesan'],
-            ['Paket datang rusak atau isinya salah, bagaimana?', '<p>Hubungi kami paling lambat 2 hari kerja sejak paket diterima, sertakan nomor pesanan dan fotonya. Kamu bisa memilih tukar barang atau dana kembali, dan ongkos kirim baliknya kami tanggung. Lihat <a href="/kebijakan-pengembalian">Kebijakan Pengembalian</a>.</p>', 'kirim'],
-            ['Bisa jadi reseller?', '<p>Bisa, dari kota mana pun. Isi formulir di halaman <a href="/reseller">Reseller</a>, nanti admin menghubungi lewat WhatsApp untuk mengirim daftar harga dan syaratnya.</p>', 'reseller'],
+            ['Bagaimana cara pesan?', '<p>Pilih produk, masukkan ke keranjang, lalu checkout dengan mengisi nama, nomor WhatsApp, dan alamat. Tidak perlu bikin akun. Langkah lengkapnya ada di halaman <a href="/cara-pesan">Cara Pesan</a>.</p>', 'Pemesanan'],
+            ['Bisa bayar pakai apa saja?', '<p>Pembayaran diproses Midtrans. Metode yang tersedia tampil di halaman pembayaran, contohnya QRIS, transfer virtual account bank, dan e-wallet.</p>', 'Pembayaran'],
+            ['Berapa lama batas waktu bayar?', '<p>Batas waktu bayar tertulis di halaman pesananmu. Kalau lewat, pesanan batal otomatis tanpa biaya, dan kamu bisa membuat pesanan baru.</p>', 'Pembayaran'],
+            ['Sudah bayar tapi status belum berubah?', '<p>Status biasanya berubah otomatis dalam beberapa menit. Buka lagi halaman pesananmu. Kalau sesudah 1 jam masih menunggu, kirim nomor pesanan dan bukti bayar ke WhatsApp kami.</p>', 'Pembayaran'],
+            ['Pesanan dikirim pakai apa dan berapa ongkirnya?', '<p>Pilihan kurir dan ongkos kirimnya tampil saat checkout, dihitung otomatis dari berat paket dan alamat tujuan. Rinciannya di <a href="/pengiriman">Kebijakan Pengiriman</a>.</p>', 'Pengiriman'],
+            ['Bisa ambil sendiri?', '<p>Bisa. Pilih <em>Ambil sendiri</em> saat checkout, tanpa ongkos kirim. Alamat pengambilan ada di halaman <a href="/kontak">Kontak</a>.</p>', 'Pengiriman'],
+            ['Bagaimana cara cek status pesanan?', '<p>Buka link halaman pesanan yang muncul sesudah checkout, atau buka <a href="/cek-pesanan">Cek pesanan</a> lalu masukkan nomor pesanan dan nomor WhatsApp yang kamu pakai saat memesan.</p>', 'Pemesanan'],
+            ['Paket datang rusak atau isinya salah, bagaimana?', '<p>Hubungi kami paling lambat {batas_retur} sejak paket diterima, sertakan nomor pesanan dan fotonya. Kamu bisa memilih tukar barang atau dana kembali, dan ongkos kirim baliknya kami tanggung. Lihat <a href="/kebijakan-pengembalian">Kebijakan Pengembalian</a>.</p>', 'Pengiriman'],
+            ['Bisa jadi reseller?', '<p>Bisa, dari kota mana pun. Isi formulir di halaman <a href="/reseller">Reseller</a>, nanti admin menghubungi lewat WhatsApp untuk mengirim daftar harga dan syaratnya.</p>', 'Reseller'],
         ];
     }
 }

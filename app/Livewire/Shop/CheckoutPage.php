@@ -8,6 +8,7 @@ use App\Services\CheckoutService;
 use App\Services\Pricing\PriceQuote;
 use App\Services\Shipping\ShippingOption;
 use App\Services\Shipping\ShippingService;
+use App\Support\Analytics;
 use App\Support\Cart;
 use App\Support\Phone;
 use App\Support\Settings;
@@ -78,6 +79,9 @@ class CheckoutPage extends Component
         if (Cart::count() === 0) {
             return redirect()->route('cart.show');
         }
+
+        // GA4 begin_checkout (isi keranjang saja, tanpa data pembeli)
+        $this->dispatch('ga-event', name: 'begin_checkout', data: Analytics::cart(Cart::quote()));
 
         return null;
     }

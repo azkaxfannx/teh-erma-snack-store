@@ -10,9 +10,10 @@
             <h2 id="judul-testimoni" class="heading-xl text-center max-w-3xl mx-auto">{{ $heading }}</h2>
             <div class="splide -mx-3 pb-16" data-carousel="testimoni" aria-label="Testimoni pembeli">
                 <div class="splide__track !overflow-visible">
-                    <ul class="splide__list">
+                    {{-- div, bukan ul/li: Splide memberi tiap slide role="group" yang tidak sah untuk li (axe aria-allowed-role) --}}
+                    <div class="splide__list">
                         @foreach ($testimonials as $t)
-                            <li class="splide__slide px-3 flex">
+                            <div class="splide__slide px-3 flex">
                                 <article class="bg-white rounded-3xl overflow-hidden p-6 lg:p-8 flex flex-col gap-6 w-full">
                                     @if ($t->rating)
                                         <p class="flex gap-1 text-accent" aria-label="Nilai {{ $t->rating }} dari 5">
@@ -32,9 +33,9 @@
                                         </p>
                                     </footer>
                                 </article>
-                            </li>
+                            </div>
                         @endforeach
-                    </ul>
+                    </div>
                 </div>
                 <div class="splide__arrows flex justify-center gap-4 absolute bottom-0 inset-x-0">
                     <button type="button" class="splide__arrow splide__arrow--prev flex justify-center items-center size-12 rounded-full theme-border bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">

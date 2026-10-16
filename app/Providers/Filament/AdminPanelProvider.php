@@ -75,6 +75,8 @@ class AdminPanelProvider extends PanelProvider
                 SubstituteBindings::class,
                 DisableBladeIconComponents::class,
                 DispatchServingFilamentEvent::class,
+                // panel tidak memakai grup web, jadi header X-Robots-Tag dipasang di sini juga
+                \App\Http\Middleware\NoIndexPrivatePaths::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

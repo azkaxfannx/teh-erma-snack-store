@@ -24,7 +24,7 @@ class ShopLayoutComposer
             return [
                 'navCategories' => Category::query()->active()->get(['id', 'name', 'slug'])->toArray(),
                 'navFavorites' => $products->where('is_featured', true)->take(3)->map(fn (Product $p) => [
-                    'name' => $p->name, 'slug' => $p->slug, 'image' => $p->image_url, 'price' => $p->price,
+                    'name' => $p->name, 'slug' => $p->slug, 'image' => $p->thumbUrl(), 'price' => $p->price,
                 ])->values()->all(),
                 'footerPages' => Page::query()->published()->get(['slug', 'title', 'footer_group'])->groupBy('footer_group')->toArray(),
                 'singlePrice' => $prices->count() === 1 ? (int) $prices->first() : null,

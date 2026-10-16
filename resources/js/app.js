@@ -1,5 +1,4 @@
 import Splide from '@splidejs/splide';
-import QRCode from 'qrcode';
 
 /*
  * Carousel toko. Konfigurasi disalin dari opsi Splide yang terukur di lesserevil.com (bedah 16 Okt 2026):
@@ -59,9 +58,12 @@ function pasangCarousel(root = document) {
 document.addEventListener('DOMContentLoaded', () => pasangCarousel());
 document.addEventListener('livewire:navigated', () => pasangCarousel());
 
-/* Layar kasir: gambar QRIS dari qr_string Midtrans langsung di browser (tanpa memuat gambar dari server lain). */
-window.gambarQr = (canvas, teks) => {
-    QRCode.toCanvas(canvas, teks, { width: 288, margin: 1, errorCorrectionLevel: 'M' }).catch(() => {
+/*
+ * Layar kasir: gambar QRIS dari qr_string Midtrans langsung di browser (tanpa memuat gambar dari server lain).
+ * Pustaka qrcode dimuat saat dipakai saja, supaya halaman toko tidak ikut mengunduhnya.
+ */
+window.gambarQr = (canvas, teks) => import('qrcode')
+    .then(({ default: QRCode }) => QRCode.toCanvas(canvas, teks, { width: 288, margin: 1, errorCorrectionLevel: 'M' }))
+    .catch(() => {
         canvas.replaceWith(Object.assign(document.createElement('p'), { textContent: 'QR gagal digambar. Muat ulang layar.' }));
     });
-};

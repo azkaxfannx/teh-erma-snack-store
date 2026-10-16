@@ -1,8 +1,14 @@
 {{-- Halaman konten (tentang kami, cara pesan, pengiriman, kebijakan). Isi ditulis di panel; token kontak sudah diganti controller. --}}
 @php
     $lain = collect($footerPages)->flatten(1)->reject(fn ($p) => $p['slug'] === $page->slug)->values();
+    // deskripsi meta: isian panel kalau cukup panjang, kalau tidak ringkasan ditambah kalimat pembuka isi halaman
+    $deskripsi = \App\Support\Seo::sentences(mb_strlen((string) $page->meta_description) >= 50
+        ? [(string) $page->meta_description]
+        : [(string) $page->excerpt, ...preg_split('/(?<=[.!?])\s+/u', \App\Support\Seo::plain($body), 4)]);
+    $jenis = $page->slug === 'tentang-kami' ? 'AboutPage' : 'WebPage';
 @endphp
-<x-layouts.shop :title="$page->title" :description="$page->meta_description ?: $page->excerpt" :canonical="$page->url()">
+<x-layouts.shop :title="$page->title" :description="$deskripsi" :canonical="$page->url()"
+                :jsonld="[\App\Support\StructuredData::webPage($jenis, $page->title, $page->url(), $deskripsi)]">
     <x-shop.breadcrumb :items="[[$page->title, null]]" />
 
     <article class="container pb-16 lg:pb-24">

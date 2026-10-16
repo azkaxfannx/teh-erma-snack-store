@@ -6,15 +6,16 @@
 @php
     $allowNegative = (bool) \App\Support\Settings::get('stock.allow_negative', false);
     $judul = $activeCategory?->name ?? 'Semua camilan';
-    $deskripsi = $activeCategory?->description
-        ?: 'Keripik, kerupuk, dan aneka snack gurih dari Cilacap. Pilih yang kamu suka, masukkan keranjang, kami kirim ke seluruh Indonesia.';
+    // kategori punya alamat sendiri /kategori/{slug}; hasil pencarian noindex dan kanoniknya katalog
+    $kanonik = $activeCategory && $search === '' ? route('categories.show', $activeCategory) : route('products.index');
+    $judulPenuh = $activeCategory ? \App\Support\Seo::categoryTitle($activeCategory, $products) : \App\Support\Seo::catalogTitle($products);
+    $deskripsi = $activeCategory ? \App\Support\Seo::categoryDescription($activeCategory, $products) : \App\Support\Seo::catalogDescription($products);
     $remah = $activeCategory
         ? [['Produk', route('products.index')], [$activeCategory->name, null]]
         : [['Produk', null]];
 @endphp
-<x-layouts.shop :title="$judul" :description="$deskripsi"
-                :canonical="route('products.index', $activeCategory ? ['kategori' => $activeCategory->slug] : [])"
-                :noindex="$search !== ''">
+<x-layouts.shop :full-title="$judulPenuh" :description="$deskripsi" :canonical="$kanonik" :noindex="$search !== ''"
+                :jsonld="[\App\Support\StructuredData::collectionPage($judul, $kanonik, $deskripsi, $products)]">
 
     <x-shop.breadcrumb :items="$remah" />
 

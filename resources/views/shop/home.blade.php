@@ -6,7 +6,7 @@
 @php
     $allowNegative = (bool) \App\Support\Settings::get('stock.allow_negative', false);
 @endphp
-<x-layouts.shop :description="\App\Support\Settings::get('store.description')">
+<x-layouts.shop :description="\App\Support\Seo::homeDescription()">
 
     {{-- 1. HERO: foto penuh, teks rata kiri di bawah (desktop) dan tengah (HP), satu tombol --}}
     <section class="relative bg-primary text-white" aria-label="Sorotan">
@@ -14,9 +14,11 @@
         <div class="relative grid-stack justify-items-end h-[max(32rem,calc(100svh-12.6875rem))] lg:h-auto lg:min-h-[min(calc(100svh-9rem),56rem)]">
             {{-- foto dan lapisan gelap absolut: tinggi hero ditentukan rumus layar, bukan tinggi asli foto --}}
             <picture class="absolute inset-0 block">
-                <source media="(min-width: 64rem)" srcset="{{ asset('img/desain/hero-desktop-1600.webp') }} 1600w, {{ asset('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
-                <img src="{{ asset('img/desain/hero-mobile.webp') }}" alt="Kantong camilan Teh Erma Snack berisi kerupuk seblak dan keripik ubi ungu, melayang di latar oranye"
-                     width="1536" height="2736" fetchpriority="high"
+                <source media="(min-width: 64rem)" srcset="{{ \App\Support\Aset::url('img/desain/hero-desktop-1600.webp') }} 1600w, {{ \App\Support\Aset::url('img/desain/hero-desktop.webp') }} 2736w" sizes="100vw">
+                {{-- HP: varian 720 px untuk layar 412 px DPR 1,75 (gambar LCP), 1080 px untuk DPR 2,5 ke atas --}}
+                <img src="{{ \App\Support\Aset::url('img/desain/hero-mobile-720.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/hero-mobile.webp', [720], 1080) }}" sizes="100vw"
+                     alt="Kantong camilan Teh Erma Snack berisi kerupuk seblak dan keripik ubi ungu, melayang di latar oranye"
+                     width="1080" height="1924" fetchpriority="high"
                      class="size-full object-cover object-center lg:object-[80%_50%]">
             </picture>
             {{-- lapisan gelap setinggi hero, gradasi halus tanpa tepi: menjaga kontras teks putih di atas latar oranye --}}
@@ -60,9 +62,10 @@
             <div class="lg:col-span-8 z-0">
                 <div class="splide -mx-2 pb-4" data-carousel="produk" aria-label="Daftar camilan">
                     <div class="splide__track !overflow-visible mb-5 lg:mb-0">
-                        <ul class="splide__list">
+                        {{-- div, bukan ul/li: Splide memberi tiap slide role="group" yang tidak sah untuk li (axe aria-allowed-role) --}}
+                        <div class="splide__list">
                             @foreach ($products as $product)
-                                <li class="splide__slide flex">
+                                <div class="splide__slide flex">
                                     <div class="px-2 flex flex-col w-full">
                                         <div class="relative bg-cream-500 rounded-3xl group p-4 lg:p-6 border-2 border-transparent overflow-hidden transition interactive:theme-border interactive:theme-drop-shadow-lg interactive:bg-white flex-1 w-full flex flex-col">
                                             <a class="absolute inset-0 z-20 rounded-3xl" href="{{ route('products.show', $product) }}" aria-label="{{ $product->name }}"></a>
@@ -72,7 +75,9 @@
                                                         <span class="rounded-full block size-full bg-accent blur-[4rem] opacity-0 group-interactive:opacity-100 transition-opacity duration-300"></span>
                                                     </span>
                                                     @if ($product->image_url)
-                                                        <img src="{{ $product->image_url }}" alt="{{ $product->name }}" width="1200" height="1200" loading="lazy"
+                                                        @php $srcsetProduk = $product->imageSrcset(); @endphp
+                                                        <img src="{{ $product->thumbUrl() }}" @if ($srcsetProduk) srcset="{{ $srcsetProduk }}" sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 80vw" @endif
+                                                             alt="{{ $product->name }}" width="1200" height="1200" loading="lazy"
                                                              class="block size-full object-contain object-center relative z-10 rounded-2xl mix-blend-multiply">
                                                     @endif
                                                 </div>
@@ -88,9 +93,9 @@
                                             </div>
                                         </div>
                                     </div>
-                                </li>
+                                </div>
                             @endforeach
-                        </ul>
+                        </div>
                     </div>
                     <div class="splide__arrows mx-2 flex px-half-gutter justify-between static lg:-mt-6 lg:absolute lg:top-1/2 lg:h-0 lg:inset-x-0">
                         <button type="button" class="splide__arrow splide__arrow--prev relative z-30 transition-all flex justify-center items-center size-12 rounded-full theme-border bg-accent disabled:bg-transparent interactive:not-disabled:bg-primary interactive:not-disabled:text-white cursor-pointer" aria-label="Sebelumnya">
@@ -124,11 +129,11 @@
                             @php
                                 $warna = \App\Support\CategoryColor::for($category->slug, $i);
                             @endphp
-                            <a href="{{ route('products.index', ['kategori' => $category->slug]) }}" class="button button-primary-solid" style="background-color: {{ $warna['hex'] }}">
+                            <a href="{{ route('categories.show', $category) }}" class="button button-primary-solid button-warna-rasa" style="background-color: {{ $warna['hex'] }}">
                                 <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">{{ $category->name }}</span><x-ikon name="sparkle" class="size-3" />
                             </a>
                         @endforeach
-                        <a href="{{ route('products.index') }}" class="button button-primary-solid" style="background-color: #3bbfad">
+                        <a href="{{ route('products.index') }}" class="button button-primary-solid button-warna-rasa" style="background-color: #3bbfad">
                             <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">Semua camilan</span><x-ikon name="sparkle" class="size-3" />
                         </a>
                     </div>
@@ -137,25 +142,25 @@
             </div>
             {{-- tujuh aset melayang: posisi, ukuran, rotasi, dan durasi sama dengan rujukan --}}
             <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] top-[5%] max-w-[65px] md:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto -rotate-15" src="{{ asset('img/desain/potongan-tahu-bulat.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto -rotate-15" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 1380px) 135px, 65px" width="400" height="396" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] top-[3%] max-w-[70px] md:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-keciput.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-keciput-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-keciput.webp', [200], 400) }}" sizes="70px" width="400" height="402" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex -left-6 bottom-[35%] max-w-[75px]" style="--animation-duration: 11000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-ketempling.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="75px" width="400" height="399" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex right-[5%] top-[40%] max-w-[95px] max-h-[95px] min-[1380px]:max-w-[125px] min-[1380px]:max-h-[125px] min-[1380px]:right-[2%] min-[1380px]:top-[45%]" style="--animation-duration: 6000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto -rotate-35" src="{{ asset('img/desain/potongan-kerupuk-kulit.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto -rotate-35" src="{{ \App\Support\Aset::url('img/desain/potongan-kerupuk-kulit-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-kerupuk-kulit.webp', [200], 400) }}" sizes="(min-width: 1380px) 125px, 95px" width="400" height="423" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden min-[1380px]:flex left-[7%] top-[45%] max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-kondang.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-kondang-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-kondang.webp', [200], 400) }}" sizes="65px" width="400" height="413" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex left-[12%] bottom-12 max-w-[55px]" style="--animation-duration: 7000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-potato-stik.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-potato-stik-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-potato-stik.webp', [200], 400) }}" sizes="55px" width="400" height="361" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[12%] bottom-12 max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-tahu-bulat.webp') }}" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="65px" width="400" height="396" alt="" loading="lazy">
             </div>
         </div>
     </section>
@@ -174,7 +179,7 @@
             </div>
             <div class="pointer-events-none animate-drift absolute top-full -mt-30 -left-12 lg:top-1/2 lg:-mt-24 xl:-mt-49 w-56 h-58.5 xl:w-92 xl:h-98 z-20" aria-hidden="true">
                 <div class="rotate-[-13.45deg] aspect-[92/98] relative">
-                    <img class="object-contain block w-full h-auto relative z-10" src="{{ asset('img/desain/maskot-kantong.webp') }}" alt="" loading="lazy">
+                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1280px) 368px, 224px" width="700" height="714" alt="" loading="lazy">
                     <div class="absolute inset-0 bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
                 </div>
             </div>
@@ -185,9 +190,9 @@
     @php
         $kartuKategori = $categories->map(fn ($c) => [
             'nama' => $c->name,
-            'url' => route('products.index', ['kategori' => $c->slug]),
-            'gambar' => asset('img/desain/kartu-'.match ($c->slug) { 'keripik' => 'keripik', 'kerupuk' => 'kerupuk', default => 'aneka' }.'.webp'),
-        ])->push(['nama' => 'Semua camilan', 'url' => route('products.index'), 'gambar' => asset('img/desain/kartu-semua.webp')]);
+            'url' => route('categories.show', $c),
+            'gambar' => 'img/desain/kartu-'.match ($c->slug) { 'keripik' => 'keripik', 'kerupuk' => 'kerupuk', default => 'aneka' }.'.webp',
+        ])->push(['nama' => 'Semua camilan', 'url' => route('products.index'), 'gambar' => 'img/desain/kartu-semua.webp']);
     @endphp
     <section class="w-full overflow-hidden" aria-labelledby="judul-pilih">
         <div class="relative container py-14 space-y-8">
@@ -210,12 +215,15 @@
                     </button>
                 </div>
                 <div class="splide__track !overflow-visible">
-                    <ul class="splide__list">
+                    <div class="splide__list">
                         @foreach ($kartuKategori as $kartu)
-                            <li class="splide__slide px-3 lg:px-4.5">
+                            <div class="splide__slide px-3 lg:px-4.5">
                                 <a href="{{ $kartu['url'] }}" class="block relative group theme-drop-shadow-lg rounded-3xl aspect-[1/1.288]">
                                     <div class="absolute overflow-hidden inset-0 rounded-3xl theme-border bg-cream-500">
-                                        <img src="{{ $kartu['gambar'] }}" alt="" loading="lazy" class="size-full object-cover object-center transition-transform duration-250 group-interactive:scale-115 group-interactive:rotate-4 rounded-2xl">
+                                        {{-- kartu tampil 1/2/3 per layar (lebar sekitar 85vw, 45vw, 30vw) --}}
+                                        <img src="{{ \App\Support\Aset::url(str_replace('.webp', '-600.webp', $kartu['gambar'])) }}" srcset="{{ \App\Support\Aset::srcset($kartu['gambar'], [600], 1000) }}"
+                                             sizes="(min-width: 1024px) 30vw, (min-width: 640px) 45vw, 85vw" width="1000" height="1333" alt="" loading="lazy"
+                                             class="size-full object-cover object-center transition-transform duration-250 group-interactive:scale-115 group-interactive:rotate-4 rounded-2xl">
                                     </div>
                                     <span class="absolute bottom-0 inset-x-0 p-5 lg:p-8 text-center z-10 block">
                                         <span class="bg-white text-primary group-interactive:bg-primary group-interactive:text-white transition-colors rounded-full leading-none py-3 px-4 sm:py-4 sm:px-8 inline-flex gap-2 sm:gap-4 items-center justify-center text-sm sm:text-lg font-extrabold tracking-wide uppercase">
@@ -223,9 +231,9 @@
                                         </span>
                                     </span>
                                 </a>
-                            </li>
+                            </div>
                         @endforeach
-                    </ul>
+                    </div>
                 </div>
             </div>
         </div>
@@ -250,14 +258,19 @@
                     </div>
                     <div class="body-lg relative"><p>Dua-duanya bisa dan harganya sama. Ini bedanya, supaya kamu pilih yang paling enak.</p></div>
                 </div>
-                <div class="-mx-gutter md:mx-0 grid grid-cols-[1.5fr_1.2fr_1.2fr] sm:grid-cols-3 *:p-2 md:*:p-4 lg:*:p-5.5" role="table" aria-label="Banding cara pesan">
+                {{-- tiap baris role="row" (axe aria-required-children/parent) memakai subgrid, jadi sel tetap sejajar di
+                     kolom grid induk dan padding *:p-* tetap berlaku ke sel seperti sebelumnya --}}
+                <div class="-mx-gutter md:mx-0 grid grid-cols-[1.5fr_1.2fr_1.2fr] sm:grid-cols-3" role="table" aria-label="Banding cara pesan">
+                    <div class="col-span-3 grid grid-cols-subgrid *:p-2 md:*:p-4 lg:*:p-5.5" role="row">
                     <div role="columnheader"><span class="sr-only">Hal</span></div>
                     <div class="bg-bright-yellow/20 border-x-2 border-primary/20 text-center flex flex-col items-center justify-center gap-1 font-bold py-3 rounded-t-2xl" role="columnheader">
-                        <img src="{{ asset('img/logo-96.png') }}" alt="" class="size-12 md:size-16 rounded-full">
+                        <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" loading="lazy" class="size-12 md:size-16 rounded-full">
                         <span class="text-sm md:text-base">Pesan di web</span>
                     </div>
                     <div class="text-center flex items-center justify-center flex-col body-xl font-bold py-3 !leading-snug" role="columnheader">Pesan lewat WhatsApp</div>
+                    </div>
                     @foreach ($baris as [$hal, $web, $wa])
+                        <div class="col-span-3 grid grid-cols-subgrid *:p-2 md:*:p-4 lg:*:p-5.5" role="row">
                         <div class="border-t-2 border-primary/20 py-3 body-lg md:body-xl font-bold flex flex-wrap justify-center items-start flex-col" role="rowheader">
                             <div class="ml-gutter md:ml-0">{{ $hal }}</div>
                         </div>
@@ -275,10 +288,13 @@
                                 <span class="body-sm md:body-md lg:body-lg">{{ $wa }}</span>
                             @endif
                         </div>
+                        </div>
                     @endforeach
+                    <div class="col-span-3 grid grid-cols-subgrid *:p-2 md:*:p-4 lg:*:p-5.5" role="presentation">
                     <div class="border-t-2 border-primary/20 min-h-8" role="presentation"></div>
                     <div class="border-t-2 border-x-2 border-primary/20 bg-bright-yellow/20 py-3 text-center min-h-8 rounded-b-2xl" role="presentation"></div>
                     <div class="border-t-2 border-primary/20 min-h-8" role="presentation"></div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -289,7 +305,8 @@
         <div class="md:container">
             <div class="grid grid-cols-1 lg:grid-cols-2 lg:gap-gutter md:rounded-3xl overflow-hidden lg:min-h-[37.5rem]" style="background: #DDB6E3;">
                 <div class="relative lg:order-2 overflow-hidden bg-black lg:rounded-3xl">
-                    <img src="{{ asset('img/desain/split-keranjang.webp') }}" alt="Kantong-kantong camilan Teh Erma Snack di dalam keranjang rotan" loading="lazy" width="1600" height="1600" class="object-cover size-full">
+                    <img src="{{ \App\Support\Aset::url('img/desain/split-keranjang-800.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/split-keranjang.webp', [800, 1200], 1600) }}"
+                         sizes="(min-width: 1024px) 50vw, 100vw" alt="Kantong-kantong camilan Teh Erma Snack di dalam keranjang rotan" loading="lazy" width="1600" height="1600" class="object-cover size-full">
                 </div>
                 <div class="flex flex-col justify-center items-center space-y-6 py-8 xl:pt-16 xl:pb-18 px-gutter relative z-0">
                     <div class="lg:max-w-125 xl:max-w-138 rte">

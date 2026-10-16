@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 Route::get('/produk', [ProductController::class, 'index'])->name('products.index');
 Route::get('/produk/{product:slug}', [ProductController::class, 'show'])->name('products.show');
+Route::get('/kategori/{category:slug}', [ProductController::class, 'category'])->name('categories.show');
 
 Route::get('/keranjang', [CartController::class, 'show'])->name('cart.show');
 Route::post('/keranjang', [CartController::class, 'add'])->name('cart.add');
@@ -49,6 +50,10 @@ Route::get('/{page:slug}', [PageController::class, 'show'])
 
 Route::get('/sitemap.xml', [SeoController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [SeoController::class, 'robots'])->name('robots');
+Route::get('/llms.txt', [SeoController::class, 'llms'])->name('llms');
+Route::get('/feed/google-merchant.xml', [SeoController::class, 'merchantFeed'])->name('feed.merchant');
+// file kunci IndexNow (Bing, Yandex, Naver, Seznam): /<32 heksadesimal>.txt
+Route::get('/{indexNowKey}.txt', [SeoController::class, 'indexNowKey'])->where('indexNowKey', '[a-f0-9]{32}')->name('indexnow.key');
 
 // Pembayaran
 Route::post('/payment/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');

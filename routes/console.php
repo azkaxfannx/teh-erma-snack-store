@@ -10,3 +10,6 @@ Schedule::command('toko:sinkron-pembayaran')->everyFiveMinutes()->withoutOverlap
 Schedule::command('queue:work --stop-when-empty --max-time=50 --tries=3')->everyMinute()->withoutOverlapping(2);
 
 Schedule::command('model:prune')->daily();
+
+// Kabari Bing dan anggota IndexNow lain tentang produk dan halaman yang berubah (hanya kirim kalau ada yang berubah).
+Schedule::command('toko:indexnow')->everyThirtyMinutes()->withoutOverlapping(10);

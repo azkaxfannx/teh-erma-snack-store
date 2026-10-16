@@ -25,8 +25,8 @@ class PageController extends Controller
     {
         return view('shop.faq', [
             'faqs' => Faq::query()->published()->get()->map(function (Faq $faq) {
-                // jawaban FAQ teks biasa: escape dulu, baru token kontak diganti tautan
-                $faq->answer = self::renderTokens(nl2br(e($faq->answer)));
+                // jawaban FAQ berupa HTML dari RichEditor panel (sama seperti isi halaman), token kontak diganti nilainya
+                $faq->answer = self::renderTokens((string) $faq->answer);
 
                 return $faq;
             }),
@@ -50,6 +50,8 @@ class PageController extends Controller
             '{whatsapp}' => '<a href="'.e(Phone::waLink(Settings::whatsapp())).'" rel="noopener">'.e($wa).'</a>',
             '{email}' => '<a href="mailto:'.e($email).'">'.e($email).'</a>',
             '{waktu_proses}' => e((string) Settings::get('shipping.process_days', '1 sampai 2 hari kerja')),
+            // sama dengan merchantReturnDays di data terstruktur (StructuredData::returnPolicy) dan llms.txt
+            '{batas_retur}' => e(((int) Settings::get('returns.window_days', 2)).' hari kerja'),
         ]);
     }
 }

@@ -19,32 +19,13 @@
     $pilihan = \App\Models\Product::query()->visible()->get(['id', 'name', 'slug', 'image']);
     $waPesan = \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau pesan '.$product->name.' ('.\App\Support\Money::rupiah($product->price).').');
     $prosesKirim = \App\Support\Settings::get('shipping.process_days');
-    $deskripsiMeta = $product->seo_description ?: \Illuminate\Support\Str::limit(trim(($product->tagline ? $product->tagline.'. ' : '').$product->description), 155);
+    $gaItem = \App\Support\Analytics::item($product);
 @endphp
-<x-layouts.shop :title="$product->seo_title ?: $product->name" :description="$deskripsiMeta" :image="$product->image_url"
-                :canonical="route('products.show', $product)">
-    <x-slot:head>
-        <script type="application/ld+json">{!! json_encode([
-            '@context' => 'https://schema.org',
-            '@type' => 'Product',
-            'name' => $product->name,
-            'sku' => $product->sku,
-            'image' => $product->imageUrls(),
-            'description' => \Illuminate\Support\Str::limit(strip_tags((string) $product->description), 500),
-            'brand' => ['@type' => 'Brand', 'name' => $store['name']],
-            'category' => $product->category?->name,
-            'offers' => [
-                '@type' => 'Offer',
-                'url' => route('products.show', $product),
-                'priceCurrency' => 'IDR',
-                'price' => (int) $product->price,
-                'availability' => $habis ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
-                'itemCondition' => 'https://schema.org/NewCondition',
-            ],
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    </x-slot:head>
+<x-layouts.shop :full-title="\App\Support\Seo::productTitle($product)" :description="\App\Support\Seo::productDescription($product)"
+                :image="$product->image_url" :image-alt="$product->name.', '.$store['name']" og-type="product" :price="$product->price"
+                :canonical="route('products.show', $product)" :jsonld="[\App\Support\StructuredData::product($product, ! $habis)]">
 
-    <x-shop.breadcrumb :items="[['Produk', route('products.index')], ...($product->category ? [[$product->category->name, route('products.index', ['kategori' => $product->category->slug])]] : []), [$product->name, null]]" />
+    <x-shop.breadcrumb :items="[['Produk', route('products.index')], ...($product->category ? [[$product->category->name, route('categories.show', $product->category)]] : []), [$product->name, null]]" />
 
     {{-- wadah 1304 px di 1440 seperti blok produk rujukan (gutter 68 px) --}}
     <section class="container xl:px-[4.25rem] pb-12 lg:pb-16" aria-label="{{ $product->name }}">
@@ -61,8 +42,9 @@
                     <div class="grid grid-cols-2 gap-4 lg:gap-gutter">
                         @foreach ($galeri as $i => $foto)
                             <div class="relative rounded-[1.25rem] overflow-hidden aspect-[1/1.18]" style="background-color: {{ $warna['hex'] }}">
-                                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($foto) }}" alt="{{ $product->name }}, foto {{ $i + 2 }}" loading="lazy"
-                                     class="size-full object-cover">
+                                @php $srcsetFoto = $product->imageSrcset($foto); @endphp
+                                <img src="{{ $product->thumbUrl($foto) }}" @if ($srcsetFoto) srcset="{{ $srcsetFoto }}" sizes="(min-width: 1024px) 28vw, 46vw" @endif
+                                     alt="{{ $product->name }}, foto {{ $i + 2 }}" loading="lazy" class="size-full object-cover">
                             </div>
                         @endforeach
                     </div>
@@ -87,7 +69,7 @@
                 <div class="lg:sticky lg:top-8 space-y-6" x-data="{ qty: {{ $habis ? 0 : 1 }}, max: {{ $maxQty }} }">
                     <div class="space-y-4">
                         @if ($product->category)
-                            <a href="{{ route('products.index', ['kategori' => $product->category->slug]) }}" class="tag {{ $warna['tag'] }} inline-flex items-center rounded-full px-3 min-h-[1.625rem] text-[0.625rem] font-semibold">{{ $product->category->name }}</a>
+                            <a href="{{ route('categories.show', $product->category) }}" class="tag {{ $warna['tag'] }} inline-flex items-center rounded-full px-3 min-h-[1.625rem] text-[0.625rem] font-semibold">{{ $product->category->name }}</a>
                         @endif
                         <h1 class="heading-lg text-balance">{{ $product->name }}</h1>
                         <div class="flex items-baseline flex-wrap gap-x-3 gap-y-1">
@@ -111,7 +93,7 @@
                             <label for="pilih-camilan" class="label">Pilih camilan</label>
                             <div class="relative">
                                 @if ($product->image_url)
-                                    <img src="{{ $product->image_url }}" alt="" class="absolute left-3 top-1/2 -translate-y-1/2 size-11 rounded-xl object-cover pointer-events-none">
+                                    <img src="{{ $product->thumbUrl() }}" alt="" width="44" height="44" class="absolute left-3 top-1/2 -translate-y-1/2 size-11 rounded-xl object-cover pointer-events-none">
                                 @endif
                                 <select id="pilih-camilan" class="appearance-none w-full h-[4.375rem] rounded-2xl bg-white border-2 border-cream-500 pl-[4.25rem] pr-12 text-lg font-semibold cursor-pointer focus:outline-none focus:border-primary"
                                         x-on:change="window.location.href = $event.target.value">
@@ -236,7 +218,8 @@
         <div class="container">
             <div class="grid lg:grid-cols-2 rounded-[1.25rem] overflow-hidden">
                 <div class="relative min-h-80 lg:min-h-[35rem] bg-cream-500">
-                    <img src="{{ asset('img/desain/kartu-semua.webp') }}" alt="Aneka camilan Teh Erma Snack dalam kantong zip" loading="lazy" class="absolute inset-0 size-full object-cover">
+                    <img src="{{ \App\Support\Aset::url('img/desain/kartu-semua-600.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/kartu-semua.webp', [600], 1000) }}"
+                         sizes="(min-width: 1024px) 50vw, 100vw" alt="Aneka camilan Teh Erma Snack dalam kantong zip" loading="lazy" class="absolute inset-0 size-full object-cover">
                 </div>
                 <div class="relative bg-linear-to-r from-gradient-start to-gradient-end px-6 py-12 md:px-12 lg:px-16 flex flex-col justify-center gap-6">
                     <x-ikon name="sparkle" class="size-4 text-white absolute top-8 left-8" />
@@ -275,4 +258,9 @@
     @endif
 
     <x-shop.courier-strip id="judul-kurir-produk" />
+
+    <x-slot:scripts>
+        {{-- GA4 e-commerce: view_item (tanpa data pribadi); gtag hanya ada di production --}}
+        <script>window.gtag && gtag('event', 'view_item', @js(['currency' => 'IDR', 'value' => (int) $product->price, 'items' => [$gaItem]]));</script>
+    </x-slot:scripts>
 </x-layouts.shop>

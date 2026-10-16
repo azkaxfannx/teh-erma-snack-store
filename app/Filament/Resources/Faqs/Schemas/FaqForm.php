@@ -2,7 +2,7 @@
 
 namespace App\Filament\Resources\Faqs\Schemas;
 
-use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\RichEditor;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Schemas\Components\Section;
@@ -21,12 +21,14 @@ class FaqForm
                             ->required()
                             ->maxLength(255)
                             ->columnSpanFull(),
-                        Textarea::make('answer')
+                        // HTML seperti isi halaman (jawaban bawaan memuat tautan ke halaman kebijakan); dulu Textarea
+                        // sementara isinya HTML, sehingga halaman FAQ menampilkan tag <p> mentah
+                        RichEditor::make('answer')
                             ->label('Jawaban')
                             ->required()
-                            ->rows(5)
+                            ->toolbarButtons(['bold', 'italic', 'link', 'bulletList', 'orderedList', 'undo', 'redo'])
                             ->columnSpanFull()
-                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {waktu_proses}'),
+                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {waktu_proses}, {batas_retur}'),
                         TextInput::make('group')
                             ->label('Kelompok FAQ')
                             ->placeholder('Contoh: Pemesanan, Pengiriman, Produk')

@@ -5,6 +5,7 @@ namespace App\Support;
 /**
  * Warna pill kategori, diambil dari warna rasa LesserEvil (kuning, aqua, oranye, pink, lavender) supaya pill dan
  * label kategori di seluruh toko konsisten. Kategori baru dari panel mendapat warna berikutnya secara bergilir.
+ * Teks di atas warna-warna ini memakai ungu tua (kelas button-warna-rasa dan .tag), satu warna untuk semua pill.
  */
 final class CategoryColor
 {

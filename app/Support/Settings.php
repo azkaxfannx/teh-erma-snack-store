@@ -44,6 +44,9 @@ final class Settings
         'shipping.packaging_weight_gram' => 100,
         'shipping.process_days' => '1 sampai 2 hari kerja',
 
+        // batas waktu retur, dibaca halaman Kebijakan Pengembalian (data terstruktur) dan llms.txt
+        'returns.window_days' => 2,
+
         'checkout.payment_window_minutes' => 1440,
         'checkout.min_order_amount' => 0,
         'checkout.max_qty_per_item' => 200,
@@ -64,6 +67,11 @@ final class Settings
 
         'tax.rate_percent' => 0.5,
         'tax.exempt_threshold' => 500000000,
+
+        // Google Analytics 4 (aktif hanya di production) dan kode verifikasi webmaster
+        'seo.ga4_id' => 'G-XQL0WNBGSZ',
+        'seo.google_verification' => null,
+        'seo.bing_verification' => null,
     ];
 
     /** @return array<string, mixed> */

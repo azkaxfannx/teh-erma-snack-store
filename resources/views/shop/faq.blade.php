@@ -2,18 +2,9 @@
 @php
     $kelompok = $faqs->groupBy(fn ($f) => $f->group ?: 'Umum');
 @endphp
-<x-layouts.shop title="Pertanyaan yang sering ditanya" description="Jawaban soal pesan, bayar, kirim, dan reseller Teh Erma Snack.">
-    <x-slot:head>
-        <script type="application/ld+json">{!! json_encode([
-            '@context' => 'https://schema.org',
-            '@type' => 'FAQPage',
-            'mainEntity' => $faqs->map(fn ($f) => [
-                '@type' => 'Question',
-                'name' => $f->question,
-                'acceptedAnswer' => ['@type' => 'Answer', 'text' => strip_tags($f->answer)],
-            ])->values(),
-        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
-    </x-slot:head>
+<x-layouts.shop title="Pertanyaan yang sering ditanya"
+                :description="'Jawaban soal pesan, bayar lewat '.\App\Support\Seo::paymentPhrase().', ongkir, pengiriman, retur, dan reseller '.$store['name'].'.'"
+                :jsonld="[\App\Support\StructuredData::faqPage($faqs)]">
 
     <x-shop.breadcrumb :items="[['FAQ', null]]" />
 

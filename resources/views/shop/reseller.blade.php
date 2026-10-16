@@ -2,8 +2,16 @@
 @php
     $aktif = (bool) \App\Support\Settings::get('reseller.enabled', true);
     $minPertama = \App\Support\Settings::get('reseller.min_first_order_qty');
+    $kota = \App\Support\Seo::city();
+    $judulPenuh = \App\Support\Seo::pickTitle('Reseller camilan '.$kota.': harga khusus | '.$store['name'], 'Reseller camilan '.$kota.' | '.$store['name'], 'Reseller | '.$store['name']);
+    $deskripsi = \App\Support\Seo::sentences([
+        'Jadi reseller camilan '.$store['name'].' dari '.$kota.': harga khusus reseller, dari kota mana pun.',
+        (string) \App\Support\Settings::get('reseller.summary'),
+        'Daftar lewat formulir, admin menghubungi lewat WhatsApp.',
+    ]);
 @endphp
-<x-layouts.shop title="Jadi reseller" description="Daftar jadi reseller Teh Erma Snack: harga khusus reseller, dari kota mana pun.">
+<x-layouts.shop :full-title="$judulPenuh" :description="$deskripsi"
+                :jsonld="[\App\Support\StructuredData::webPage('WebPage', 'Reseller '.$store['name'], route('reseller'), $deskripsi)]">
     <x-shop.breadcrumb :items="[['Reseller', null]]" />
 
     <section class="container pb-12">
@@ -23,7 +31,8 @@
                 </div>
             </div>
             <div class="relative min-h-72 lg:min-h-[32rem] bg-cream-500">
-                <img src="{{ asset('img/desain/split-keranjang.webp') }}" alt="Kantong-kantong camilan Teh Erma Snack di dalam keranjang rotan" class="absolute inset-0 size-full object-cover" loading="lazy">
+                <img src="{{ \App\Support\Aset::url('img/desain/split-keranjang-800.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/split-keranjang.webp', [800, 1200], 1600) }}"
+                     sizes="(min-width: 1024px) 50vw, 100vw" alt="Kantong-kantong camilan Teh Erma Snack di dalam keranjang rotan" class="absolute inset-0 size-full object-cover" loading="lazy">
             </div>
         </div>
     </section>

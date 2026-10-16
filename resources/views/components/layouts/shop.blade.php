@@ -1,33 +1,81 @@
 @props([
     'title' => null,
+    'fullTitle' => null,
     'description' => null,
     'image' => null,
+    'imageAlt' => null,
     'canonical' => null,
     'noindex' => false,
+    'ogType' => 'website',
+    'price' => null,
+    'jsonld' => [],
+    // halaman ber-token (status pesanan): URL yang dikirim ke Google Analytics TANPA token, dan referrer dimatikan
+    // supaya token tidak bocor lewat page_location maupun page_referrer halaman berikutnya
+    'gaPageLocation' => null,
+    'noReferrer' => false,
 ])
 @php
-    $fullTitle = $title ? $title.' | '.$store['name'] : $store['name'].' | '.$store['tagline'];
-    $metaDescription = $description ?: \App\Support\Settings::get('store.description');
+    // Judul, deskripsi, dan data terstruktur dirakit dari fakta database (App\Support\Seo dan StructuredData).
+    $fullTitle = $fullTitle ?: ($title ? \App\Support\Seo::pageTitle($title) : \App\Support\Seo::homeTitle());
+    $metaDescription = \App\Support\Seo::cutWords(\App\Support\Seo::plain($description ?: \App\Support\Seo::homeDescription()), \App\Support\Seo::DESC_MAX);
+    $canonicalUrl = $canonical ?: url()->current();
     $ogImage = $image ?: asset('img/og-default.jpg');
+    $gaId = \App\Support\Seo::gaId();
+    $verifikasiGoogle = \App\Support\Settings::get('seo.google_verification');
+    $verifikasiBing = \App\Support\Settings::get('seo.bing_verification');
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <title>{{ $fullTitle }}</title>
-    <meta name="description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDescription), 158) }}">
-    @if ($noindex)
-        <meta name="robots" content="noindex, nofollow">
+    @if ($noReferrer)
+        <meta name="referrer" content="no-referrer">
     @endif
-    <link rel="canonical" href="{{ $canonical ?: url()->current() }}">
-    <meta property="og:type" content="website">
+    @if ($gaId)
+        {{-- Google tag (gtag.js), Measurement ID dari Pengaturan Toko > SEO dan analitik; hanya di production --}}
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+
+            gtag('config', @js($gaId), @js($gaPageLocation ? ['page_location' => $gaPageLocation] : (object) []));
+            // event dari komponen Livewire: $this->dispatch('ga-event', name: ..., data: [...])
+            window.addEventListener('ga-event', function (e) { var d = e.detail || {}; if (d.name) { gtag('event', d.name, d.data || {}); } });
+        </script>
+    @endif
+    <title>{{ $fullTitle }}</title>
+    <meta name="description" content="{{ $metaDescription }}">
+    <meta name="robots" content="{{ $noindex ? 'noindex, follow' : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' }}">
+    <link rel="canonical" href="{{ $canonicalUrl }}">
+    @if ($verifikasiGoogle)
+        <meta name="google-site-verification" content="{{ $verifikasiGoogle }}">
+    @endif
+    @if ($verifikasiBing)
+        <meta name="msvalidate.01" content="{{ $verifikasiBing }}">
+    @endif
+    <meta property="og:type" content="{{ $ogType }}">
     <meta property="og:site_name" content="{{ $store['name'] }}">
     <meta property="og:title" content="{{ $fullTitle }}">
-    <meta property="og:description" content="{{ \Illuminate\Support\Str::limit(strip_tags($metaDescription), 200) }}">
+    <meta property="og:description" content="{{ $metaDescription }}">
+    <meta property="og:url" content="{{ $canonicalUrl }}">
     <meta property="og:image" content="{{ $ogImage }}">
+    <meta property="og:image:alt" content="{{ $imageAlt ?: $fullTitle }}">
     <meta property="og:locale" content="id_ID">
+    @if ($price !== null)
+        <meta property="product:price:amount" content="{{ (int) $price }}">
+        <meta property="product:price:currency" content="IDR">
+    @endif
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{{ $fullTitle }}">
+    <meta name="twitter:description" content="{{ $metaDescription }}">
+    <meta name="twitter:image" content="{{ $ogImage }}">
+    @unless ($noindex)
+        <script type="application/ld+json">{!! \App\Support\StructuredData::encode(\App\Support\StructuredData::graph([\App\Support\StructuredData::organization(), \App\Support\StructuredData::website(), ...$jsonld])) !!}</script>
+        {{-- data terstruktur dari komponen di badan halaman (remah roti); slot dirender sebelum layout, jadi stack sudah terisi --}}
+        @stack('jsonld')
+    @endunless
     <meta name="theme-color" content="#602A78">
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
@@ -62,8 +110,9 @@
                     {{-- logo --}}
                     <div class="flex justify-center order-2 flex-1 grow shrink-0 lg:grow-0 lg:shrink xl:grow xl:shrink-0">
                         <a href="{{ route('home') }}" class="absolute left-1/2 -translate-x-1/2 top-[0.31rem] lg:top-2 block size-[4.44rem] lg:size-[7.9185rem] rounded-full transition-transform duration-150 interactive:-rotate-6" aria-label="{{ $store['name'] }}, ke beranda">
-                            <img src="{{ asset('img/logo-192.png') }}" srcset="{{ asset('img/logo-192.png') }} 192w, {{ asset('img/logo-512.png') }} 512w" sizes="(min-width: 64rem) 127px, 71px"
-                                 alt="Logo {{ $store['name'] }}" width="192" height="192" class="size-full rounded-full drop-shadow-[-3px_4px_0_rgba(96,42,120,0.35)]">
+                            {{-- WebP 256 cukup untuk 71 px DPR 3 dan 127 px DPR 2 (PNG 512 lama 249 KB) --}}
+                            <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" srcset="{{ \App\Support\Aset::url('img/logo-256.webp') }} 256w, {{ \App\Support\Aset::url('img/logo-512.webp') }} 512w" sizes="(min-width: 64rem) 127px, 71px"
+                                 alt="Logo {{ $store['name'] }}" width="256" height="256" class="size-full rounded-full drop-shadow-[-3px_4px_0_rgba(96,42,120,0.35)]">
                         </a>
                     </div>
 
@@ -123,7 +172,7 @@
                             <div class="text-xs uppercase font-bold mb-4 xl:mb-6 text-primary/80 tracking-wider">Kategori</div>
                             <ul class="space-y-2">
                                 @foreach ($navCategories as $cat)
-                                    <li><a href="{{ route('products.index', ['kategori' => $cat['slug']]) }}" class="text-lg font-bold interactive:underline">{{ $cat['name'] }}</a></li>
+                                    <li><a href="{{ route('categories.show', $cat['slug']) }}" class="text-lg font-bold interactive:underline">{{ $cat['name'] }}</a></li>
                                 @endforeach
                                 <li><a href="{{ route('products.index') }}" class="text-lg font-bold interactive:underline">Semua camilan</a></li>
                             </ul>
@@ -156,7 +205,7 @@
                     <ul class="space-y-4">
                         <li><a href="{{ route('products.index') }}" class="block py-2 text-xl font-medium leading-7">Semua camilan</a></li>
                         @foreach ($navCategories as $cat)
-                            <li><a href="{{ route('products.index', ['kategori' => $cat['slug']]) }}" class="block py-2 text-xl font-medium leading-7">{{ $cat['name'] }}</a></li>
+                            <li><a href="{{ route('categories.show', $cat['slug']) }}" class="block py-2 text-xl font-medium leading-7">{{ $cat['name'] }}</a></li>
                         @endforeach
                         <li><a href="{{ route('page.fixed', 'tentang-kami') }}" class="block py-2 text-xl font-medium leading-7">Tentang kami</a></li>
                         <li><a href="{{ route('reseller') }}" class="block py-2 text-xl font-medium leading-7">Jadi reseller</a></li>

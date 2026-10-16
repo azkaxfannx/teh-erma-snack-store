@@ -18,6 +18,13 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['kasir' => \App\Http\Middleware\EnsureKasir::class]);
 
+        // X-Robots-Tag untuk keranjang, checkout, pesanan, kasir, soundbox, dan panel admin; header Link preload
+        // (CSS, JS, font) yang juga dipakai Cloudflare Early Hints
+        $middleware->web(append: [
+            \App\Http\Middleware\NoIndexPrivatePaths::class,
+            \App\Http\Middleware\AddPreloadLinks::class,
+        ]);
+
         // webhook Midtrans dan API perangkat soundbox tidak membawa token CSRF
         $middleware->preventRequestForgery(except: [
             'payment/midtrans/notification',

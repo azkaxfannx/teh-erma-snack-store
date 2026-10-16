@@ -9,7 +9,7 @@
                 <div class="static order-last md:relative col-span-4 col-start-3 md:col-span-2 md:col-start-5 lg:col-span-3 xl:col-span-2 lg:col-start-1 lg:order-first">
                     <div class="animate-drift relative">
                         <div class="absolute -bottom-20 -right-16 md:-bottom-28 md:-right-6 lg:left-0 lg:right-auto lg:bottom-auto lg:-top-8 max-w-[180px] md:max-w-[208px]">
-                            <img class="block relative z-10 w-full h-auto rotate-[-8deg]" src="{{ asset('img/desain/maskot-kantong.webp') }}" alt="" width="208" height="260" loading="lazy">
+                            <img class="block relative z-10 w-full h-auto rotate-[-8deg]" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="208px" alt="" width="700" height="714" loading="lazy">
                             <div class="absolute inset-0 -z-[1] bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
                         </div>
                     </div>
@@ -46,7 +46,8 @@
 
             <div class="flex flex-col items-center mt-12">
                 <a href="{{ route('home') }}" class="block size-[8.5rem] md:size-[9.9375rem] rounded-full" aria-label="{{ $store['name'] }}, ke beranda">
-                    <img src="{{ asset('img/logo-512.png') }}" alt="Logo {{ $store['name'] }}" width="512" height="512" loading="lazy" class="size-full rounded-full">
+                    <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" srcset="{{ \App\Support\Aset::url('img/logo-256.webp') }} 256w, {{ \App\Support\Aset::url('img/logo-512.webp') }} 512w" sizes="(min-width: 768px) 159px, 136px"
+                         alt="Logo {{ $store['name'] }}" width="512" height="512" loading="lazy" class="size-full rounded-full">
                 </a>
                 <ul class="flex flex-row flex-wrap justify-center gap-x-3 gap-y-3 my-8" role="list">
                     <li class="size-10 xl:size-9 rounded-full border-2 border-black xl:border-primary bg-accent text-primary interactive:bg-white transition-all duration-200">
@@ -79,10 +80,10 @@
                     </ul>
                 </nav>
                 <div class="pointer-events-none animate-drift absolute z-[1] size-[62px] -left-8 bottom-48 md:size-[87px] md:left-4 md:bottom-32" style="--animation-duration: 7000ms" role="presentation">
-                    <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-ketempling.webp') }}" alt="" loading="lazy">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="(min-width: 768px) 87px, 62px" width="400" height="399" alt="" loading="lazy">
                 </div>
                 <div class="pointer-events-none animate-drift absolute z-[1] w-[52px] h-[52px] bottom-72 right-[1%] md:right-28 md:bottom-48 md:w-20 md:h-[70px]" style="--animation-duration: 4000ms" role="presentation">
-                    <img class="object-contain block w-full h-auto" src="{{ asset('img/desain/potongan-tahu-bulat.webp') }}" alt="" loading="lazy">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 768px) 80px, 52px" width="400" height="396" alt="" loading="lazy">
                 </div>
                 <div class="text-white/85">&copy; {{ now()->year }} <a href="{{ route('home') }}" class="text-white">{{ $store['name'] }}</a></div>
             </div>

@@ -7,29 +7,39 @@ use App\Models\Category;
 use App\Models\Product;
 use App\Services\StockService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 
 class ProductController extends Controller
 {
-    public function index(Request $request, StockService $stock): View
+    /**
+     * Katalog semua produk dan hasil pencarian. Filter kategori tanpa kata cari dialihkan 301 ke /kategori/{slug},
+     * supaya tiap kategori punya SATU alamat kanonik (judul, deskripsi, dan canonical sendiri) dan /produk?kategori=
+     * tidak pernah jadi halaman kembar.
+     */
+    public function index(Request $request, StockService $stock): View|RedirectResponse
     {
         $categories = Category::query()->active()->get();
-        $active = $categories->firstWhere('slug', (string) $request->query('kategori'));
+        $slug = (string) $request->query('kategori', '');
+        $search = trim((string) $request->query('cari', ''));
 
-        $products = Product::query()
-            ->visible()
-            ->with('category')
-            ->when($active, fn ($q) => $q->where('category_id', $active->id))
-            ->when($request->filled('cari'), fn ($q) => $q->where('name', 'like', '%'.trim((string) $request->query('cari')).'%'))
-            ->get();
+        if ($slug !== '' && $search === '') {
+            $category = $categories->firstWhere('slug', $slug);
 
-        return view('shop.products.index', [
-            'products' => $products,
-            'categories' => $categories,
-            'activeCategory' => $active,
-            'search' => (string) $request->query('cari', ''),
-            'available' => $stock->availableMap($products->pluck('id')->all()),
-        ]);
+            return $category
+                ? redirect()->route('categories.show', $category, 301)
+                : redirect()->route('products.index', [], 301);
+        }
+
+        return $this->listing($stock, $categories, $categories->firstWhere('slug', $slug), $search);
+    }
+
+    public function category(Category $category, StockService $stock): View
+    {
+        abort_unless($category->is_active, 404);
+
+        return $this->listing($stock, Category::query()->active()->get(), $category, '');
     }
 
     public function show(Product $product, StockService $stock): View
@@ -48,6 +58,25 @@ class ProductController extends Controller
             'product' => $product,
             'related' => $related,
             'available' => $stock->availableMap([$product->id, ...$related->pluck('id')->all()]),
+        ]);
+    }
+
+    /** @param Collection<int, Category> $categories */
+    private function listing(StockService $stock, Collection $categories, ?Category $active, string $search): View
+    {
+        $products = Product::query()
+            ->visible()
+            ->with('category')
+            ->when($active, fn ($q) => $q->where('category_id', $active->id))
+            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
+            ->get();
+
+        return view('shop.products.index', [
+            'products' => $products,
+            'categories' => $categories,
+            'activeCategory' => $active,
+            'search' => $search,
+            'available' => $stock->availableMap($products->pluck('id')->all()),
         ]);
     }
 }

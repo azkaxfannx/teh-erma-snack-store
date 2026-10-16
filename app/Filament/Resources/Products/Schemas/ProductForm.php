@@ -211,11 +211,12 @@ class ProductForm
                         TextInput::make('seo_title')
                             ->label('Judul SEO')
                             ->maxLength(70)
+                            ->helperText('Boleh kosong: judul dirangkai otomatis dari nama, harga, nama toko, dan kota (maksimal 60 karakter).')
                             ->columnSpanFull(),
                         Textarea::make('seo_description')
                             ->label('Deskripsi SEO')
                             ->maxLength(320)
-                            ->helperText('Kalimat yang muncul di hasil Google.')
+                            ->helperText('Kalimat yang muncul di hasil Google. Boleh kosong: dirangkai otomatis dari tagline, harga, cara bayar, dan deskripsi produk (maksimal 160 karakter).')
                             ->columnSpanFull(),
                     ]),
             ]);

@@ -6,6 +6,10 @@
     $hoverImage = $gallery[0] ?? null;
     $soldOut = ! $allowNegative && $available !== null && $available <= 0;
     $lowStock = ! $allowNegative && $available !== null && $available > 0 && $available <= $product->min_stock;
+    // kartu tampil sekitar 46vw di HP (2 kolom) dan 30vw di desktop (3 kolom): varian 600 px cukup untuk sebagian besar layar
+    $ukuran = '(min-width: 1024px) 30vw, 46vw';
+    $srcset = $product->imageSrcset();
+    $srcsetHover = $hoverImage ? $product->imageSrcset($hoverImage) : null;
 @endphp
 {{-- Kartu koleksi (rujukan: kartu grid lesserevil.com/collections, aspek 1/1.18, gambar kedua muncul saat hover).
      Tambahan toko: harga (wajib tampil, PP 80/2019 Pasal 13) dan tombol tambah ke keranjang. --}}
@@ -13,11 +17,11 @@
     <figure>
         <a href="{{ route('products.show', $product) }}" class="group block relative bg-cream-900 aspect-[1/1.18] rounded-2xl overflow-hidden z-0">
             @if ($product->image_url)
-                <img src="{{ $product->image_url }}" alt="{{ $product->name }}" width="1200" height="1200" loading="lazy" decoding="async"
+                <img src="{{ $product->thumbUrl() }}" @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $ukuran }}" @endif alt="{{ $product->name }}" width="1200" height="1200" loading="lazy" decoding="async"
                      class="block size-full object-cover object-center relative z-0 rounded-2xl">
             @endif
             @if ($hoverImage)
-                <img src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($hoverImage) }}" alt="" role="presentation" loading="lazy"
+                <img src="{{ $product->thumbUrl($hoverImage) }}" @if ($srcsetHover) srcset="{{ $srcsetHover }}" sizes="{{ $ukuran }}" @endif alt="" role="presentation" loading="lazy"
                      class="block absolute inset-0 z-10 size-full rounded-2xl object-cover object-center opacity-0 scale-90 transition-all duration-250 group-interactive:opacity-100 group-interactive:scale-100">
             @endif
             @if ($soldOut)
@@ -40,8 +44,11 @@
           x-data x-on:submit.prevent="Livewire.dispatch('cart-add', { productId: {{ $product->id }}, qty: 1 })">
         @csrf
         <input type="hidden" name="product_id" value="{{ $product->id }}">
-        <button type="submit" class="button button-white button-sm" @disabled($soldOut)>
-            <x-ikon name="plus" class="size-4" /><span>{{ $soldOut ? 'Stok habis' : 'Keranjang' }}</span>
+        {{-- kolom kartu di HP cuma 128 sampai 163 px, tombol bawaan 170 px (luber 42 px dan halaman tergeser mendatar
+             di 320, terukur 16 Okt 2026): di bawah sm padding dan jaraknya dirapatkan (150 px dengan ikon), dan di bawah
+             375 px, tempat kolomnya kurang dari 152 px, ikonnya disembunyikan --}}
+        <button type="submit" class="button button-white button-sm max-w-full max-sm:!px-3 max-sm:!gap-2 max-[374px]:[&>svg]:hidden" @disabled($soldOut)>
+            <x-ikon name="plus" class="size-4 shrink-0" /><span class="whitespace-nowrap">{{ $soldOut ? 'Stok habis' : 'Keranjang' }}</span>
         </button>
     </form>
 </div>

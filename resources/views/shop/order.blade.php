@@ -20,7 +20,7 @@
     }
     $waTanya = \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau tanya soal pesanan '.$order->code.'.');
 @endphp
-<x-layouts.shop :title="'Pesanan '.$order->code" :noindex="true">
+<x-layouts.shop :title="'Pesanan '.$order->code" :noindex="true" :no-referrer="true" :ga-page-location="url('/pesanan/'.$order->code)">
     @if ($menunggu)
         <x-slot:head>
             <script src="{{ $snapJs }}" data-client-key="{{ $clientKey }}" defer></script>
@@ -234,5 +234,16 @@
                 }));
             });
         </script>
+        @if ($order->paid_at && ! in_array($status, [OrderStatus::Cancelled, OrderStatus::Returned], true))
+            {{-- GA4 purchase, sekali per pesanan per browser (tanpa data pribadi pembeli) --}}
+            <script>
+                (function () {
+                    if (!window.gtag) return;
+                    var kunci = 'ga-purchase-' + @js($order->code);
+                    try { if (localStorage.getItem(kunci)) return; localStorage.setItem(kunci, '1'); } catch (e) {}
+                    gtag('event', 'purchase', @js(\App\Support\Analytics::purchase($order)));
+                })();
+            </script>
+        @endif
     </x-slot:scripts>
 </x-layouts.shop>

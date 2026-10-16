@@ -21,7 +21,7 @@
 
         @if ($this->quote->isEmpty())
             <div class="flex-1 flex flex-col items-center justify-center text-center px-8 gap-5">
-                <img src="{{ asset('img/logo-192.png') }}" alt="" class="size-24 rounded-full opacity-90">
+                <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" loading="lazy" class="size-24 rounded-full opacity-90">
                 <div>
                     <p class="heading-xs">Keranjangmu masih kosong</p>
                     <p class="body-sm mt-2">Pilih camilan favoritmu dulu, nanti ongkirnya dihitung di checkout.</p>
@@ -39,7 +39,7 @@
                     <li class="flex gap-4 py-4" wire:key="baris-{{ $p->id }}">
                         <a href="{{ route('products.show', $p) }}" class="shrink-0 size-20 rounded-2xl bg-cream-500 overflow-hidden">
                             @if ($p->image_url)
-                                <img src="{{ $p->image_url }}" alt="" class="size-full object-cover" loading="lazy">
+                                <img src="{{ $p->thumbUrl() }}" alt="" width="80" height="80" class="size-full object-cover" loading="lazy">
                             @endif
                         </a>
                         <div class="flex-1 min-w-0">
