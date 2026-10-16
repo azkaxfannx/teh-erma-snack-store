@@ -3,7 +3,6 @@
 namespace Tests\Feature\Shop;
 
 use App\Enums\OrderStatus;
-use App\Livewire\Shop\CartDrawer;
 use App\Livewire\Shop\CheckoutPage;
 use App\Models\Order;
 use App\Services\CheckoutService;
@@ -92,26 +91,21 @@ class AnalyticsTest extends TestCase
         $this->assertStringNotContainsString("'purchase'", $this->get($order->statusUrl())->getContent());
     }
 
-    public function test_tambah_ke_keranjang_dan_mulai_checkout_mengirim_event_ga(): void
+    /**
+     * add_to_cart dikirim store keranjang di BROWSER (resources/js/keranjang.js) dari data item yang dirender server di
+     * tombol tambah; nilai dan jumlahnya dicek di uji browser. Di sini: data item GA ada di tombol, dan begin_checkout.
+     */
+    public function test_tombol_tambah_membawa_data_item_ga_dan_mulai_checkout_mengirim_event_ga(): void
     {
         $product = $this->makeProduct(10, ['name' => 'Keripik Ubi Ungu', 'sku' => 'KUU', 'price' => 10000]);
 
-        Livewire::test(CartDrawer::class)
-            ->call('add', $product->id, 2)
-            ->assertDispatched('ga-event', function (string $event, array $params): bool {
-                return $params['name'] === 'add_to_cart'
-                    && $params['data']['currency'] === 'IDR'
-                    && $params['data']['value'] === 20000
-                    && $params['data']['items'][0]['item_id'] === 'KUU'
-                    && $params['data']['items'][0]['quantity'] === 2;
-            });
+        $data = Cart::itemData($product);
+        $this->assertSame(['item_id' => 'KUU', 'item_name' => 'Keripik Ubi Ungu'], array_intersect_key($data['ga'], ['item_id' => 1, 'item_name' => 1]));
+        $this->assertSame(10000, $data['harga']);
+        $this->assertSame(10, $data['maks']);
+        $this->get('/produk/'.$product->slug)->assertOk()->assertSee('item_id', false)->assertSee('$store.keranjang.tambah(', false);
 
-        // stok tinggal 10: menambah 20 hanya menambah 8, event berisi jumlah yang benar-benar masuk keranjang
-        Livewire::test(CartDrawer::class)
-            ->call('add', $product->id, 20)
-            ->assertDispatched('ga-event', fn (string $e, array $p): bool => $p['data']['items'][0]['quantity'] === 8);
-
-        $this->assertSame(10, Cart::items()[$product->id]);
+        $this->putJson('/keranjang', ['items' => [$product->id => 10]])->assertOk();
         Livewire::test(CheckoutPage::class)
             ->assertDispatched('ga-event', fn (string $e, array $p): bool => $p['name'] === 'begin_checkout' && $p['data']['value'] === 100000);
     }

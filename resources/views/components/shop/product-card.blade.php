@@ -40,8 +40,9 @@
             <span class="tag {{ $color['tag'] }} inline-flex items-center justify-center align-middle leading-none min-h-[1.375rem] sm:min-h-[1.625rem] px-3 lg:px-[0.88rem] rounded-full text-[0.5625rem] lg:text-[0.625rem] font-semibold">{{ $product->category->name }}</span>
         </div>
     @endif
+    {{-- tambah ke keranjang langsung di browser (laci terbuka seketika), form biasa jadi cadangan tanpa JavaScript --}}
     <form action="{{ route('cart.add') }}" method="post" class="pt-2 mt-auto"
-          x-data x-on:submit.prevent="Livewire.dispatch('cart-add', { productId: {{ $product->id }}, qty: 1 })">
+          x-data x-on:submit.prevent="$store.keranjang.tambah({{ \Illuminate\Support\Js::from(\App\Support\Cart::itemData($product, $available)) }}, 1)">
         @csrf
         <input type="hidden" name="product_id" value="{{ $product->id }}">
         {{-- kolom kartu di HP cuma 128 sampai 163 px, tombol bawaan 170 px (luber 42 px dan halaman tergeser mendatar

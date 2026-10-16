@@ -61,22 +61,36 @@ class ProductController extends Controller
         ]);
     }
 
-    /** @param Collection<int, Category> $categories */
+    /**
+     * Semua produk halaman ini SELALU dirender; kata cari hanya menentukan mana yang tampil saat dimuat. Saring
+     * berikutnya dikerjakan Alpine di browser tanpa memuat ulang halaman (heuristic STANDAR BF), dan cara menyaringnya
+     * sama dengan cocokCari() di sini.
+     *
+     * @param  Collection<int, Category>  $categories
+     */
     private function listing(StockService $stock, Collection $categories, ?Category $active, string $search): View
     {
         $products = Product::query()
             ->visible()
             ->with('category')
             ->when($active, fn ($q) => $q->where('category_id', $active->id))
-            ->when($search !== '', fn ($q) => $q->where('name', 'like', '%'.$search.'%'))
             ->get();
 
         return view('shop.products.index', [
             'products' => $products,
+            'cocok' => $products->filter(fn (Product $p): bool => self::cocokCari($p->name, $search))->pluck('id')->all(),
             'categories' => $categories,
             'activeCategory' => $active,
             'search' => $search,
             'available' => $stock->availableMap($products->pluck('id')->all()),
         ]);
+    }
+
+    /** Nama produk memuat kata cari, tanpa beda huruf besar kecil (sama dengan cocok() Alpine di katalog). */
+    public static function cocokCari(string $name, string $search): bool
+    {
+        $search = mb_strtolower(trim($search));
+
+        return $search === '' || str_contains(mb_strtolower($name), $search);
     }
 }

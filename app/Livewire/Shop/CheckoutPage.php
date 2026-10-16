@@ -4,18 +4,22 @@ namespace App\Livewire\Shop;
 
 use App\Exceptions\CheckoutException;
 use App\Exceptions\InsufficientStockException;
+use App\Livewire\Concerns\PenandaKolom;
 use App\Services\CheckoutService;
 use App\Services\Pricing\PriceQuote;
 use App\Services\Shipping\ShippingOption;
 use App\Services\Shipping\ShippingService;
 use App\Support\Analytics;
 use App\Support\Cart;
+use App\Support\Penanda;
 use App\Support\Phone;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Layout;
+use Livewire\Attributes\On;
 use Livewire\Attributes\Title;
 use Livewire\Component;
 use Throwable;
@@ -24,11 +28,32 @@ use Throwable;
  * Checkout tamu satu halaman: data pembeli, alamat (cari kelurahan atau kecamatan RajaOngkir), pilih kurir,
  * ringkasan, lalu buat pesanan dan buka pembayaran Midtrans. Pencarian tujuan sengaja lewat tombol Cari (bukan
  * ketik langsung) karena kuota RajaOngkir Starter cuma 100 hit per hari.
+ *
+ * Interaksi yang cukup diurus browser TIDAK bolak-balik ke server (heuristic STANDAR BF): ketikan dikirim bersama
+ * aksi berikutnya (wire:model tanpa .live/.blur), pilih cara terima, pilih kurir, dan "penerimanya orang lain" diubah
+ * Alpine lewat entangle yang ditunda, dan ringkasan ongkir plus total dihitung di browser dari angka yang sudah dikirim
+ * server. Server hanya dipanggil untuk data yang browser tidak punya: cari tujuan, ongkir per kurir, buat pesanan.
  */
 #[Layout('components.layouts.shop')]
 #[Title('Checkout')]
 class CheckoutPage extends Component
 {
+    use PenandaKolom;
+
+    /** Label dan id elemen tiap kolom yang divalidasi: dipakai label di layar DAN ringkasan error di dekat tombol. */
+    public const KOLOM = [
+        'name' => ['Nama', 'co-nama'],
+        'phone' => ['Nomor WhatsApp', 'co-hp'],
+        'email' => ['Email', 'co-email'],
+        'destinationId' => ['Kelurahan atau kecamatan tujuan', 'co-tujuan'],
+        'addressLine' => ['Alamat lengkap', 'co-alamat'],
+        'recipientName' => ['Nama penerima', 'co-penerima'],
+        'recipientPhone' => ['Nomor penerima', 'co-hp-penerima'],
+        'courierKey' => ['Kurir', 'co-kurir'],
+        'notes' => ['Catatan', 'co-catatan'],
+        'agree' => ['Persetujuan syarat dan kebijakan', 'co-setuju'],
+    ];
+
     public string $name = '';
 
     public string $phone = '';
@@ -92,11 +117,16 @@ class CheckoutPage extends Component
         return Cart::quote();
     }
 
-    /** @return array{options: list<ShippingOption>, error: ?string} */
+    /**
+     * Pilihan kurir untuk tujuan yang sudah dipilih. Tidak bergantung pada cara terima: daftar tetap dirender (disembunyikan
+     * Alpine saat "Ambil sendiri"), jadi pindah cara terima bolak-balik tidak memanggil server.
+     *
+     * @return array{options: list<ShippingOption>, error: ?string}
+     */
     #[Computed]
     public function rates(): array
     {
-        if ($this->fulfillment !== 'delivery' || ! $this->destinationId) {
+        if (! $this->destinationId) {
             return ['options' => [], 'error' => null];
         }
 
@@ -119,6 +149,27 @@ class CheckoutPage extends Component
     public function quote(): PriceQuote
     {
         return Cart::quote($this->fulfillment === 'delivery' ? ($this->selectedOption?->cost ?? 0) : 0);
+    }
+
+    /**
+     * Angka yang dipakai Alpine untuk menghitung ongkir dan total di browser saat kurir atau cara terima diganti.
+     *
+     * @return array{subtotal: int, potongan: int, berat: string, kurir: array<string, array{biaya: int, label: string}>}
+     */
+    public function ringkasan(): array
+    {
+        $quote = $this->quoteWithoutShipping;
+        $kurir = [];
+        foreach ($this->rates['options'] as $option) {
+            $kurir[$option->key()] = ['biaya' => (int) $option->cost, 'label' => $option->label()];
+        }
+
+        return [
+            'subtotal' => (int) $quote->subtotal,
+            'potongan' => (int) $quote->discount,
+            'berat' => number_format($quote->weightGram / 1000, 1, ',', '.'),
+            'kurir' => $kurir,
+        ];
     }
 
     public function searchDestination(): void
@@ -149,6 +200,7 @@ class CheckoutPage extends Component
         $this->courierKey = '';
         $this->destinations = [];
         $this->searched = false;
+        $this->resetValidation(['destinationId', 'destinationQuery', 'courierKey']);
         unset($this->rates, $this->selectedOption, $this->quote);
     }
 
@@ -158,21 +210,37 @@ class CheckoutPage extends Component
         unset($this->rates, $this->selectedOption, $this->quote);
     }
 
-    public function updatedFulfillment(): void
+    /**
+     * Kolom yang diubah sesudah percobaan kirim: error-nya dihapus (heuristic STANDAR F butir 4). Kalau masih salah,
+     * error muncul lagi di klik kirim berikutnya. Nilai ketikan baru sampai di server bersama aksi berikutnya.
+     */
+    public function updated(string $property): void
     {
-        $this->courierKey = '';
-        unset($this->rates, $this->selectedOption, $this->quote);
+        if (array_key_exists($property, self::KOLOM)) {
+            $this->resetValidation($property);
+        }
+        if ($property === 'fulfillment' || $property === 'courierKey') {
+            unset($this->selectedOption, $this->quote);
+        }
     }
 
-    public function updatedCourierKey(): void
+    /** Isi keranjang diubah lewat laci keranjang di halaman ini: ringkasan, berat, dan ongkir dihitung ulang. */
+    #[On('keranjang-tersimpan')]
+    public function keranjangBerubah(): mixed
     {
-        unset($this->selectedOption, $this->quote);
+        if (Cart::count() === 0) {
+            return redirect()->route('cart.show');
+        }
+        unset($this->quoteWithoutShipping, $this->rates, $this->selectedOption, $this->quote);
+
+        return null;
     }
 
     /** @return array<string, mixed> */
     protected function rules(): array
     {
         $delivery = $this->fulfillment === 'delivery';
+        $pickup = (bool) Settings::get('shipping.pickup_enabled', true);
 
         return [
             'name' => ['required', 'string', 'min:2', 'max:100'],
@@ -182,12 +250,13 @@ class CheckoutPage extends Component
                 }
             }],
             'email' => ['nullable', 'email', 'max:150'],
-            'fulfillment' => ['required', 'in:delivery,pickup'],
+            'fulfillment' => ['required', Rule::in($pickup ? ['delivery', 'pickup'] : ['delivery'])],
+            'destinationId' => [$delivery ? 'required' : 'nullable', 'integer'],
+            'addressLine' => [$delivery ? 'required' : 'nullable', 'string', 'min:10', 'max:500'],
             'recipientName' => [$delivery && $this->differentRecipient ? 'required' : 'nullable', 'string', 'max:100'],
             'recipientPhone' => [$delivery && $this->differentRecipient ? 'required' : 'nullable', 'string', 'max:25'],
-            'addressLine' => [$delivery ? 'required' : 'nullable', 'string', 'min:10', 'max:500'],
-            'destinationId' => [$delivery ? 'required' : 'nullable', 'integer'],
-            'courierKey' => [$delivery ? 'required' : 'nullable', 'string'],
+            // kurir baru bisa dipilih sesudah tujuan ada, jadi baru wajib saat itu (sebelumnya yang ditagih hanya tujuannya)
+            'courierKey' => [$delivery && $this->destinationId ? 'required' : 'nullable', 'string'],
             'notes' => ['nullable', 'string', 'max:500'],
             'agree' => ['accepted'],
         ];
@@ -208,14 +277,7 @@ class CheckoutPage extends Component
     /** @return array<string, string> */
     protected function validationAttributes(): array
     {
-        return [
-            'name' => 'nama',
-            'phone' => 'nomor WhatsApp',
-            'recipientName' => 'nama penerima',
-            'recipientPhone' => 'nomor penerima',
-            'addressLine' => 'alamat',
-            'notes' => 'catatan',
-        ];
+        return Penanda::atribut(self::KOLOM);
     }
 
     public function placeOrder(CheckoutService $checkout): mixed
@@ -224,6 +286,8 @@ class CheckoutPage extends Component
         $this->validate();
 
         [$courierCode, $courierService] = array_pad(explode('|', $this->courierKey, 2), 2, '');
+        $delivery = $this->fulfillment === 'delivery';
+        $beda = $delivery && $this->differentRecipient;
 
         try {
             $order = $checkout->placeWebOrder(Cart::items(), [
@@ -231,9 +295,9 @@ class CheckoutPage extends Component
                 'phone' => $this->phone,
                 'email' => $this->email ?: null,
                 'fulfillment' => $this->fulfillment,
-                'recipient_name' => $this->differentRecipient ? trim($this->recipientName) : trim($this->name),
-                'recipient_phone' => $this->differentRecipient ? $this->recipientPhone : $this->phone,
-                'address_line' => $this->fulfillment === 'delivery' ? trim($this->addressLine) : null,
+                'recipient_name' => $beda ? trim($this->recipientName) : trim($this->name),
+                'recipient_phone' => $beda ? $this->recipientPhone : $this->phone,
+                'address_line' => $delivery ? trim($this->addressLine) : null,
                 'destination_id' => $this->destinationId,
                 'destination_label' => $this->destinationLabel,
                 'province' => $this->province ?: null,
@@ -274,6 +338,6 @@ class CheckoutPage extends Component
     {
         return view('livewire.shop.checkout-page', [
             'pickupEnabled' => (bool) Settings::get('shipping.pickup_enabled', true),
-        ])->layoutData(['noindex' => true]);
+        ])->layoutData(['noindex' => true, 'livewire' => true]);
     }
 }

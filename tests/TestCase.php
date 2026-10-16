@@ -8,6 +8,7 @@ use App\Services\StockService;
 use App\Support\Settings;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Vite;
 
 abstract class TestCase extends BaseTestCase
 {
@@ -18,6 +19,9 @@ abstract class TestCase extends BaseTestCase
         // test tidak boleh memanggil Midtrans atau RajaOngkir sungguhan (kuota RajaOngkir 100 hit per hari)
         Http::preventStrayRequests();
         Settings::flush();
+        // asset selalu dari manifest build, walau Vite dev server sedang jalan (public/hot dari composer run dev):
+        // tanpa ini header Link preload kosong dan nama file entry tidak bisa diperiksa (terjadi 16 Okt 2026)
+        Vite::useHotFile(storage_path('framework/testing/tanpa-vite-dev.hot'));
     }
 
     protected function makeWarehouse(): Warehouse

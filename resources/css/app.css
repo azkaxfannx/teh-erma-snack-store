@@ -196,13 +196,18 @@
     right: calc(var(--inset-gutter) * -1);
 }
 
-/* ---- tipografi: ukuran, berat, line-height LesserEvil; letter-spacing + kompensasi Lexend ---- */
+/* ---- tipografi: ukuran, berat, line-height LesserEvil; letter-spacing + kompensasi Lexend ----
+   Ukuran heading besar memakai min(ukuran rujukan, N vw): sama persis dengan rujukan mulai sekitar 383 px (390 dan
+   seterusnya tidak berubah), dan baru mengecil di HP 320 sampai 380 px supaya kata Indonesia panjang tetap muat
+   ("Pengembalian" di heading-xl meluap 35 px di 320, terukur 16 Okt 2026). overflow-wrap jadi pengaman untuk teks
+   yang diisi pemilik kelak (nama produk, judul halaman). */
 @utility heading-display {
     font-family: var(--font-sans);
     font-weight: 700;
     letter-spacing: -0.02em;
-    font-size: 3.125rem;
+    font-size: min(3.125rem, 13vw);
     line-height: 1.1;
+    overflow-wrap: break-word;
     @media (min-width: 80rem) {
         font-size: 6rem;
     }
@@ -211,8 +216,9 @@
     font-family: var(--font-sans);
     font-weight: 700;
     letter-spacing: -0.01em;
-    font-size: 3.125rem;
+    font-size: min(3.125rem, 13vw);
     line-height: 1.1;
+    overflow-wrap: break-word;
     @media (min-width: 80rem) {
         font-size: 5rem;
     }
@@ -221,8 +227,9 @@
     font-family: var(--font-sans);
     font-weight: 700;
     letter-spacing: -0.01em;
-    font-size: 2.875rem;
+    font-size: min(2.875rem, 12vw);
     line-height: 1.1;
+    overflow-wrap: break-word;
     @media (min-width: 80rem) {
         font-size: 4.25rem;
     }
@@ -231,8 +238,9 @@
     font-family: var(--font-sans);
     font-weight: 700;
     letter-spacing: -0.0075em;
-    font-size: 2.625rem;
+    font-size: min(2.625rem, 11vw);
     line-height: 116%;
+    overflow-wrap: break-word;
     @media (min-width: 64rem) {
         letter-spacing: -0.01em;
         font-size: 3.5rem;
@@ -243,8 +251,9 @@
     font-weight: 800;
     letter-spacing: -0.01em;
     text-transform: uppercase;
-    font-size: 2.625rem;
+    font-size: min(2.625rem, 11vw);
     line-height: 1.1;
+    overflow-wrap: break-word;
     @media (min-width: 64rem) {
         font-size: 3.25rem;
     }
@@ -253,8 +262,9 @@
     font-family: var(--font-sans);
     font-weight: 700;
     letter-spacing: 0;
-    font-size: 2.25rem;
+    font-size: min(2.25rem, 9.4vw);
     line-height: 116%;
+    overflow-wrap: break-word;
     @media (min-width: 80rem) {
         letter-spacing: 0.005em;
         font-size: 3rem;
@@ -589,6 +599,17 @@
             animation: none !important;
         }
     }
+    /* tombol jeda pita berjalan (WCAG 2.2.2), juga berhenti selama disorot mouse atau berisi focus */
+    .marquee-jeda .marquee-track > *,
+    .marquee-track:hover > * {
+        animation-play-state: paused;
+    }
+    /* focus yang digulir ke bawah layar HP tidak berhenti di belakang tombol WhatsApp melayang (WCAG 2.4.11) */
+    @media (max-width: 63.98rem) {
+        html {
+            scroll-padding-bottom: 6rem;
+        }
+    }
 
     /* Header: latar gradasi krem dengan tepi bawah bergelombang (pola sama dengan rujukan, path digambar ulang) */
     .site-header::after {
@@ -679,5 +700,11 @@
         font-weight: 800;
         letter-spacing: 0.06em;
         text-transform: uppercase;
+    }
+    /* penanda kolom wajib (heuristic STANDAR U); aria-hidden karena aria-required sudah mengabarkannya ke pembaca layar */
+    .tanda-wajib {
+        margin-left: 0.2em;
+        color: #b42318;
+        font-weight: 800;
     }
 }

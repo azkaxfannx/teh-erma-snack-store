@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutException;
 use App\Exceptions\InsufficientStockException;
+use App\Livewire\Concerns\PenandaKolom;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Payment;
@@ -27,23 +28,25 @@ use Livewire\Component;
 /**
  * Layar kasir tablet: buka shift, pilih produk, bayar tunai atau QRIS dinamis, struk, tutup shift.
  * Langkah layar: 'jual' (grid + keranjang), 'tunai', 'qris', 'lunas', 'tutup'.
+ *
+ * Interaksi layar jual diurus browser (heuristic STANDAR BF): saring kategori, cari, tambah, kurang, dan total dihitung
+ * Alpine (resources/js/kasir.js) dari data produk yang dirender sekali. Keranjang baru dikirim ke server saat tombol
+ * Tunai atau QRIS ditekan, dan kembalian di layar tunai juga dihitung di browser.
  */
 #[Layout('components.layouts.kasir')]
 #[Title('Kasir')]
 class KasirPage extends Component
 {
+    use PenandaKolom;
+
     public string $screen = 'jual';
 
-    /** @var array<int,int> product_id => qty */
+    /** @var array<int,int> product_id => qty, keranjang terakhir yang dikirim browser (dipakai lagi saat kembali ke layar jual) */
     public array $cart = [];
-
-    public string $search = '';
-
-    public ?int $categoryId = null;
 
     public string $customerName = '';
 
-    public int $openingCash = 0;
+    public ?int $openingCash = null;
 
     public ?int $warehouseId = null;
 
@@ -51,9 +54,9 @@ class KasirPage extends Component
 
     public ?int $paymentId = null;
 
-    public int $cashReceived = 0;
+    public ?int $cashReceived = null;
 
-    public int $countedCash = 0;
+    public ?int $countedCash = null;
 
     public string $closeNotes = '';
 
@@ -72,17 +75,65 @@ class KasirPage extends Component
         return app(PosService::class)->activeShift(auth()->user());
     }
 
+    /** Semua produk aktif, dirender sekali; saring kategori dan cari dikerjakan Alpine di browser. */
     #[Computed]
     public function products(): Collection
     {
         return Product::query()
             ->where('is_active', true)
-            ->when($this->categoryId, fn ($q) => $q->where('category_id', $this->categoryId))
-            ->when(trim($this->search) !== '', fn ($q) => $q->where(fn ($w) => $w
-                ->where('name', 'like', '%'.trim($this->search).'%')
-                ->orWhere('sku', 'like', '%'.trim($this->search).'%')))
             ->orderBy('sort_order')->orderBy('name')
             ->get();
+    }
+
+    /**
+     * Data produk untuk Alpine: cukup untuk menampilkan tile, baris keranjang, dan total tanpa bertanya ke server.
+     * Harga = harga ecer, sama dengan OrderPricing::quote() pembeli umum yang dipakai PosService saat membuat pesanan.
+     *
+     * @return list<array{id:int, nama:string, sku:?string, kategori:?int, harga:int, stok:int}>
+     */
+    public function produkData(): array
+    {
+        return $this->products->map(fn (Product $p): array => [
+            'id' => $p->id,
+            'nama' => $p->name,
+            'sku' => $p->sku,
+            'kategori' => $p->category_id,
+            'harga' => (int) $p->price,
+            'stok' => (int) ($this->stockMap[$p->id] ?? 0),
+        ])->values()->all();
+    }
+
+    /**
+     * Aturan semua form layar kasir dalam satu tempat: dipakai validate() tiap aksi DAN penanda kolom di layar
+     * (heuristic STANDAR U).
+     *
+     * @return array<string, mixed>
+     */
+    protected function rules(): array
+    {
+        return [
+            'warehouseId' => ['required', 'integer', 'exists:warehouses,id'],
+            'openingCash' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'customerName' => ['nullable', 'string', 'max:100'],
+            'cashReceived' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'countedCash' => ['required', 'integer', 'min:0', 'max:100000000'],
+            'closeNotes' => ['nullable', 'string', 'max:500'],
+        ];
+    }
+
+    /** @return array<string, string> */
+    protected function validationAttributes(): array
+    {
+        return [
+            'warehouseId' => 'lokasi stok', 'openingCash' => 'kas awal', 'customerName' => 'nama pembeli',
+            'cashReceived' => 'uang diterima', 'countedCash' => 'uang di laci', 'closeNotes' => 'catatan',
+        ];
+    }
+
+    /** @param list<string> $fields */
+    private function validateFields(array $fields): void
+    {
+        $this->validate(array_intersect_key($this->rules(), array_flip($fields)));
     }
 
     #[Computed]
@@ -120,10 +171,7 @@ class KasirPage extends Component
 
     public function openShift(PosService $pos): void
     {
-        $this->validate([
-            'openingCash' => ['required', 'integer', 'min:0', 'max:100000000'],
-            'warehouseId' => ['required', 'integer', 'exists:warehouses,id'],
-        ], [], ['openingCash' => 'kas awal']);
+        $this->validateFields(['openingCash', 'warehouseId']);
 
         try {
             $pos->openShift(auth()->user(), (int) $this->warehouseId, (int) $this->openingCash);
@@ -133,42 +181,22 @@ class KasirPage extends Component
         unset($this->shift);
     }
 
-    public function add(int $productId): void
-    {
-        $this->cart[$productId] = ($this->cart[$productId] ?? 0) + 1;
-        $this->errorMessage = null;
-        unset($this->quote);
-    }
-
-    public function decrement(int $productId): void
-    {
-        if (! isset($this->cart[$productId])) {
-            return;
-        }
-        $this->cart[$productId]--;
-        if ($this->cart[$productId] <= 0) {
-            unset($this->cart[$productId]);
-        }
-        unset($this->quote);
-    }
-
-    public function removeLine(int $productId): void
-    {
-        unset($this->cart[$productId]);
-        unset($this->quote);
-    }
-
-    public function clearCart(): void
-    {
-        $this->cart = [];
-        $this->customerName = '';
-        unset($this->quote);
-    }
-
-    /** Buat pesanan kasir lalu pindah ke layar tunai atau QRIS. */
-    public function checkout(string $method, PosService $pos): void
+    /**
+     * Buat pesanan kasir dari keranjang yang dikirim browser ({product_id: qty}), lalu pindah ke layar tunai atau QRIS.
+     * Stok dan harga dicek ulang PosService; keranjang disimpan supaya tetap ada kalau kasir kembali ke layar jual.
+     *
+     * @param  array<int|string, mixed>  $items
+     */
+    public function checkout(string $method, PosService $pos, array $items = []): void
     {
         $this->errorMessage = null;
+        $this->validateFields(['customerName']);
+        $this->cart = collect($items)
+            ->mapWithKeys(fn (mixed $qty, int|string $id): array => [(int) $id => (int) $qty])
+            ->filter(fn (int $qty, int $id): bool => $id > 0 && $qty > 0)
+            ->all();
+        unset($this->quote);
+
         $shift = $this->shift;
         if (! $shift) {
             $this->errorMessage = 'Buka kasir dulu.';
@@ -192,7 +220,8 @@ class KasirPage extends Component
                 $this->paymentId = $payment->id;
                 $this->screen = 'qris';
             } else {
-                $this->cashReceived = 0;
+                $this->cashReceived = null;
+                $this->resetValidation('cashReceived');
                 $this->screen = 'tunai';
             }
         } catch (InsufficientStockException $e) {
@@ -211,8 +240,9 @@ class KasirPage extends Component
         if (! $order) {
             return;
         }
+        $this->validateFields(['cashReceived']);
         if ($this->cashReceived < $order->total) {
-            $this->errorMessage = 'Uang diterima kurang dari total.';
+            $this->addError('cashReceived', 'Uang diterima kurang '.\App\Support\Money::rupiah($order->total - $this->cashReceived).' dari total.');
 
             return;
         }
@@ -289,13 +319,15 @@ class KasirPage extends Component
     public function startClose(): void
     {
         $this->screen = 'tutup';
-        $this->countedCash = 0;
+        $this->countedCash = null;
+        $this->closeNotes = '';
         $this->closedSummary = null;
+        $this->resetValidation(['countedCash', 'closeNotes']);
     }
 
     public function closeShift(PosService $pos): void
     {
-        $this->validate(['countedCash' => ['required', 'integer', 'min:0']], [], ['countedCash' => 'uang di laci']);
+        $this->validateFields(['countedCash', 'closeNotes']);
         $shift = $this->shift;
         if (! $shift) {
             return;

@@ -22,9 +22,10 @@
         <section id="langkah-token" class="w-full max-w-sm space-y-4" hidden>
             <h1 class="heading-sm">Pasang soundbox</h1>
             <p class="text-white/85">Buka panel admin, menu Soundbox, buat perangkat, lalu tempel token-nya di sini.</p>
-            <form id="form-token" class="space-y-3">
-                <label for="token" class="sr-only">Token perangkat</label>
-                <input id="token" type="text" autocomplete="off" spellcheck="false" placeholder="sbx_..." class="field font-mono" required>
+            {{-- satu kolom wajib (heuristic STANDAR U): bintang di label, kosong ditahan dengan kalimat di bawah kolom --}}
+            <form id="form-token" class="space-y-3 text-left" novalidate>
+                <label for="token" class="label !text-white">Token perangkat<x-shop.tanda penanda="wajib" class="!text-accent-200" /></label>
+                <input id="token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sbx_..." class="field font-mono" required aria-required="true" aria-describedby="pesan-token">
                 <button type="submit" class="button button-primary-solid w-full"><span class="relative z-[1]">Sambungkan</span></button>
             </form>
             <p id="pesan-token" class="text-sm text-accent-200" role="alert"></p>
@@ -148,6 +149,13 @@
             el('form-token').addEventListener('submit', async (ev) => {
                 ev.preventDefault();
                 token = el('token').value.trim();
+                if (!token) {
+                    el('token').setAttribute('aria-invalid', 'true');
+                    el('pesan-token').textContent = 'Tempel token perangkat dulu. Token dibuat di panel admin, menu Soundbox.';
+                    el('token').focus();
+                    return;
+                }
+                el('token').removeAttribute('aria-invalid');
                 el('pesan-token').textContent = 'Menyambungkan...';
                 try {
                     await cekToken();

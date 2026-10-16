@@ -3,7 +3,9 @@
 <footer>
     <x-marquee />
 
-    <div class="bg-primary text-white py-8 xl:pb-11 xl:pt-16 2xl:pt-18 overflow-hidden">
+    {{-- pb-28 di bawah lg: baris terakhir footer berhenti di atas tombol WhatsApp melayang (sebelumnya link legal
+         tertutup tombol itu di 320 sampai 768, audit 16 Okt 2026) --}}
+    <div class="bg-primary text-white pt-8 pb-28 lg:pb-8 xl:pb-11 xl:pt-16 2xl:pt-18 overflow-hidden">
         <div class="max-w-[1636px] mx-auto px-6 lg:px-8 space-y-6 lg:space-y-8">
             <div class="bg-accent-200 relative text-primary rounded-3xl px-6 py-8 lg:py-12 xl:py-13 grid grid-cols-6 gap-6 lg:gap-gutter lg:grid-cols-12 lg:min-h-80">
                 <div class="static order-last md:relative col-span-4 col-start-3 md:col-span-2 md:col-start-5 lg:col-span-3 xl:col-span-2 lg:col-start-1 lg:order-first">
@@ -15,12 +17,15 @@
                     </div>
                 </div>
                 <div class="col-span-full lg:col-span-8 xl:col-span-5 lg:col-start-4 xl:col-start-3">
-                    <h3 class="font-bold text-2xl lg:text-[1.875rem] mb-3">Mau jualan camilan Teh Erma?</h3>
+                    {{-- h2: di halaman tanpa h2 (keranjang, cek pesanan, kontak) h3 di sini meloncati level heading --}}
+                    <h2 class="font-bold text-2xl lg:text-[1.875rem] mb-3">Mau jualan camilan Teh Erma?</h2>
                     <p class="mb-5">Kami menerima reseller dari kota mana pun. Tinggalkan nomor WhatsApp, admin akan menghubungimu dengan daftar harga dan syaratnya.</p>
+                    {{-- jalan pintas ke form reseller: nomor ini hanya mengisi kolom WhatsApp di sana (boleh kosong), jadi tanpa
+                         penanda; tanda wajibnya ada di form reseller --}}
                     <form action="{{ route('reseller') }}" method="get" class="flex flex-col sm:flex-row sm:items-end gap-4">
                         <label class="flex-1 max-w-[18.5rem]">
                             <span class="block font-bold mb-2">Nomor WhatsApp</span>
-                            <input type="tel" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" class="field !rounded-2xl !border-cream-900 h-12">
+                            <input type="tel" name="wa" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" class="field !rounded-2xl !border-cream-900 h-12" data-penanda="pintasan">
                         </label>
                         <button type="submit" class="button button-primary-solid !rounded-[82px] !py-[1.125rem] !px-11 !text-base !leading-none self-start">Daftar</button>
                     </form>
@@ -35,10 +40,10 @@
                 <div class="col-span-full md:col-span-3 lg:col-span-4 lg:col-start-8 xl:col-span-2 2xl:col-span-3">
                     <nav aria-label="Bantuan">
                         <ul class="flex flex-col space-y-2">
-                            <li><a href="{{ route('page.fixed', 'cara-pesan') }}" class="text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cara pesan</a></li>
-                            <li><a href="{{ route('order.lookup') }}" class="text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cek pesanan</a></li>
-                            <li><a href="{{ route('faq') }}" class="text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">FAQ</a></li>
-                            <li><a href="{{ route('contact') }}" class="text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Kontak</a></li>
+                            <li><a href="{{ route('page.fixed', 'cara-pesan') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cara pesan</a></li>
+                            <li><a href="{{ route('order.lookup') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cek pesanan</a></li>
+                            <li><a href="{{ route('faq') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">FAQ</a></li>
+                            <li><a href="{{ route('contact') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Kontak</a></li>
                         </ul>
                     </nav>
                 </div>
@@ -75,7 +80,7 @@
                 <nav class="space-y-2" aria-label="Kebijakan">
                     <ul class="flex flex-wrap justify-center gap-y-4 gap-x-8">
                         @foreach (($footerPages['legal'] ?? []) as $page)
-                            <li><a href="{{ in_array($page['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $page['slug']) : route('page', $page['slug']) }}" class="text-white hover:text-white/80 focus-visible:text-white/80">{{ $page['title'] }}</a></li>
+                            <li><a href="{{ in_array($page['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $page['slug']) : route('page', $page['slug']) }}" class="inline-block py-1 text-white hover:text-white/80 focus-visible:text-white/80">{{ $page['title'] }}</a></li>
                         @endforeach
                     </ul>
                 </nav>

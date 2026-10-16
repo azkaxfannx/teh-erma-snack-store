@@ -24,6 +24,7 @@ Route::get('/kategori/{category:slug}', [ProductController::class, 'category'])-
 
 Route::get('/keranjang', [CartController::class, 'show'])->name('cart.show');
 Route::post('/keranjang', [CartController::class, 'add'])->name('cart.add');
+Route::put('/keranjang', [CartController::class, 'sync'])->middleware('throttle:240,1')->name('cart.sync');
 Route::livewire('/checkout', CheckoutPage::class)->name('checkout');
 
 Route::get('/ongkir/tujuan', [ShippingController::class, 'destinations'])

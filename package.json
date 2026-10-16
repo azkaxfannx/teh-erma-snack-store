@@ -17,8 +17,11 @@
         "@laravel/multiplex": "^0.4.1"
     },
     "dependencies": {
+        "@alpinejs/collapse": "3.17.4",
+        "@alpinejs/focus": "3.17.4",
         "@fontsource-variable/lexend": "^5.3.0",
         "@splidejs/splide": "^4.1.4",
+        "alpinejs": "3.17.4",
         "qrcode": "^1.5.4"
     }
 }

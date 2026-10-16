@@ -115,7 +115,12 @@ final class Seo
         $groups = array_values(array_unique($groups));
         $last = array_pop($groups);
 
-        return $groups === [] ? $last : implode(', ', $groups).', atau '.$last;
+        // "QRIS", "QRIS atau transfer bank", "QRIS, transfer bank, atau e-wallet"
+        return match (count($groups)) {
+            0 => $last,
+            1 => $groups[0].' atau '.$last,
+            default => implode(', ', $groups).', atau '.$last,
+        };
     }
 
     public static function city(): string

@@ -6,6 +6,7 @@ use App\Enums\ResellerApplicationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ResellerApplication;
 use App\Notifications\AdminAlert;
+use App\Support\Penanda;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -13,9 +14,36 @@ use Illuminate\Http\Request;
 
 class ResellerController extends Controller
 {
+    /** Label dan id elemen tiap kolom: dipakai label di halaman, nama kolom di pesan error, dan ringkasan error. */
+    public const KOLOM = [
+        'name' => ['Nama', 'rs-nama'],
+        'phone' => ['Nomor WhatsApp', 'rs-hp'],
+        'city' => ['Kota', 'rs-kota'],
+        'email' => ['Email', 'rs-email'],
+        'business_type' => ['Jenis usaha', 'rs-usaha'],
+        'sales_channel' => ['Tempat jualan', 'rs-tempat'],
+        'message' => ['Pesan', 'rs-pesan'],
+        'consent' => ['Persetujuan dihubungi lewat WhatsApp', 'rs-setuju'],
+    ];
+
+    /** Aturan form pendaftaran: dipakai validasi store() DAN penanda kolom di halaman (heuristic STANDAR U). */
+    public static function rules(): array
+    {
+        return [
+            'name' => ['required', 'string', 'max:100'],
+            'phone' => ['required', 'string', 'max:25'],
+            'email' => ['nullable', 'email', 'max:150'],
+            'city' => ['required', 'string', 'max:100'],
+            'business_type' => ['nullable', 'string', 'max:60'],
+            'sales_channel' => ['nullable', 'string', 'max:120'],
+            'message' => ['nullable', 'string', 'max:1000'],
+            'consent' => ['accepted'],
+        ];
+    }
+
     public function show(): View
     {
-        return view('shop.reseller');
+        return view('shop.reseller', ['penanda' => Penanda::semua(self::rules()), 'kolom' => self::KOLOM]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -25,21 +53,9 @@ class ResellerController extends Controller
             return redirect()->route('reseller')->with('status', 'Terima kasih, pendaftaranmu sudah kami terima.');
         }
 
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:100'],
-            'phone' => ['required', 'string', 'max:25'],
-            'email' => ['nullable', 'email', 'max:150'],
-            'city' => ['required', 'string', 'max:100'],
-            'business_type' => ['nullable', 'string', 'max:60'],
-            'sales_channel' => ['nullable', 'string', 'max:120'],
-            'message' => ['nullable', 'string', 'max:1000'],
-            'consent' => ['accepted'],
-        ], [
+        $data = $request->validate(self::rules(), [
             'consent.accepted' => 'Centang persetujuan supaya kami boleh menghubungimu lewat WhatsApp.',
-        ], [
-            'name' => 'nama', 'phone' => 'nomor WhatsApp', 'city' => 'kota', 'business_type' => 'jenis usaha',
-            'sales_channel' => 'tempat jualan', 'message' => 'pesan',
-        ]);
+        ], Penanda::atribut(self::KOLOM));
 
         $phone = Phone::normalize($data['phone']);
         if ($phone === null) {

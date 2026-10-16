@@ -39,11 +39,11 @@ class ContentSeeder extends Seeder
                 'title' => 'Tentang Teh Erma Snack',
                 'footer_group' => 'info',
                 'excerpt' => 'Camilan gurih dari Cilacap, dikemas rapi dan dikirim ke seluruh Indonesia.',
-                'meta_description' => 'Teh Erma Snack: keripik, kerupuk, dan aneka snack dari Cilacap. Pesan online, bayar lewat Midtrans, dikirim ke seluruh Indonesia.',
+                'meta_description' => 'Teh Erma Snack: keripik, kerupuk, dan aneka snack dari Cilacap. Pesan online tanpa akun, dikirim ke seluruh Indonesia.',
                 'body' => <<<'HTML'
 <p>{nama_toko} adalah usaha camilan dari Cilacap, Jawa Tengah. Kami menyiapkan keripik, kerupuk, dan aneka snack gurih dalam kemasan siap makan untuk teman ngeteh, bekal, oleh-oleh, dan stok jualan.</p>
 <h2>Yang kami jual</h2>
-<p>Semua produk yang tampil di toko ini bisa dipesan langsung: pilih produk, masukkan ke keranjang, isi alamat, lalu bayar lewat Midtrans. Harga, foto, dan keterangan tiap produk ada di halaman produknya masing-masing.</p>
+<p>Semua produk yang tampil di toko ini bisa dipesan langsung: pilih produk, masukkan ke keranjang, isi alamat, lalu bayar lewat {cara_bayar}. Harga, foto, dan keterangan tiap produk ada di halaman produknya masing-masing.</p>
 <h2>Dikirim ke seluruh Indonesia</h2>
 <p>Pesanan dikirim dari Cilacap lewat kurir pilihanmu. Ongkos kirim dihitung otomatis saat checkout dari berat paket dan alamat tujuan. Kalau kamu di Cilacap, kamu juga bisa memilih ambil sendiri.</p>
 <h2>Terbuka untuk reseller</h2>
@@ -57,13 +57,13 @@ HTML,
                 'title' => 'Cara Pesan',
                 'footer_group' => 'info',
                 'excerpt' => 'Pesan dalam lima langkah, tanpa perlu bikin akun.',
-                'meta_description' => 'Cara pesan camilan Teh Erma Snack secara online: pilih produk, checkout tanpa akun, bayar lewat Midtrans, pantau status pesanan.',
+                'meta_description' => 'Cara pesan camilan Teh Erma Snack secara online: pilih produk, checkout tanpa akun, bayar online, pantau status pesanan.',
                 'body' => <<<'HTML'
 <ol>
 <li><strong>Pilih produk.</strong> Buka halaman <a href="/produk">Produk</a>, tentukan jumlahnya, lalu tekan <em>Tambah ke keranjang</em>.</li>
 <li><strong>Checkout tanpa akun.</strong> Buka keranjang, tekan <em>Checkout</em>, lalu isi nama, nomor WhatsApp, dan alamat lengkap. Email boleh dikosongkan.</li>
 <li><strong>Pilih pengiriman.</strong> Cari kelurahan atau kecamatan tujuan, lalu pilih kurir dan layanannya. Ongkos kirim langsung tampil. Pembeli di Cilacap bisa memilih ambil sendiri.</li>
-<li><strong>Bayar lewat Midtrans.</strong> Tekan <em>Bayar sekarang</em>, lalu pilih metode yang tersedia di halaman pembayaran Midtrans (contohnya QRIS, transfer virtual account bank, atau e-wallet). Batas waktu bayar tertulis di halaman pesanan.</li>
+<li><strong>Bayar online.</strong> Tekan <em>Buat pesanan dan bayar</em>, lalu pilih cara bayar di halaman pembayaran: {cara_bayar}. Batas waktu bayar tertulis di halaman pesanan.</li>
 <li><strong>Pantau pesanan.</strong> Simpan link halaman pesanan yang muncul sesudah checkout. Status pembayaran, pengemasan, pengiriman, dan nomor resi tampil di sana. Link yang sama juga bisa dibuka lagi dari halaman <a href="/cek-pesanan">Cek pesanan</a> dengan nomor pesanan dan nomor WhatsApp.</li>
 </ol>
 <p>Lebih nyaman lewat chat? Pesan langsung ke WhatsApp {whatsapp}. Admin mencatat pesananmu di sistem yang sama, jadi stok dan statusnya tetap tercatat.</p>
@@ -128,8 +128,8 @@ HTML,
 <h2>Cara dana dikembalikan</h2>
 <p>Pengembalian dana kami proses paling lambat 7 hari sejak pengajuan disetujui:</p>
 <ul>
-<li><strong>Kartu kredit, GoPay, QRIS, ShopeePay, dan Akulaku:</strong> dikembalikan lewat Midtrans ke metode pembayaran yang kamu pakai. Lama dana sampai mengikuti penerbitnya; menurut Midtrans contohnya kartu kredit 7 sampai 14 hari kerja, GoPay sampai 1 x 24 jam, ShopeePay sampai 20 hari.</li>
-<li><strong>Transfer virtual account bank serta Indomaret atau Alfamart:</strong> metode ini tidak punya fitur refund di Midtrans, jadi kami transfer langsung ke rekening bank yang kamu berikan.</li>
+<li><strong>Kartu kredit, GoPay, QRIS, ShopeePay, dan Akulaku:</strong> dikembalikan ke metode pembayaran yang kamu pakai. Lama dana sampai mengikuti penerbitnya, contohnya kartu kredit 7 sampai 14 hari kerja, GoPay sampai 1 x 24 jam, ShopeePay sampai 20 hari.</li>
+<li><strong>Transfer virtual account bank serta Indomaret atau Alfamart:</strong> metode ini tidak bisa di-refund otomatis, jadi kami transfer langsung ke rekening bank yang kamu berikan.</li>
 </ul>
 <p>Kalau sebagian pesanan saja yang bermasalah, dana yang dikembalikan sebesar harga barang yang bermasalah ditambah ongkos kirim yang terkait.</p>
 HTML,
@@ -139,7 +139,7 @@ HTML,
                 'title' => 'Syarat dan Ketentuan',
                 'footer_group' => 'legal',
                 'excerpt' => 'Aturan belanja di toko online Teh Erma Snack.',
-                'meta_description' => 'Syarat dan ketentuan belanja di Teh Erma Snack: identitas penjual, harga, pembayaran lewat Midtrans, pengiriman, pengembalian, pengaduan, dan penyelesaian sengketa.',
+                'meta_description' => 'Syarat dan ketentuan belanja di Teh Erma Snack: identitas penjual, harga, pembayaran, pengiriman, pengembalian, pengaduan, dan penyelesaian sengketa.',
                 'body' => <<<'HTML'
 <p>Dengan memesan di situs ini, kamu menyetujui syarat dan ketentuan berikut. Bacalah bersama <a href="/kebijakan-pengembalian">Kebijakan Pengembalian Barang dan Dana</a>, <a href="/pengiriman">Kebijakan Pengiriman</a>, dan <a href="/kebijakan-privasi">Kebijakan Privasi</a>.</p>
 <h2>1. Penjual</h2>
@@ -153,9 +153,9 @@ HTML,
 <h2>3. Pesanan dan pembayaran</h2>
 <ul>
 <li>Pesanan dibuat tanpa akun dengan mengisi nama, nomor WhatsApp, dan alamat. Pastikan datanya benar.</li>
-<li>Pembayaran diproses oleh Midtrans. Metode yang tersedia tampil di halaman pembayaran. Data kartu atau rekening kamu dimasukkan langsung di halaman Midtrans dan tidak tersimpan di sistem kami.</li>
+<li>Pembayaran diproses oleh penyedia pembayaran (payment gateway). Cara bayar yang tersedia tampil di halaman pembayaran. Data kartu atau rekening kamu dimasukkan langsung di halaman pembayaran dan tidak tersimpan di sistem kami.</li>
 <li>Setiap pesanan punya batas waktu bayar yang tertulis di halaman pesanan. Pesanan yang belum dibayar sampai batas itu batal otomatis.</li>
-<li>Pesanan dianggap lunas sesudah Midtrans mengonfirmasi pembayarannya. Status terbaru selalu tampil di halaman status pesananmu.</li>
+<li>Pesanan dianggap lunas sesudah penyedia pembayaran mengonfirmasi pembayarannya. Status terbaru selalu tampil di halaman status pesananmu.</li>
 </ul>
 <h2>4. Pengiriman</h2>
 <p>Ongkos kirim dihitung saat checkout dan dibayar bersama pesanan. Waktu proses dan ketentuan pengiriman lainnya ada di <a href="/pengiriman">Kebijakan Pengiriman</a>.</p>
@@ -190,7 +190,7 @@ HTML,
 <h2>Data yang kami kumpulkan</h2>
 <ul>
 <li><strong>Saat checkout:</strong> nama, nomor WhatsApp, email (kalau diisi), nama dan nomor penerima, alamat pengiriman, catatan pesanan, serta produk dan jumlah yang dipesan.</li>
-<li><strong>Saat membayar:</strong> status pembayaran, metode, waktu, dan nomor referensi dari Midtrans. Nomor kartu, PIN, dan kata sandi bank tidak pernah kami terima atau simpan; semuanya dimasukkan langsung di halaman Midtrans.</li>
+<li><strong>Saat membayar:</strong> status pembayaran, metode, waktu, dan nomor referensi dari penyedia pembayaran. Nomor kartu, PIN, dan password bank tidak pernah kami terima atau simpan; semuanya dimasukkan langsung di halaman pembayaran.</li>
 <li><strong>Saat mendaftar reseller:</strong> nama, nomor WhatsApp, email, kota, jenis usaha, dan pesan yang kamu tulis.</li>
 <li><strong>Data teknis:</strong> alamat IP dan cookie sesi yang dibutuhkan supaya keranjang dan formulir bekerja.</li>
 <li><strong>Statistik kunjungan:</strong> kami memakai Google Analytics untuk menghitung kunjungan dan pembelian secara keseluruhan: halaman yang dibuka, produk yang dilihat atau dibeli beserta nomor pesanannya, jenis perangkat dan browser, perkiraan lokasi sampai tingkat kota, dan dari mana kunjungan datang. Google Analytics memasang cookie <code>_ga</code> di browsermu. Nama, nomor WhatsApp, email, dan alamatmu tidak kami kirim ke Google. Kami tidak memasang iklan.</li>
@@ -207,7 +207,7 @@ HTML,
 <p>Blokir atau hapus cookie situs ini di pengaturan browser, atau pasang <a href="https://tools.google.com/dlpage/gaoptout" rel="noopener">Google Analytics Opt-out Browser Add-on</a>. Belanja tetap bisa dilakukan seperti biasa.</p>
 <h2>Pihak yang menerima data</h2>
 <ul>
-<li><strong>Midtrans</strong>, untuk memproses pembayaran;</li>
+<li><strong>penyedia pembayaran</strong> (payment gateway), untuk memproses pembayaran;</li>
 <li><strong>perusahaan kurir</strong> yang kamu pilih, sebatas nama, nomor, dan alamat penerima;</li>
 <li><strong>Google</strong>, penyedia Google Analytics, sebatas statistik kunjungan di atas;</li>
 <li><strong>penyedia server</strong> tempat situs ini berjalan.</li>
@@ -216,7 +216,7 @@ HTML,
 <h2>Berapa lama data disimpan</h2>
 <p>Data pesanan dan pembayaran disimpan selama dibutuhkan untuk pesanan dan kewajiban pencatatan transaksi menurut peraturan. Data pendaftaran reseller yang tidak berlanjut dihapus sesudah tidak diperlukan lagi.</p>
 <h2>Keamanan</h2>
-<p>Situs ini memakai koneksi terenkripsi (HTTPS), panel admin hanya bisa dibuka petugas yang punya akun, dan data pembayaran diproses oleh Midtrans. Kalau terjadi kegagalan pelindungan data pribadi, kami memberi tahu kamu secara tertulis paling lambat 3 x 24 jam.</p>
+<p>Situs ini memakai koneksi terenkripsi (HTTPS), panel admin hanya bisa dibuka petugas yang punya akun, dan data kartu atau rekening diproses langsung oleh penyedia pembayaran, tidak lewat server kami. Kalau terjadi kegagalan pelindungan data pribadi, kami memberi tahu kamu secara tertulis paling lambat 3 x 24 jam.</p>
 <h2>Hak kamu</h2>
 <p>Sesuai UU Pelindungan Data Pribadi, kamu berhak:</p>
 <ul>
@@ -242,7 +242,7 @@ HTML,
     {
         return [
             ['Bagaimana cara pesan?', '<p>Pilih produk, masukkan ke keranjang, lalu checkout dengan mengisi nama, nomor WhatsApp, dan alamat. Tidak perlu bikin akun. Langkah lengkapnya ada di halaman <a href="/cara-pesan">Cara Pesan</a>.</p>', 'Pemesanan'],
-            ['Bisa bayar pakai apa saja?', '<p>Pembayaran diproses Midtrans. Metode yang tersedia tampil di halaman pembayaran, contohnya QRIS, transfer virtual account bank, dan e-wallet.</p>', 'Pembayaran'],
+            ['Bisa bayar pakai apa saja?', '<p>Bisa bayar lewat {cara_bayar}. Pilih caranya di halaman pembayaran sesudah checkout.</p>', 'Pembayaran'],
             ['Berapa lama batas waktu bayar?', '<p>Batas waktu bayar tertulis di halaman pesananmu. Kalau lewat, pesanan batal otomatis tanpa biaya, dan kamu bisa membuat pesanan baru.</p>', 'Pembayaran'],
             ['Sudah bayar tapi status belum berubah?', '<p>Status biasanya berubah otomatis dalam beberapa menit. Buka lagi halaman pesananmu. Kalau sesudah 1 jam masih menunggu, kirim nomor pesanan dan bukti bayar ke WhatsApp kami.</p>', 'Pembayaran'],
             ['Pesanan dikirim pakai apa dan berapa ongkirnya?', '<p>Pilihan kurir dan ongkos kirimnya tampil saat checkout, dihitung otomatis dari berat paket dan alamat tujuan. Rinciannya di <a href="/pengiriman">Kebijakan Pengiriman</a>.</p>', 'Pengiriman'],

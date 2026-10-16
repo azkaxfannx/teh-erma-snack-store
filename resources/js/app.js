@@ -1,4 +1,36 @@
 import Splide from '@splidejs/splide';
+import { daftarKeranjang } from './keranjang';
+import { angkaUang, daftarKasir, ketikUang, lewatiTitik } from './kasir';
+
+/*
+ * Alpine datang dari salah satu dari dua jalur, tidak pernah dua-duanya: script Livewire di halaman yang punya
+ * komponennya (checkout, kasir), atau resources/js/alpine.js di halaman toko lainnya. Store dan magic didaftarkan
+ * lewat alpine:init, yang dikirim kedua jalur itu saat start (keduanya sesudah module ini jalan).
+ */
+const rupiah = (n) => 'Rp' + new Intl.NumberFormat('id-ID').format(Math.round(Number(n) || 0));
+window.rupiah = rupiah;
+Object.assign(window, { angkaUang, ketikUang, lewatiTitik });
+document.addEventListener('alpine:init', () => {
+    window.Alpine.magic('rupiah', () => rupiah);
+    daftarKeranjang(window.Alpine);
+    daftarKasir(window.Alpine);
+});
+
+/*
+ * Kolom yang diubah sesudah percobaan kirim: tanda salah dan kalimat error-nya disembunyikan seketika (heuristic
+ * STANDAR F butir 4). Kalau masih salah, server menampilkannya lagi di klik kirim berikutnya.
+ */
+window.bersihkanGalat = (el) => {
+    if (!(el instanceof HTMLElement)) return;
+    const sasaran = el.getAttribute('aria-invalid') === 'true' ? el : el.closest('[role="radiogroup"][aria-invalid="true"]');
+    if (!sasaran) return;
+    sasaran.removeAttribute('aria-invalid');
+    // style, bukan atribut hidden: kalimat yang dikelola x-show Alpine tetap bisa muncul lagi saat nilainya masih salah
+    (sasaran.getAttribute('aria-describedby') || '').split(/\s+/).forEach((id) => {
+        const galat = id.startsWith('galat-') ? document.getElementById(id) : null;
+        if (galat) galat.style.display = 'none';
+    });
+};
 
 /*
  * Carousel toko. Konfigurasi disalin dari opsi Splide yang terukur di lesserevil.com (bedah 16 Okt 2026):

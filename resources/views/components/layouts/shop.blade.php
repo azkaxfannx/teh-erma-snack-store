@@ -13,6 +13,8 @@
     // supaya token tidak bocor lewat page_location maupun page_referrer halaman berikutnya
     'gaPageLocation' => null,
     'noReferrer' => false,
+    // halaman berisi komponen Livewire (checkout): Alpine datang dari script Livewire, jadi alpine.js tidak dimuat
+    'livewire' => false,
 ])
 @php
     // Judul, deskripsi, dan data terstruktur dirakit dari fakta database (App\Support\Seo dan StructuredData).
@@ -23,12 +25,15 @@
     $gaId = \App\Support\Seo::gaId();
     $verifikasiGoogle = \App\Support\Settings::get('seo.google_verification');
     $verifikasiBing = \App\Support\Settings::get('seo.bing_verification');
+    // keadaan awal store keranjang di browser (resources/js/keranjang.js); jumlah di badge dari sumber yang sama
+    $keranjang = [...\App\Support\Cart::payload(), 'url' => route('cart.sync')];
 @endphp
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
     @if ($noReferrer)
         <meta name="referrer" content="no-referrer">
     @endif
@@ -80,8 +85,13 @@
     <link rel="icon" href="{{ asset('favicon.ico') }}" sizes="any">
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}">
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-    @livewireStyles
+    <script>window.__keranjang = {{ \Illuminate\Support\Js::from($keranjang) }};</script>
+    @if ($livewire)
+        @include('partials.ketikan-awal')
+    @endif
+    {{-- script dan style Livewire TIDAK ditulis di sini: Livewire menyisipkannya sendiri hanya di halaman yang punya
+         komponennya (checkout). Halaman lain memuat alpine.js sesudah app.js (heuristic STANDAR BF, performa). --}}
+    @vite($livewire ? ['resources/css/app.css', 'resources/js/app.js'] : ['resources/css/app.css', 'resources/js/app.js', 'resources/js/alpine.js'])
     {{ $head ?? '' }}
 </head>
 <body class="min-h-dvh flex flex-col overflow-x-hidden" x-data>
@@ -145,14 +155,16 @@
                         <a href="{{ route('order.lookup') }}" class="hidden xl:inline-flex rounded-full px-3 py-1.5 text-lg font-medium">Cek pesanan</a>
                         {{-- tinggi 43-44 px seperti tombol header rujukan ("Find in Store" h43): py 10px + isi 20px + garis --}}
                         <button type="button" class="button button-primary-solid hidden lg:inline-flex !tracking-normal !normal-case !py-2.5 !gap-3 !text-base !font-medium !leading-[.95]"
-                                x-on:click="Livewire.dispatch('cart-open')">
+                                x-on:click="$store.keranjang.buka()">
                             <x-ikon name="bag" class="size-4" />
                             <span>Keranjang</span>
-                            <span class="min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-xs font-bold inline-flex items-center justify-center" x-data="{ n: {{ $cartCount }} }" x-on:cart-count.window="n = $event.detail.count" x-text="n">{{ $cartCount }}</span>
+                            <span class="min-w-5 h-5 px-1.5 rounded-full bg-primary text-white text-xs font-bold inline-flex items-center justify-center tabular-nums" x-text="$store.keranjang.jumlah">{{ $keranjang['jumlah'] }}</span>
                         </button>
-                        <button type="button" class="lg:hidden relative -mr-2 size-12 p-3 flex items-center justify-center" aria-label="Buka keranjang" x-on:click="Livewire.dispatch('cart-open')">
+                        {{-- nama aksesibel memuat angka badge yang terlihat (axe label-content-name-mismatch) --}}
+                        <button type="button" class="lg:hidden relative -mr-2 size-12 p-3 flex items-center justify-center" aria-label="Buka keranjang, {{ $keranjang['jumlah'] }} bungkus"
+                                :aria-label="'Buka keranjang, ' + $store.keranjang.jumlah + ' bungkus'" x-on:click="$store.keranjang.buka()">
                             <x-ikon name="bag" class="size-6" />
-                            <span class="absolute top-1 right-0.5 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[0.6875rem] font-bold inline-flex items-center justify-center" x-data="{ n: {{ $cartCount }} }" x-on:cart-count.window="n = $event.detail.count" x-text="n" x-show="n > 0">{{ $cartCount }}</span>
+                            <span class="absolute top-1 right-0.5 min-w-5 h-5 px-1 rounded-full bg-primary text-white text-[0.6875rem] font-bold inline-flex items-center justify-center tabular-nums" x-text="$store.keranjang.jumlah" x-show="$store.keranjang.jumlah > 0" @if ($keranjang['jumlah'] === 0) style="display: none" @endif>{{ $keranjang['jumlah'] }}</span>
                         </button>
                     </div>
                 </div>
@@ -217,7 +229,7 @@
                         <li><a href="{{ route('contact') }}" class="block py-2 text-sm leading-loose">Kontak</a></li>
                     </ul>
                     <div class="flex flex-col items-start gap-4">
-                        <button type="button" class="button button-primary-solid !tracking-tight !normal-case !font-medium !text-base" x-on:click="menu = false; Livewire.dispatch('cart-open')">
+                        <button type="button" class="button button-primary-solid !tracking-tight !normal-case !font-medium !text-base" x-on:click="menu = false; $store.keranjang.buka()">
                             <x-ikon name="bag" class="size-5" /><span>Lihat keranjang</span>
                         </button>
                     </div>
@@ -232,16 +244,18 @@
 
     @include('shop.partials.footer')
 
-    <livewire:shop.cart-drawer />
+    @include('shop.partials.keranjang-laci')
 
-    {{-- Tombol WhatsApp melayang (rujukan Kartika Sari dan Amanda Brownies) --}}
-    <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener"
-       class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
-       aria-label="Chat WhatsApp {{ $store['name'] }}">
-        <x-ikon name="whatsapp" class="size-8" />
-    </a>
+    {{-- Tombol WhatsApp melayang (rujukan Kartika Sari dan Amanda Brownies), di dalam landmark supaya pembaca layar
+         tidak menemukannya di luar region (axe region) --}}
+    <aside aria-label="Chat WhatsApp">
+        <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener"
+           class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
+           aria-label="Chat WhatsApp {{ $store['name'] }}">
+            <x-ikon name="whatsapp" class="size-8" />
+        </a>
+    </aside>
 
-    @livewireScripts
     {{ $scripts ?? '' }}
 </body>
 </html>

@@ -48,50 +48,49 @@
             @if (! $aktif)
                 <p class="rounded-2xl bg-cream-500 px-5 py-4 text-center">Pendaftaran reseller sedang ditutup. <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="font-bold underline">Tanya lewat WhatsApp</a> kapan dibuka lagi.</p>
             @else
-                <form method="post" action="{{ route('reseller.store') }}" class="rounded-3xl bg-cream-500 p-6 lg:p-8 space-y-5" novalidate>
+                {{-- penanda tiap kolom dari ResellerController::rules() (heuristic STANDAR U); error ditempel di kolomnya dan
+                     diringkas di dekat tombol (STANDAR F) --}}
+                <form id="form-reseller" method="post" action="{{ route('reseller.store') }}" class="rounded-3xl bg-cream-500 p-6 lg:p-8 space-y-5" novalidate
+                      x-data x-on:input="bersihkanGalat($event.target)" x-on:change="bersihkanGalat($event.target)">
                     @csrf
                     {{-- jebakan bot: manusia tidak melihat field ini --}}
                     <div class="hidden" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 
+                    <x-shop.keterangan-wajib />
                     <div class="grid sm:grid-cols-2 gap-4">
-                        <div>
-                            <label for="rs-nama" class="label">Nama</label>
-                            <input id="rs-nama" name="name" type="text" value="{{ old('name') }}" class="field" autocomplete="name" maxlength="100" required @error('name') aria-invalid="true" @enderror>
-                            @error('name')<p class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label for="rs-hp" class="label">Nomor WhatsApp</label>
-                            <input id="rs-hp" name="phone" type="tel" value="{{ old('phone', request('wa')) }}" class="field" inputmode="tel" autocomplete="tel" placeholder="0812-3456-7890" maxlength="25" required @error('phone') aria-invalid="true" @enderror>
-                            @error('phone')<p class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label for="rs-kota" class="label">Kota</label>
-                            <input id="rs-kota" name="city" type="text" value="{{ old('city') }}" class="field" autocomplete="address-level2" maxlength="100" required @error('city') aria-invalid="true" @enderror>
-                            @error('city')<p class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label for="rs-email" class="label">Email <span class="normal-case font-medium tracking-normal">(opsional)</span></label>
-                            <input id="rs-email" name="email" type="email" value="{{ old('email') }}" class="field" autocomplete="email" maxlength="150" @error('email') aria-invalid="true" @enderror>
-                            @error('email')<p class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
-                        </div>
-                        <div>
-                            <label for="rs-usaha" class="label">Jenis usaha <span class="normal-case font-medium tracking-normal">(opsional)</span></label>
-                            <input id="rs-usaha" name="business_type" type="text" value="{{ old('business_type') }}" class="field" placeholder="Warung, toko oleh-oleh, online" maxlength="60">
-                        </div>
-                        <div>
-                            <label for="rs-tempat" class="label">Tempat jualan <span class="normal-case font-medium tracking-normal">(opsional)</span></label>
-                            <input id="rs-tempat" name="sales_channel" type="text" value="{{ old('sales_channel') }}" class="field" placeholder="Shopee, Instagram, warung sendiri" maxlength="120">
-                        </div>
+                        @foreach ([
+                            'name' => ['type' => 'text', 'autocomplete' => 'name', 'maxlength' => 100],
+                            'phone' => ['type' => 'tel', 'autocomplete' => 'tel', 'inputmode' => 'tel', 'maxlength' => 25, 'placeholder' => '0812-3456-7890'],
+                            'city' => ['type' => 'text', 'autocomplete' => 'address-level2', 'maxlength' => 100],
+                            'email' => ['type' => 'email', 'autocomplete' => 'email', 'inputmode' => 'email', 'maxlength' => 150],
+                            'business_type' => ['type' => 'text', 'autocomplete' => 'off', 'maxlength' => 60, 'placeholder' => 'Warung, toko oleh-oleh, online'],
+                            'sales_channel' => ['type' => 'text', 'autocomplete' => 'off', 'maxlength' => 120, 'placeholder' => 'Shopee, Instagram, warung sendiri'],
+                        ] as $nama => $atr)
+                            <div>
+                                <x-shop.label :for="$kolom[$nama][1]" :penanda="$penanda[$nama]">{{ $kolom[$nama][0] }}</x-shop.label>
+                                <input id="{{ $kolom[$nama][1] }}" name="{{ $nama }}" value="{{ old($nama, $nama === 'phone' ? request('wa') : null) }}" class="field"
+                                       @foreach ($atr as $a => $v) {{ $a }}="{{ $v }}" @endforeach
+                                       @if ($penanda[$nama] === 'wajib') required aria-required="true" @endif
+                                       @error($nama) aria-invalid="true" aria-describedby="galat-{{ $nama }}" @enderror>
+                                @error($nama)<p id="galat-{{ $nama }}" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                            </div>
+                        @endforeach
                     </div>
                     <div>
-                        <label for="rs-pesan" class="label">Pesan <span class="normal-case font-medium tracking-normal">(opsional)</span></label>
-                        <textarea id="rs-pesan" name="message" rows="3" class="field" maxlength="1000" placeholder="Ceritakan rencana jualanmu">{{ old('message') }}</textarea>
+                        <x-shop.label :for="$kolom['message'][1]" :penanda="$penanda['message']">{{ $kolom['message'][0] }}</x-shop.label>
+                        <textarea id="{{ $kolom['message'][1] }}" name="message" rows="3" class="field" maxlength="1000" placeholder="Ceritakan rencana jualanmu"
+                                  @error('message') aria-invalid="true" aria-describedby="galat-message" @enderror>{{ old('message') }}</textarea>
+                        @error('message')<p id="galat-message" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
                     </div>
-                    <label class="flex items-start gap-3 text-sm cursor-pointer">
-                        <input type="checkbox" name="consent" value="1" class="mt-0.5 accent-primary size-4 shrink-0" @checked(old('consent')) @error('consent') aria-invalid="true" @enderror>
-                        <span>Saya setuju dihubungi lewat WhatsApp untuk pendaftaran reseller, dan sudah membaca <a href="{{ route('page.fixed', 'kebijakan-privasi') }}" target="_blank" class="font-bold underline">Kebijakan Privasi</a>.</span>
-                    </label>
-                    @error('consent')<p class="text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                    <div>
+                        <label class="flex items-start gap-3 text-sm cursor-pointer">
+                            <input id="{{ $kolom['consent'][1] }}" type="checkbox" name="consent" value="1" class="mt-0.5 accent-primary size-4 shrink-0" @checked(old('consent'))
+                                   @if ($penanda['consent'] === 'wajib') required aria-required="true" @endif @error('consent') aria-invalid="true" aria-describedby="galat-consent" @enderror>
+                            <span>Saya setuju dihubungi lewat WhatsApp untuk pendaftaran reseller, dan sudah membaca <a href="{{ route('page.fixed', 'kebijakan-privasi') }}" target="_blank" class="font-bold underline">Kebijakan Privasi</a>.<x-shop.tanda :penanda="$penanda['consent']" /></span>
+                        </label>
+                        @error('consent')<p id="galat-consent" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                    </div>
+                    <x-shop.ringkasan-galat :kolom="$kolom" :galat="$errors" />
                     <button type="submit" class="button button-primary w-full"><x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">Kirim pendaftaran</span><x-ikon name="sparkle" class="size-3" /></button>
                 </form>
             @endif

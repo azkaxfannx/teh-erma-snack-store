@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Services\CheckoutService;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\PaymentService;
+use App\Support\Penanda;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -75,17 +76,29 @@ class OrderStatusController extends Controller
         ]);
     }
 
+    /** Label dan id elemen form cek pesanan: label di halaman, nama kolom di pesan error, dan ringkasan error. */
+    public const KOLOM_CEK = [
+        'code' => ['Nomor pesanan', 'cek-kode'],
+        'phone' => ['Nomor WhatsApp', 'cek-hp'],
+    ];
+
+    /** Aturan form cek pesanan: dipakai validasi lookup() DAN penanda kolom di halaman (heuristic STANDAR U). */
+    public static function lookupRules(): array
+    {
+        return [
+            'code' => ['required', 'string', 'max:30'],
+            'phone' => ['required', 'string', 'max:25'],
+        ];
+    }
+
     public function lookupForm(): View
     {
-        return view('shop.lookup');
+        return view('shop.lookup', ['penanda' => Penanda::semua(self::lookupRules()), 'kolom' => self::KOLOM_CEK]);
     }
 
     public function lookup(Request $request): RedirectResponse
     {
-        $data = $request->validate([
-            'code' => ['required', 'string', 'max:30'],
-            'phone' => ['required', 'string', 'max:25'],
-        ], [], ['code' => 'nomor pesanan', 'phone' => 'nomor WhatsApp']);
+        $data = $request->validate(self::lookupRules(), [], Penanda::atribut(self::KOLOM_CEK));
 
         $phone = Phone::normalize($data['phone']);
         $order = Order::query()

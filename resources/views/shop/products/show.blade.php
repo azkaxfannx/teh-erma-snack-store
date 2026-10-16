@@ -108,7 +108,7 @@
 
                     {{-- jumlah dan tombol keranjang (rujukan: tombol gradasi 68px selebar kolom, huruf besar, dua ikon) --}}
                     <form action="{{ route('cart.add') }}" method="post" class="space-y-4"
-                          x-on:submit.prevent="if (qty > 0) Livewire.dispatch('cart-add', { productId: {{ $product->id }}, qty: qty })">
+                          x-on:submit.prevent="if (qty > 0) $store.keranjang.tambah({{ \Illuminate\Support\Js::from(\App\Support\Cart::itemData($product, $stok)) }}, qty)">
                         @csrf
                         <input type="hidden" name="product_id" value="{{ $product->id }}">
                         <div class="flex items-center justify-between gap-4">
@@ -117,7 +117,7 @@
                                 <button type="button" class="size-11 flex items-center justify-center rounded-full disabled:opacity-30" x-on:click="qty = Math.max(1, qty - 1)" x-bind:disabled="qty <= 1" aria-label="Kurangi">
                                     <x-ikon name="minus" class="size-4" />
                                 </button>
-                                <input type="number" name="qty" min="1" x-bind:max="max" x-model.number="qty" inputmode="numeric" aria-label="Jumlah bungkus"
+                                <input type="number" name="qty" min="1" x-bind:max="max" x-model.number="qty" inputmode="numeric" aria-label="Jumlah bungkus" data-penanda="bawaan"
                                        class="w-12 text-center text-lg font-bold bg-transparent [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                        x-on:change="qty = Math.min(max, Math.max(1, parseInt(qty) || 1))" @disabled($habis)>
                                 <button type="button" class="size-11 flex items-center justify-center rounded-full disabled:opacity-30" x-on:click="qty = Math.min(max, qty + 1)" x-bind:disabled="qty >= max" aria-label="Tambah">
@@ -184,7 +184,7 @@
                                             <p><a href="{{ route('page.fixed', 'pengiriman') }}">Baca info pengiriman lengkap</a></p>
                                             @break
                                         @case('bayar')
-                                            <p>Bayar lewat QRIS, transfer bank (virtual account), atau e-wallet. Pembayaran diproses Midtrans, jadi data kartu dan rekeningmu tidak disimpan di toko ini.</p>
+                                            <p>Bayar lewat {{ \App\Support\Seo::paymentPhrase() }} di halaman pembayaran sesudah checkout. Data kartu dan rekeningmu tidak disimpan di toko ini.</p>
                                             <p><a href="{{ route('page.fixed', 'cara-pesan') }}">Lihat cara pesan</a></p>
                                             @break
                                     @endswitch

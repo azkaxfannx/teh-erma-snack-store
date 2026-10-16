@@ -40,16 +40,20 @@ class PriceTierForm
                     ->default(1)
                     ->suffix('pcs')
                     ->required(),
+                // wajib "salah satu": bintang ada di KEDUA kolom selama dua-duanya kosong, lalu hilang dari kolom yang tidak
+                // diisi begitu salah satunya terisi (heuristic STANDAR U butir 2: syarat bersyarat membawa tandanya)
                 TextInput::make('price')
                     ->label('Harga per pcs')
                     ->numeric()
                     ->integer()
                     ->minValue(0)
                     ->prefix('Rp')
-                    ->requiredWithout('discount_percent')
+                    ->live(onBlur: true)
+                    ->required(fn (Get $get): bool => blank($get('discount_percent')))
                     ->prohibits('discount_percent')
+                    ->helperText('Isi salah satu: harga per pcs atau potongan persen.')
                     ->validationMessages([
-                        'required_without' => 'Isi harga per pcs atau potongan persen, salah satu saja.',
+                        'required' => 'Isi harga per pcs atau potongan persen, salah satu saja.',
                         'prohibits' => 'Isi harga per pcs atau potongan persen, salah satu saja.',
                     ])
                     ->rules([
@@ -73,10 +77,12 @@ class PriceTierForm
                     ->minValue(0.01)
                     ->maxValue(90)
                     ->suffix('%')
-                    ->requiredWithout('price')
+                    ->live(onBlur: true)
+                    ->required(fn (Get $get): bool => blank($get('price')))
                     ->prohibits('price')
+                    ->helperText('Isi salah satu: harga per pcs atau potongan persen.')
                     ->validationMessages([
-                        'required_without' => 'Isi harga per pcs atau potongan persen, salah satu saja.',
+                        'required' => 'Isi harga per pcs atau potongan persen, salah satu saja.',
                         'prohibits' => 'Isi harga per pcs atau potongan persen, salah satu saja.',
                     ]),
                 Toggle::make('is_active')

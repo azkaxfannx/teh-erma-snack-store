@@ -1,11 +1,11 @@
 @props(['items' => null])
 @php
     // Pita berjalan (rujukan: marquee LesserEvil, 20 detik per putaran, tiga salinan, garis atas-bawah 2px).
-    // Isinya fakta toko sendiri, ikon digambar sendiri.
+    // Isinya fakta toko sendiri, ikon digambar sendiri. Cara bayar dari Pengaturan Toko (sama dengan halaman lain).
     $items ??= [
         ['ikon' => 'mangkuk', 'teks' => 'enak & renyah'],
         ['ikon' => 'truk', 'teks' => 'dikirim ke seluruh indonesia'],
-        ['ikon' => 'qr', 'teks' => 'bayar qris, transfer bank, e-wallet'],
+        ['ikon' => 'qr', 'teks' => 'bayar '.mb_strtolower(\App\Support\Seo::paymentPhrase())],
         ['ikon' => 'bintang', 'teks' => 'terima reseller'],
     ];
     $ikon = [
@@ -15,7 +15,14 @@
         'bintang' => '<svg viewBox="0 0 26 26" width="26" height="26"><path d="M13 1c1.2 7.2 4.8 10.8 12 12-7.2 1.2-10.8 4.8-12 12C11.8 17.8 8.2 14.2 1 13c7.2-1.2 10.8-4.8 12-12z" fill="#FFB55C" stroke="#602A78" stroke-width="2" stroke-linejoin="round"/></svg>',
     ];
 @endphp
-<div {{ $attributes->merge(['class' => 'overflow-x-hidden py-4 border-y-2 border-primary']) }} role="region" aria-label="Keunggulan">
+{{-- Bukan landmark (beranda punya dua pita, dua region berlabel sama = axe landmark-unique). Tombol jeda: konten yang
+     bergerak sendiri lebih dari 5 detik wajib bisa dihentikan (WCAG 2.2.2); prefers-reduced-motion menghentikannya total. --}}
+<div {{ $attributes->merge(['class' => 'relative overflow-x-hidden py-4 border-y-2 border-primary']) }} x-data="{ jeda: false }" :class="jeda && 'marquee-jeda'">
+    <button type="button" class="absolute right-2 top-1/2 -translate-y-1/2 z-[1] size-8 rounded-full border-2 border-primary bg-cream-200 text-primary flex items-center justify-center motion-reduce:hidden"
+            x-on:click="jeda = ! jeda" :aria-pressed="jeda" aria-label="Jeda pita berjalan">
+        <svg viewBox="0 0 12 12" class="size-3" aria-hidden="true" x-show="! jeda"><path d="M3 2h2v8H3zM7 2h2v8H7z" fill="currentColor"/></svg>
+        <svg viewBox="0 0 12 12" class="size-3" aria-hidden="true" x-show="jeda" style="display: none"><path d="M3 2l7 4-7 4z" fill="currentColor"/></svg>
+    </button>
     <div class="marquee-track whitespace-nowrap flex flex-nowrap *:pr-6 md:*:pr-9">
         @foreach ([0, 1, 2] as $salinan)
             <div class="space-x-6 md:space-x-9 *:inline-block *:align-middle" @if ($salinan > 0) aria-hidden="true" @endif>

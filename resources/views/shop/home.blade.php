@@ -140,11 +140,13 @@
                 </div>
                 <div class="bg-white rounded-[100%] size-full absolute -z-[1] blur-[150px]" aria-hidden="true"></div>
             </div>
-            {{-- tujuh aset melayang: posisi, ukuran, rotasi, dan durasi sama dengan rujukan --}}
-            <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] top-[5%] max-w-[65px] md:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
+            {{-- tujuh aset melayang: posisi, ukuran, rotasi, dan durasi sama dengan rujukan mulai md. Di HP dua aset atas naik
+                 ke padding atas section: judul Indonesia 3 baris, jadi di posisi rujukan (top 3-5%) keduanya duduk di
+                 bawah baris pertama judul (rujukan di 390 menaruhnya di ATAS judul; audit 16 Okt 2026) --}}
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] -top-16 max-w-[65px] md:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
                 <img class="object-contain block w-full h-auto -rotate-15" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 1380px) 135px, 65px" width="400" height="396" alt="" loading="lazy">
             </div>
-            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] top-[3%] max-w-[70px] md:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
+            <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] -top-14 max-w-[70px] md:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
                 <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-keciput-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-keciput.webp', [200], 400) }}" sizes="70px" width="400" height="402" alt="" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex -left-6 bottom-[35%] max-w-[75px]" style="--animation-duration: 11000ms" aria-hidden="true">
@@ -169,7 +171,9 @@
     <section class="py-12" aria-label="Tentang Teh Erma">
         <div class="md:container relative px-0 md:px-6 lg:px-[36px]">
             <div class="relative md:rounded-3xl overflow-hidden w-full xl:w-10/12 mx-auto" style="background: linear-gradient(90deg, rgba(255, 163, 0, 1), rgba(201, 139, 219, 1) 100%);">
-                <div class="rte flex flex-col text-center items-center mx-auto py-12 px-6 md:px-0 gap-y-7 md:max-w-[75%] relative z-10">
+                {{-- pb-32 di HP: maskot yang menyeberang ke section berikut berhenti di ruang kosong ini, bukan di atas baris
+                     terakhir paragraf (paragraf Indonesia lebih panjang dari rujukan; audit 16 Okt 2026) --}}
+                <div class="rte flex flex-col text-center items-center mx-auto pt-12 pb-32 md:pb-12 px-6 md:px-0 gap-y-7 md:max-w-[75%] relative z-10">
                     <span class="inline-block tag-sm">Camilan gurih dari Cilacap</span>
                     <div class="body-2xl relative">
                         <p>Kami ingin camilan enak gampang didapat: dikemas rapi dalam kantong zip yang bisa ditutup lagi, bisa dipesan dari HP, dan dikirim ke mana pun di Indonesia.</p>
@@ -177,9 +181,9 @@
                     <x-wave-underline :width="157" />
                 </div>
             </div>
-            <div class="pointer-events-none animate-drift absolute top-full -mt-30 -left-12 lg:top-1/2 lg:-mt-24 xl:-mt-49 w-56 h-58.5 xl:w-92 xl:h-98 z-20" aria-hidden="true">
+            <div class="pointer-events-none animate-drift absolute top-full -mt-24 md:-mt-30 -left-12 lg:top-1/2 lg:-mt-24 xl:-mt-49 w-44 h-46 md:w-56 md:h-58.5 xl:w-92 xl:h-98 z-20" aria-hidden="true">
                 <div class="rotate-[-13.45deg] aspect-[92/98] relative">
-                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1280px) 368px, 224px" width="700" height="714" alt="" loading="lazy">
+                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1280px) 368px, (min-width: 768px) 224px, 176px" width="700" height="714" alt="" loading="lazy">
                     <div class="absolute inset-0 bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
                 </div>
             </div>

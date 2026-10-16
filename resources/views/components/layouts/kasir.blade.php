@@ -9,6 +9,7 @@
     <meta name="theme-color" content="#602A78">
     <title>{{ $title }} | {{ \App\Support\Settings::storeName() }}</title>
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
+    @include('partials.ketikan-awal')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @livewireStyles
 </head>

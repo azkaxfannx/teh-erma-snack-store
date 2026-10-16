@@ -6,17 +6,24 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Support\Cart;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
 /**
- * Halaman keranjang penuh (cadangan tanpa JavaScript) dan tombol tambah ke keranjang lewat form biasa.
- * Laci keranjang (drawer) memakai komponen Livewire yang membaca session yang sama.
+ * Keranjang tamu. Tampilannya hidup di browser (store Alpine "keranjang"): tambah dan ubah jumlah langsung terlihat,
+ * lalu keadaan lengkapnya dikirim ke sync() di belakang. Halaman /keranjang dan form tambah biasa tetap ada sebagai
+ * cadangan tanpa JavaScript.
  */
 class CartController extends Controller
 {
-    public function show(): View
+    public function show(Request $request): View|JsonResponse
     {
+        // dipakai store keranjang saat halaman dipulihkan dari cache "kembali" browser (bfcache)
+        if ($request->wantsJson()) {
+            return response()->json(Cart::payload());
+        }
+
         return view('shop.cart', ['quote' => Cart::quote()]);
     }
 
@@ -31,5 +38,23 @@ class CartController extends Controller
         Cart::add($product->id, (int) ($data['qty'] ?? 1));
 
         return redirect()->route('cart.show')->with('status', $product->name.' masuk keranjang.');
+    }
+
+    /**
+     * Simpan keadaan keranjang dari browser: {"items": {"<id>": qty, ...}} (JSON), atau form items[<id>]=qty dari
+     * navigator.sendBeacon saat halaman ditinggal sebelum sempat tersimpan. Jawabannya keadaan yang SUDAH dicek stok.
+     */
+    public function sync(Request $request): JsonResponse
+    {
+        $items = $request->input('items');
+        if (! is_array($items)) {
+            abort_unless($request->boolean('kosong'), 422, 'Isi keranjang tidak terbaca.');
+            $items = [];
+        }
+        abort_if(count($items) > 200, 422, 'Isi keranjang terlalu banyak.');
+
+        $notices = Cart::replace($items);
+
+        return response()->json([...Cart::payload(), 'pesan' => $notices]);
     }
 }

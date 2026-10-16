@@ -315,7 +315,7 @@ class StoreSettings extends Page
                                         'kredivo' => 'Kredivo',
                                     ])
                                     ->columns(2)
-                                    ->helperText('Kosongkan semua untuk memakai semua metode yang aktif di dashboard Midtrans.'),
+                                    ->helperText('Kosongkan semua untuk memakai semua metode yang aktif di dashboard Midtrans. Pilihan ini juga mengisi token {cara_bayar} di halaman toko dan FAQ.'),
                             ]),
 
                         Tab::make('Stok')

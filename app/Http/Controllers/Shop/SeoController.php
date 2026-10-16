@@ -81,7 +81,7 @@ class SeoController extends Controller
         $out[] = '> '.Seo::squish(implode(' ', array_filter([
             'Toko online camilan kering dari '.Settings::get('store.city').', '.Settings::get('store.province').': keripik, kerupuk, dan aneka snack.',
             $price ? "Semua camilan {$price} per bungkus." : null,
-            'Pesan tanpa akun, bayar lewat Midtrans ('.Seo::paymentPhrase().'), dikirim ke seluruh Indonesia lewat kurir pilihan.',
+            'Pesan tanpa akun, bayar lewat '.Seo::paymentPhrase().', dikirim ke seluruh Indonesia lewat kurir pilihan.',
             Settings::get('shipping.pickup_enabled', true) ? 'Pembeli di '.Settings::get('store.city').' bisa ambil sendiri.' : null,
             Settings::get('reseller.enabled', true) ? 'Menerima reseller dari kota mana pun.' : null,
         ])));
@@ -114,7 +114,7 @@ class SeoController extends Controller
         $out[] = '## Cara pesan, bayar, kirim, dan retur';
         $out[] = '';
         $out[] = '- Pesan di '.route('products.index').' lalu checkout tanpa akun (nama, nomor WhatsApp, alamat). Ongkos kirim dihitung otomatis dari berat dan alamat tujuan.';
-        $out[] = '- Pembayaran lewat Midtrans: '.Seo::paymentPhrase().'. Pesanan diproses dalam '.Settings::get('shipping.process_days', '1 sampai 2 hari kerja').' sesudah dibayar.';
+        $out[] = '- Bayar lewat '.Seo::paymentPhrase().'. Pesanan diproses dalam '.Settings::get('shipping.process_days', '1 sampai 2 hari kerja').' sesudah dibayar.';
         $out[] = "- Barang salah, rusak, cacat, kedaluwarsa, atau terlambat bisa ditukar atau dananya kembali paling lambat {$returnDays} hari kerja sejak barang diterima.";
         $out[] = '- Status pesanan dan nomor resi: '.route('order.lookup').' (nomor pesanan dan nomor WhatsApp).';
         foreach (Page::query()->published()->orderBy('sort_order')->get() as $page) {

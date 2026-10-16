@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Support\Phone;
+use App\Support\Seo;
 use App\Support\Settings;
 use Illuminate\Contracts\View\View;
 
@@ -52,6 +53,8 @@ class PageController extends Controller
             '{waktu_proses}' => e((string) Settings::get('shipping.process_days', '1 sampai 2 hari kerja')),
             // sama dengan merchantReturnDays di data terstruktur (StructuredData::returnPolicy) dan llms.txt
             '{batas_retur}' => e(((int) Settings::get('returns.window_days', 2)).' hari kerja'),
+            // cara bayar yang aktif di Pengaturan Toko, sama dengan accordion produk, deskripsi meta, dan llms.txt
+            '{cara_bayar}' => e(Seo::paymentPhrase()),
         ]);
     }
 }

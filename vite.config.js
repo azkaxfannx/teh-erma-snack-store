@@ -6,7 +6,8 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js'],
+            // alpine.js hanya dimuat halaman toko TANPA komponen Livewire (komponen Livewire membawa Alpine sendiri)
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/alpine.js'],
             refresh: true,
         }),
         tailwindcss(),
