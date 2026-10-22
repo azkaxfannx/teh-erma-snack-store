@@ -38,8 +38,10 @@
         <meta name="referrer" content="no-referrer">
     @endif
     @if ($gaId)
-        {{-- Google tag (gtag.js), Measurement ID dari Pengaturan Toko > SEO dan analitik; hanya di production --}}
-        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $gaId }}"></script>
+        {{-- Google tag (gtag.js), Measurement ID dari Pengaturan Toko > SEO dan analitik; hanya di production. gtag() dan
+             dataLayer didefinisikan di awal, jadi page_view, view_item, dan purchase tetap antre; file gtag.js (sekitar
+             178 KB) baru disuntik sesudah event load supaya tidak berebut bandwidth dengan gambar LCP (Lighthouse
+             22 Okt 2026). Dulu <script async> di head --}}
         <script>
             window.dataLayer = window.dataLayer || [];
             function gtag(){dataLayer.push(arguments);}
@@ -48,6 +50,12 @@
             gtag('config', @js($gaId), @js($gaPageLocation ? ['page_location' => $gaPageLocation] : (object) []));
             // event dari komponen Livewire: $this->dispatch('ga-event', name: ..., data: [...])
             window.addEventListener('ga-event', function (e) { var d = e.detail || {}; if (d.name) { gtag('event', d.name, d.data || {}); } });
+            window.addEventListener('load', function () {
+                var s = document.createElement('script');
+                s.async = true;
+                s.src = 'https://www.googletagmanager.com/gtag/js?id={{ $gaId }}';
+                document.head.appendChild(s);
+            });
         </script>
     @endif
     <title>{{ $fullTitle }}</title>

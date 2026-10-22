@@ -41,8 +41,12 @@ class AnalyticsTest extends TestCase
 
         $this->app['env'] = 'production';
         $html = $this->get('/')->assertOk()->getContent();
-        $this->assertStringContainsString('<script async src="https://www.googletagmanager.com/gtag/js?id=G-XQL0WNBGSZ"></script>', $html);
-        $this->assertStringContainsString("gtag('config', 'G-XQL0WNBGSZ'", $this->gtagBlock($html));
+        // gtag.js disuntik sesudah load (tidak berebut bandwidth dengan gambar LCP); gtag() tetap ada sejak awal
+        $blok = $this->gtagBlock($html);
+        $this->assertStringContainsString("s.src = 'https://www.googletagmanager.com/gtag/js?id=G-XQL0WNBGSZ';", $blok);
+        $this->assertStringContainsString("window.addEventListener('load'", $blok);
+        $this->assertStringNotContainsString('<script async src="https://www.googletagmanager.com', $html);
+        $this->assertStringContainsString("gtag('config', 'G-XQL0WNBGSZ'", $blok);
 
         Settings::set('seo.ga4_id', 'UA-12345-1');
         $this->get('/')->assertDontSee('googletagmanager.com', false);

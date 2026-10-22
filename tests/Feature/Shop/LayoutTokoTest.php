@@ -110,6 +110,11 @@ class LayoutTokoTest extends TestCase
         $this->assertStringContainsString('button button-primary w-full meganav-content-button', $html, 'varian tombol megamenu 1240 px');
         $this->assertStringContainsString('viewBox="0 0 22 20"', $html, 'panah carousel proporsi rujukan');
         $this->assertStringContainsString('viewBox="-1.2 -1 52.4 56.2"', $html, 'ilustrasi jempol tabel banding');
+        // sizes kartu kategori = lebar terukur; 85vw dulu membuat HP 412 DPR 1,75 mengunduh file 1000 px (22 Okt 2026)
+        // jumlah kartu ikut data kategori, jadi yang dikunci: tiap kartu memakai sizes baru dan sizes lama tidak tersisa
+        $this->assertSame(substr_count($html, 'aspect-[1/1.288]'), substr_count($html, 'sizes="(min-width: 1024px) calc(33vw - 70px), (min-width: 640px) calc(50vw - 62px), calc(100vw - 84px)"'));
+        $this->assertStringContainsString('calc(100vw - 84px)', $html);
+        $this->assertStringNotContainsString('45vw, 85vw', $html);
     }
 
     /** Katalog dan halaman produk memakai kelas rujukan (STANDAR BK): grid koleksi, subjudul, dan blok produk. */
