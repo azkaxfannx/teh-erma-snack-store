@@ -49,7 +49,8 @@
                             <p class="label !mb-1">Media sosial</p>
                             <ul class="flex flex-wrap gap-x-4 gap-y-1">
                                 @foreach ($store['social'] as $kunci => $url)
-                                    <li><a href="{{ $url }}" target="_blank" rel="noopener" class="font-medium underline underline-offset-4">{{ $sosial[$kunci] ?? ucfirst($kunci) }}</a></li>
+                                    {{-- inline-block py-1: area tekan 20 jadi 28 px (WCAG 2.5.8; audit 22 Okt 2026 sesudah akun sosial diisi) --}}
+                                    <li><a href="{{ $url }}" target="_blank" rel="noopener" class="inline-block py-1 font-medium underline underline-offset-4">{{ $sosial[$kunci] ?? ucfirst($kunci) }}</a></li>
                                 @endforeach
                             </ul>
                         </div>

@@ -255,13 +255,13 @@
                         @foreach ($kartuKategori as $kartu)
                             <div class="splide__slide px-3 lg:px-4.5">
                                 <a href="{{ $kartu['url'] }}" class="block relative group theme-drop-shadow-lg rounded-3xl aspect-[1/1.288]">
-                                    <div class="absolute overflow-hidden inset-0 rounded-3xl theme-border bg-cream-500" aria-hidden="true">
+                                    <div class="absolute overflow-hidden inset-0 rounded-3xl theme-border bg-cream-500">
                                         {{-- kartu tampil 1/2/3 per layar; sizes = lebar TERUKUR (16 dan 22 Okt 2026): HP 100vw - 84px
                                              (328 px di 412), tablet 50vw - 62px, desktop 33vw - 70px (268 px di 1024, 407 di 1440).
                                              Dulu 85vw/45vw/30vw: di 412 DPR 1,75 butuh 613 px, 13 px di atas varian 600, jadi
                                              browser mengunduh file 1000 px (4 kartu 933 KB, Lighthouse: 635 KB terbuang) --}}
                                         <img src="{{ \App\Support\Aset::url(str_replace('.webp', '-600.webp', $kartu['gambar'])) }}" srcset="{{ \App\Support\Aset::srcset($kartu['gambar'], [600], 1000) }}"
-                                             sizes="(min-width: 1024px) calc(33vw - 70px), (min-width: 640px) calc(50vw - 62px), calc(100vw - 84px)" width="1000" height="1333" alt="{{ $kartu['alt'] }}" loading="lazy"
+                                             sizes="(min-width: 1024px) calc(33vw - 70px), (min-width: 640px) calc(50vw - 62px), calc(100vw - 84px)" width="1000" height="1333" alt="{{ $kartu['alt'] }}" aria-hidden="true" loading="lazy"
                                              class="size-full object-cover object-center transition-transform duration-250 group-interactive:scale-115 group-interactive:rotate-4 rounded-2xl">
                                     </div>
                                     <span class="absolute bottom-0 inset-x-0 p-5 lg:p-8 text-center z-10 block">

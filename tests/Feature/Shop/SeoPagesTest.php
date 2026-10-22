@@ -116,7 +116,7 @@ class SeoPagesTest extends TestCase
         $footer = $this->get('/')->assertOk()->getContent();
         foreach (['https://www.instagram.com/tehermasnack/' => 'Instagram', 'https://www.tiktok.com/@tehermasnack' => 'TikTok', 'https://www.facebook.com/tehermasnack/' => 'Facebook'] as $url => $label) {
             $this->assertMatchesRegularExpression('#<a href="'.preg_quote($url, '#').'" target="_blank" rel="noopener"[^>]*>.*?<span class="sr-only">'.$label.'</span></a>#s', $footer);
-            $this->assertStringContainsString('<a href="'.$url.'" target="_blank" rel="noopener" class="font-medium underline underline-offset-4">'.$label.'</a>', $this->get('/kontak')->getContent());
+            $this->assertStringContainsString('<a href="'.$url.'" target="_blank" rel="noopener" class="inline-block py-1 font-medium underline underline-offset-4">'.$label.'</a>', $this->get('/kontak')->getContent());
             $this->assertStringContainsString('- '.$url, $this->get('/llms.txt')->getContent());
         }
 
