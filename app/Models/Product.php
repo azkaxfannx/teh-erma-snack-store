@@ -87,6 +87,22 @@ class Product extends Model
         return $this->hasMany(OrderItem::class);
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /**
+     * Ringkasan ulasan yang sudah tayang: rata-rata (satu desimal) dan jumlah, atau null kalau belum ada. Dipakai baris
+     * bintang di halaman produk dan aggregateRating data terstruktur (hanya ditulis kalau ada ulasan asli).
+     *
+     * @return array{rata: float, jumlah: int}|null
+     */
+    public function reviewSummary(): ?array
+    {
+        return ProductReview::summaries([$this->id])[$this->id] ?? null;
+    }
+
     /** Produk yang tampil di toko online. */
     public function scopeVisible(Builder $query): Builder
     {

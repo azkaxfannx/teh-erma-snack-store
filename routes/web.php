@@ -35,6 +35,8 @@ Route::post('/pesanan/{code}/{token}/bayar', [OrderStatusController::class, 'pay
     ->middleware('throttle:20,1')->name('order.pay');
 Route::get('/pesanan/{code}/{token}/status', [OrderStatusController::class, 'status'])
     ->middleware('throttle:60,1')->name('order.status');
+Route::post('/pesanan/{code}/{token}/ulasan', [OrderStatusController::class, 'review'])
+    ->middleware('throttle:10,1')->name('order.review');
 Route::get('/cek-pesanan', [OrderStatusController::class, 'lookupForm'])->name('order.lookup');
 Route::post('/cek-pesanan', [OrderStatusController::class, 'lookup'])
     ->middleware('throttle:10,1')->name('order.lookup.submit');

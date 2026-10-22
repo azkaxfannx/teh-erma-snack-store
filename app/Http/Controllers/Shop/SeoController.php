@@ -7,6 +7,7 @@ use App\Models\Category;
 use App\Models\Faq;
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\ProductReview;
 use App\Services\StockService;
 use App\Support\Money;
 use App\Support\Phone;
@@ -91,9 +92,12 @@ class SeoController extends Controller
 
         $out[] = '## Produk';
         $out[] = '';
+        // nilai pembeli hanya dari ulasan yang sudah tayang di halaman produk (sumber yang sama dengan aggregateRating)
+        $nilai = ProductReview::summaries($products->pluck('id')->all());
         foreach ($products as $p) {
             $out[] = '- ['.$p->name.']('.route('products.show', $p).'): '.implode(' ', array_filter([
                 Money::rupiah((int) $p->price).' per bungkus'.($p->category ? ', kategori '.$p->category->name : '').'.',
+                isset($nilai[$p->id]) ? 'Nilai pembeli '.ProductReview::formatNilai($nilai[$p->id]['rata']).' dari 5 ('.$nilai[$p->id]['jumlah'].' ulasan).' : null,
                 $p->tagline ? rtrim(Seo::plain($p->tagline), '.').'.' : null,
                 Seo::plain($p->description) ?: null,
             ]));

@@ -96,6 +96,29 @@ class Order extends Model
         return $this->status->isPaidLike();
     }
 
+    public function reviews(): HasMany
+    {
+        return $this->hasMany(ProductReview::class);
+    }
+
+    /** Pembeli boleh menulis ulasan dari halaman pesanannya: pesanan web yang sudah dikirim atau selesai. */
+    public function canBeReviewed(): bool
+    {
+        return $this->channel === OrderChannel::Web && in_array($this->status, [OrderStatus::Shipped, OrderStatus::Completed], true);
+    }
+
+    /** @return list<int> produk di pesanan ini yang masih ada di toko dan belum diulas */
+    public function reviewableProductIds(): array
+    {
+        $diulas = $this->reviews()->pluck('product_id')->all();
+
+        // relasi product memakai withTrashed (riwayat pesanan tetap utuh), jadi produk yang sudah dihapus dibuang di sini:
+        // halamannya tidak tayang, ulasannya tidak akan terbaca siapa pun
+        return $this->items()->whereNotNull('product_id')
+            ->whereHas('product', fn ($q) => $q->withoutTrashed())
+            ->pluck('product_id')->unique()->diff($diulas)->map(fn ($id): int => (int) $id)->values()->all();
+    }
+
     public function paidPayment(): ?Payment
     {
         return $this->payments->firstWhere('status', PaymentStatus::Paid);

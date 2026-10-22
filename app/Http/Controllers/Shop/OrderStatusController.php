@@ -8,6 +8,8 @@ use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutException;
 use App\Http\Controllers\Controller;
 use App\Models\Order;
+use App\Models\ProductReview;
+use App\Notifications\AdminAlert;
 use App\Services\CheckoutService;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\PaymentService;
@@ -19,6 +21,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Validation\Rule;
 use Throwable;
 
 /**
@@ -32,9 +35,11 @@ class OrderStatusController extends Controller
     {
         $order = $this->find($code, $token);
         $this->syncIfPending($order, $payments);
-        $order->load(['items.product', 'payments']);
+        $order->load(['items.product', 'payments', 'reviews']);
 
         return view('shop.order', [
+            'penandaUlasan' => Penanda::semua(self::reviewRules()),
+            'kolomUlasan' => self::KOLOM_ULASAN,
             'order' => $order,
             'payment' => $order->payments->sortByDesc('id')->first(),
             'paidPayment' => $order->payments->firstWhere('status', PaymentStatus::Paid),
@@ -94,6 +99,62 @@ class OrderStatusController extends Controller
     public function lookupForm(): View
     {
         return view('shop.lookup', ['penanda' => Penanda::semua(self::lookupRules()), 'kolom' => self::KOLOM_CEK]);
+    }
+
+    /** Label dan id elemen form ulasan di halaman pesanan. */
+    public const KOLOM_ULASAN = [
+        'product_id' => ['Camilan', 'ulasan-produk'],
+        'rating' => ['Nilai', 'ulasan-nilai'],
+        'author_name' => ['Nama yang tampil', 'ulasan-nama'],
+        'body' => ['Ulasan', 'ulasan-isi'],
+    ];
+
+    /**
+     * Aturan form ulasan: dipakai validasi review() DAN penanda kolom di halaman (heuristic STANDAR U).
+     *
+     * @param  list<int>  $productIds  produk di pesanan ini yang belum diulas
+     */
+    public static function reviewRules(array $productIds = []): array
+    {
+        return [
+            'product_id' => ['required', 'integer', Rule::in($productIds)],
+            'rating' => ['required', 'integer', 'between:1,5'],
+            'author_name' => ['required', 'string', 'max:60'],
+            'body' => ['nullable', 'string', 'max:1000'],
+        ];
+    }
+
+    /**
+     * Ulasan dari pembeli: hanya lewat halaman pesanan bertoken, pesanan web yang sudah dikirim atau selesai, satu ulasan
+     * per produk per pesanan. Tayang sesudah disetujui admin (panel Ulasan).
+     */
+    public function review(Request $request, string $code, string $token): RedirectResponse
+    {
+        $order = $this->find($code, $token);
+        abort_unless($order->canBeReviewed(), 404);
+
+        $data = $request->validate(self::reviewRules($order->reviewableProductIds()), [
+            'product_id.in' => 'Camilan ini sudah kamu ulas, atau tidak ada di pesanan ini.',
+            // helper di bawah bintang sudah berbunyi "Pilih 1 sampai 5 bintang", jadi error-nya menyebut yang kurang saja
+            'rating.required' => 'Nilai belum dipilih.',
+            'rating.between' => 'Pilih nilai 1 sampai 5 bintang.',
+        ], Penanda::atribut(self::KOLOM_ULASAN));
+
+        // createOrFirst: klik ganda lolos validasi dua kali, unique(order_id, product_id) yang menahan baris kedua
+        $review = ProductReview::query()->createOrFirst([
+            'product_id' => (int) $data['product_id'],
+            'order_id' => $order->id,
+        ], [
+            'author_name' => trim($data['author_name']),
+            'rating' => (int) $data['rating'],
+            'body' => filled($data['body'] ?? null) ? trim($data['body']) : null,
+        ]);
+        if ($review->wasRecentlyCreated) {
+            AdminAlert::reviewSubmitted($review);
+        }
+
+        return redirect()->to($order->statusUrl().'#ulasan')
+            ->with('ulasan_terkirim', 'Terima kasih! Ulasanmu tayang di halaman produk sesudah dicek admin.');
     }
 
     public function lookup(Request $request): RedirectResponse

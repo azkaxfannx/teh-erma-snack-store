@@ -3,14 +3,16 @@
 namespace App\Support;
 
 use App\Models\Product;
+use App\Models\ProductReview;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
 /**
  * Data terstruktur schema.org (JSON-LD) toko. Daftar property dicocokkan ke tabel Required/Recommended di dokumentasi
  * resmi Google (structured-data/merchant-listing, organization, return-policy, breadcrumb, faqpage; dikupas 16 Okt
- * 2026). Semua nilai dari database dan Pengaturan Toko. Yang tidak diketahui TIDAK ditulis: ulasan, GTIN, jam buka,
- * koordinat, dan ongkir (shippingDetails WAJIB punya shippingRate pasti, padahal ongkir dihitung RajaOngkir per tujuan).
+ * 2026). Semua nilai dari database dan Pengaturan Toko. Yang tidak diketahui TIDAK ditulis: GTIN, jam buka, koordinat,
+ * dan ongkir (shippingDetails WAJIB punya shippingRate pasti, padahal ongkir dihitung RajaOngkir per tujuan). Rating dan
+ * review hanya dari ulasan asli pembeli yang sudah ditayangkan admin (sejak 22 Okt 2026); tanpa itu tidak ditulis.
  */
 final class StructuredData
 {
@@ -115,8 +117,12 @@ final class StructuredData
         ]));
     }
 
-    /** @param  bool  $buyable  sama dengan yang dilihat pembeli: tombol tambah ke keranjang aktif atau tidak */
-    public static function product(Product $product, bool $buyable): array
+    /**
+     * @param  bool  $buyable  sama dengan yang dilihat pembeli: tombol tambah ke keranjang aktif atau tidak
+     * @param  Collection<int, ProductReview>|null  $reviews  ulasan tayang yang TERLIHAT di halaman (syarat review snippet)
+     * @param  array{rata: float, jumlah: int}|null  $summary  ringkasan semua ulasan tayang (Product::reviewSummary)
+     */
+    public static function product(Product $product, bool $buyable, ?Collection $reviews = null, ?array $summary = null): array
     {
         $url = route('products.show', $product);
         $offer = [
@@ -152,6 +158,22 @@ final class StructuredData
             'brand' => ['@type' => 'Brand', 'name' => Settings::storeName()],
             'category' => $product->category?->name,
             'offers' => $offer,
+            // hanya dari ulasan ASLI pembeli yang sudah ditayangkan; tanpa ulasan, dua properti ini tidak ditulis (Google: "Ratings
+            // must be sourced directly from users", "Don't include fake ... reviews")
+            'aggregateRating' => $summary ? [
+                '@type' => 'AggregateRating',
+                'ratingValue' => $summary['rata'],
+                'ratingCount' => $summary['jumlah'],
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ] : null,
+            'review' => $reviews && $reviews->isNotEmpty() ? $reviews->map(fn (ProductReview $r): array => [
+                '@type' => 'Review',
+                'author' => ['@type' => 'Person', 'name' => $r->author_name],
+                'datePublished' => ($r->published_at ?? $r->created_at)->copy()->timezone('Asia/Jakarta')->toDateString(),
+                'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $r->rating, 'bestRating' => 5, 'worstRating' => 1],
+                'reviewBody' => $r->body,
+            ])->values()->all() : null,
         ];
     }
 

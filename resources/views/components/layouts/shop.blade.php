@@ -15,6 +15,8 @@
     'noReferrer' => false,
     // halaman berisi komponen Livewire (checkout): Alpine datang dari script Livewire, jadi alpine.js tidak dimuat
     'livewire' => false,
+    // baris "Bagikan halaman ini" di footer; halaman produk mematikannya karena punya baris bagikan sendiri di kolom produk
+    'bagikanDiFooter' => true,
 ])
 @php
     // Judul, deskripsi, dan data terstruktur dirakit dari fakta database (App\Support\Seo dan StructuredData).

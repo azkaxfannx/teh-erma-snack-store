@@ -1,8 +1,9 @@
 {{--
     Halaman produk (rujukan: lesserevil.com/products, bedah 16 Okt 2026): remah roti; kiri galeri (foto utama tanpa kartu,
     ubin foto berwarna rasa, kartu komposisi), kanan judul 56px, deskripsi, pilihan camilan, tombol gradasi penuh,
-    accordion, kartu izin; lalu baris ikon, kartu gelap, kartu split gradasi, testimoni, produk lain, strip kurir.
-    Ulasan bintang rujukan tidak disalin (toko ini belum punya ulasan yang bisa dibuktikan).
+    accordion, tombol bagikan, kartu izin; lalu baris ikon, kartu gelap, kartu split gradasi, ULASAN, testimoni, produk
+    lain, strip kurir. Ulasan (baris bintang di atas judul dan section "Ulasan" sebelum produk lain, posisi rujukan) hanya
+    dari pembeli lewat halaman pesanannya dan baru tampil kalau ada ulasan yang sudah ditayangkan admin (22 Okt 2026).
 --}}
 @php
     /** @var \App\Models\Product $product */
@@ -20,10 +21,15 @@
     $waPesan = \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau pesan '.$product->name.' ('.\App\Support\Money::rupiah($product->price).').');
     $prosesKirim = \App\Support\Settings::get('shipping.process_days');
     $gaItem = \App\Support\Analytics::item($product);
+    // ulasan yang tayang: ringkasan (rata-rata, jumlah) dan 10 terbaru; data terstruktur memakai daftar yang SAMA dengan
+    // yang terlihat (syarat review snippet Google)
+    $ringkasanUlasan = $product->reviewSummary();
+    $ulasan = $ringkasanUlasan ? $product->reviews()->published()->limit(10)->get() : collect();
 @endphp
 <x-layouts.shop :full-title="\App\Support\Seo::productTitle($product)" :description="\App\Support\Seo::productDescription($product)"
                 :image="$product->image_url" :image-alt="$product->name.', '.$store['name']" og-type="product" :price="$product->price"
-                :canonical="route('products.show', $product)" :jsonld="[\App\Support\StructuredData::product($product, ! $habis)]">
+                :canonical="route('products.show', $product)" :jsonld="[\App\Support\StructuredData::product($product, ! $habis, $ulasan, $ringkasanUlasan)]"
+                :bagikan-di-footer="false">
 
     <x-shop.breadcrumb :items="[['Produk', route('products.index')], ...($product->category ? [[$product->category->name, route('categories.show', $product->category)]] : []), [$product->name, null]]" />
 
@@ -79,6 +85,14 @@
                         @if ($product->category)
                             {{-- sr-only "Kategori": nama kategori yang sama juga link di remah roti (anchor text kembar) --}}
                             <a href="{{ route('categories.show', $product->category) }}" class="tag {{ $warna['tag'] }} inline-flex items-center rounded-full px-3 min-h-[1.625rem] text-[0.625rem] font-semibold"><span class="sr-only">Kategori </span>{{ $product->category->name }}</a>
+                        @endif
+                        @if ($ringkasanUlasan)
+                            {{-- baris bintang tepat di atas judul, menuju section ulasan (rujukan: "Rated 4.7 out of 5 stars
+                                 1.860 Reviews", 15/18 px, bintang 86x17) --}}
+                            <a href="#ulasan" class="flex items-center gap-2 text-[15px] lg:text-lg leading-6 w-fit">
+                                <x-shop.bintang :nilai="$ringkasanUlasan['rata']" ukuran="size-[17px]" />
+                                <span class="underline underline-offset-2">{{ $ringkasanUlasan['jumlah'] }} ulasan</span>
+                            </a>
                         @endif
                         <h1 class="heading-lg text-balance">{{ $product->name }}</h1>
                         <div class="flex items-baseline flex-wrap gap-x-3 gap-y-1">
@@ -209,6 +223,8 @@
                         @endforeach
                     </div>
 
+                    <x-shop.bagikan :url="route('products.show', $product)" :judul="$product->name.' dari '.$store['name']" label="Bagikan camilan ini" konteks="camilan ini" />
+
                     {{-- kartu izin (rujukan: kartu merah muda berisi logo sertifikasi). Hanya izin yang tercatat dan masih berlaku. --}}
                     @if ($izin->isNotEmpty())
                         <div class="rounded-[1.25rem] bg-accent-200 p-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -248,6 +264,41 @@
             </div>
         </div>
     </section>
+
+    {{-- Ulasan (rujukan: section judul "Reviews" 46/68 px lalu widget ulasan, sebelum "You might also like"). Ulasan asli dari
+         pembeli (lewat halaman pesanannya, ditayangkan admin), sama persis dengan review di data terstruktur --}}
+    @if ($ringkasanUlasan)
+        <section id="ulasan" class="py-12 lg:py-16 scroll-mt-28" aria-labelledby="judul-ulasan">
+            <div class="container space-y-8 lg:space-y-12">
+                <div class="text-center space-y-4">
+                    <h2 id="judul-ulasan" class="heading-xl">Ulasan</h2>
+                    <p class="flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+                        <span class="text-xl font-bold tracking-tight">{{ \App\Models\ProductReview::formatNilai($ringkasanUlasan['rata']) }}</span>
+                        <x-shop.bintang :nilai="$ringkasanUlasan['rata']" ukuran="size-5" />
+                        <span class="text-sm">dari {{ $ringkasanUlasan['jumlah'] }} ulasan pembeli</span>
+                    </p>
+                </div>
+                <ul class="grid gap-gutter md:grid-cols-2 lg:grid-cols-3" role="list">
+                    @foreach ($ulasan as $u)
+                        <li class="rounded-3xl bg-cream-500 p-6 lg:p-8 flex flex-col gap-4">
+                            <x-shop.bintang :nilai="$u->rating" />
+                            @if ($u->body)
+                                <p class="body-md flex-1">{{ $u->body }}</p>
+                            @endif
+                            <div class="text-sm space-y-1">
+                                <p><span class="font-bold">{{ $u->author_name }}</span> &middot; Pembeli terverifikasi</p>
+                                {{-- night-sky-400: 5,25:1 di atas kartu krem (night-sky-300 cuma 3,94:1, axe color-contrast) --}}
+                                <p class="text-night-sky-400"><time datetime="{{ ($u->published_at ?? $u->created_at)->toDateString() }}">{{ ($u->published_at ?? $u->created_at)->translatedFormat('d M Y') }}</time></p>
+                            </div>
+                        </li>
+                    @endforeach
+                </ul>
+                @if ($ringkasanUlasan['jumlah'] > $ulasan->count())
+                    <p class="text-center text-sm">Menampilkan {{ $ulasan->count() }} ulasan terbaru dari {{ $ringkasanUlasan['jumlah'] }}.</p>
+                @endif
+            </div>
+        </section>
+    @endif
 
     <x-shop.testimonials />
 

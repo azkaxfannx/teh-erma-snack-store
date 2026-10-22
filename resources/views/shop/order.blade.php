@@ -63,13 +63,14 @@
                             <p class="text-sm">Bayar sebelum <strong>{{ $batasBayar->translatedFormat('d M Y, H.i') }} WIB</strong>. Lewat dari itu pesanan batal otomatis dan stok dilepas.</p>
                         @endif
                         @if ($payment?->va_number)
-                            <div class="rounded-2xl bg-cream-200 p-4 flex items-center justify-between gap-4" x-data="{ disalin: false }">
+                            <div class="rounded-2xl bg-cream-200 p-4 flex items-center justify-between gap-4" x-data="{ kabar: '' }">
                                 <div>
                                     <p class="label !mb-1">{{ $payment->channelLabel() }}</p>
                                     <p class="text-xl font-bold tracking-wider tabular-nums">{{ $payment->va_number }}</p>
                                 </div>
-                                <button type="button" class="button button-white button-sm" x-on:click="navigator.clipboard.writeText(@js($payment->va_number)); disalin = true; setTimeout(() => disalin = false, 2000)">
-                                    <span x-text="disalin ? 'Tersalin' : 'Salin'">Salin</span>
+                                {{-- label tombol = hasil salin yang sebenarnya (salinTeks di app.js); gagal = salin manual dari angka di kiri --}}
+                                <button type="button" class="button button-white button-sm" x-on:click="salinTeks(@js($payment->va_number)).then((ok) => { kabar = ok ? 'Tersalin' : 'Belum tersalin'; setTimeout(() => kabar = '', 2500) })">
+                                    <span x-text="kabar || 'Salin'" aria-live="polite">Salin</span>
                                 </button>
                             </div>
                         @endif
@@ -98,13 +99,13 @@
                 @endif
 
                 @if ($order->tracking_number)
-                    <div class="rounded-3xl bg-cream-500 p-6 flex flex-wrap items-center justify-between gap-4" x-data="{ disalin: false }">
+                    <div class="rounded-3xl bg-cream-500 p-6 flex flex-wrap items-center justify-between gap-4" x-data="{ kabar: '' }">
                         <div>
                             <p class="label !mb-1">Nomor resi {{ $order->courier_name }} {{ $order->courier_service }}</p>
                             <p class="text-xl font-bold tracking-wide">{{ $order->tracking_number }}</p>
                         </div>
-                        <button type="button" class="button button-white button-sm" x-on:click="navigator.clipboard.writeText(@js($order->tracking_number)); disalin = true; setTimeout(() => disalin = false, 2000)">
-                            <span x-text="disalin ? 'Tersalin' : 'Salin resi'">Salin resi</span>
+                        <button type="button" class="button button-white button-sm" x-on:click="salinTeks(@js($order->tracking_number)).then((ok) => { kabar = ok ? 'Tersalin' : 'Belum tersalin'; setTimeout(() => kabar = '', 2500) })">
+                            <span x-text="kabar || 'Salin resi'" aria-live="polite">Salin resi</span>
                         </button>
                     </div>
                 @endif
@@ -144,6 +145,103 @@
                         <div class="flex justify-between border-t-2 border-cream-500 pt-2 text-lg"><dt class="font-bold">Total</dt><dd class="font-bold">{{ Money::rupiah($order->total) }}</dd></div>
                     </dl>
                 </div>
+
+                {{-- Ulasan: pesanan web yang sudah dikirim atau selesai. Satu ulasan per camilan, tayang sesudah dicek admin.
+                     Penanda kolom dari OrderStatusController::reviewRules() (heuristic STANDAR U), error di kolomnya dan
+                     diringkas dekat tombol (STANDAR F) --}}
+                @if ($order->canBeReviewed())
+                    @php
+                        $bisaDiulas = $order->reviewableProductIds();
+                        $itemUnik = $order->items->filter(fn ($i) => $i->product && ! $i->product->trashed())->unique('product_id')->values();
+                    @endphp
+                    <section id="ulasan" class="rounded-3xl bg-cream-500 p-6 lg:p-8 space-y-5 scroll-mt-28" aria-labelledby="judul-ulasan-pesanan">
+                        <div class="space-y-2">
+                            <h2 id="judul-ulasan-pesanan" class="heading-xs">Beri nilai camilanmu</h2>
+                            <p class="text-sm">Ulasanmu membantu pembeli lain memilih camilan. Tayang di halaman produk sesudah dicek admin.</p>
+                        </div>
+                        @if (session('ulasan_terkirim'))
+                            <p class="rounded-2xl bg-accent-200 px-5 py-3 font-medium" role="status">{{ session('ulasan_terkirim') }}</p>
+                        @endif
+                        {{-- nama camilan kiri, status kanan; nama panjang yang turun baris, status tetap rata kanan --}}
+                        <ul class="space-y-2 text-sm" role="list">
+                            @foreach ($itemUnik as $item)
+                                @php $sudah = $order->reviews->firstWhere('product_id', $item->product_id); @endphp
+                                <li class="grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-3">
+                                    <span class="font-bold">{{ $item->name }}</span>
+                                    <span class="text-right">{{ $sudah ? ($sudah->is_published ? 'Sudah tayang' : 'Menunggu dicek admin') : 'Belum diulas' }}</span>
+                                </li>
+                            @endforeach
+                        </ul>
+
+                        @if ($bisaDiulas)
+                            <form method="post" action="{{ route('order.review', [$order->code, $order->access_token]) }}" class="space-y-4 border-t-2 border-cream-900/40 pt-5" novalidate
+                                  x-data="{ nilai: @js((int) old('rating', 0)) }" x-on:input="bersihkanGalat($event.target)" x-on:change="bersihkanGalat($event.target)">
+                                @csrf
+                                <x-shop.keterangan-wajib />
+                                @if (count($bisaDiulas) > 1)
+                                    <div>
+                                        <x-shop.label :for="$kolomUlasan['product_id'][1]" :penanda="\App\Support\Penanda::BAWAAN">{{ $kolomUlasan['product_id'][0] }}</x-shop.label>
+                                        <select id="{{ $kolomUlasan['product_id'][1] }}" name="product_id" class="field" @error('product_id') aria-invalid="true" aria-describedby="galat-product_id" @enderror>
+                                            @foreach ($itemUnik->whereIn('product_id', $bisaDiulas) as $item)
+                                                <option value="{{ $item->product_id }}" @selected((int) old('product_id') === (int) $item->product_id)>{{ $item->name }}</option>
+                                            @endforeach
+                                        </select>
+                                        @error('product_id')<p id="galat-product_id" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                                    </div>
+                                @else
+                                    <input type="hidden" name="product_id" value="{{ $bisaDiulas[0] }}">
+                                    <p class="font-bold">{{ $itemUnik->firstWhere('product_id', $bisaDiulas[0])?->name }}</p>
+                                    @error('product_id')<p id="galat-product_id" class="text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                                @endif
+
+                                {{-- radio asli (sr-only) di balik bintang 32 px: panah kiri/kanan, Tab, dan pembaca layar bekerja seperti
+                                     radio biasa; cincin focus di bintang yang dipilih. Belum dipilih = garis ungu (kontras kontrol WCAG
+                                     1.4.11; bintang pudar 25 persen dulu sekitar 1,6:1 di atas krem), terpilih = terisi --}}
+                                <fieldset>
+                                    <legend class="label">{{ $kolomUlasan['rating'][0] }}<x-shop.tanda :penanda="$penandaUlasan['rating']" /></legend>
+                                    <div id="{{ $kolomUlasan['rating'][1] }}" class="flex gap-1 outline-none" role="radiogroup" aria-label="Nilai 1 sampai 5 bintang" tabindex="-1"
+                                         @if ($penandaUlasan['rating'] === 'wajib') aria-required="true" @endif
+                                         @error('rating') aria-invalid="true" aria-describedby="galat-rating" @enderror>
+                                        @for ($i = 1; $i <= 5; $i++)
+                                            {{-- radio transparan seukuran bintang (bukan sr-only 1x1): area tekan dan kotak focus pembaca
+                                                 layar HP = 40x40 (audit-section 22 Okt 2026: "input.sr-only saat focus 1x1") --}}
+                                            <label class="relative cursor-pointer rounded-lg p-1 text-primary has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-primary">
+                                                <input type="radio" name="rating" value="{{ $i }}" class="absolute inset-0 m-0 size-full cursor-pointer appearance-none opacity-0" x-model.number="nilai" @checked((int) old('rating') === $i)>
+                                                {{-- sintaks objek: Alpine juga MENCABUT kelas statis yang bernilai false, jadi fill-current dan
+                                                     fill-transparent tidak pernah menempel bersamaan --}}
+                                                <x-ikon name="star" class="size-8 stroke-current stroke-[1.5] [stroke-linejoin:round] transition-colors {{ (int) old('rating') >= $i ? 'fill-current' : 'fill-transparent' }}"
+                                                        x-bind:class="{ 'fill-current': nilai >= {{ $i }}, 'fill-transparent': nilai < {{ $i }} }" />
+                                                <span class="sr-only">{{ $i }} bintang</span>
+                                            </label>
+                                        @endfor
+                                    </div>
+                                    <p class="mt-1 text-sm" x-text="nilai ? nilai + ' dari 5 bintang' : 'Pilih 1 sampai 5 bintang'">Pilih 1 sampai 5 bintang</p>
+                                    @error('rating')<p id="galat-rating" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                                </fieldset>
+
+                                <div>
+                                    <x-shop.label :for="$kolomUlasan['author_name'][1]" :penanda="$penandaUlasan['author_name']">{{ $kolomUlasan['author_name'][0] }}</x-shop.label>
+                                    <input id="{{ $kolomUlasan['author_name'][1] }}" name="author_name" type="text" autocomplete="given-name" maxlength="60" class="field"
+                                           value="{{ old('author_name', \Illuminate\Support\Str::of((string) $order->customer_name)->trim()->explode(' ')->first()) }}"
+                                           @if ($penandaUlasan['author_name'] === 'wajib') required aria-required="true" @endif
+                                           @error('author_name') aria-invalid="true" aria-describedby="galat-author_name" @enderror>
+                                    <p class="mt-1 text-xs">Nama ini tampil di halaman produk. Boleh nama depan saja.</p>
+                                    @error('author_name')<p id="galat-author_name" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                                </div>
+                                <div>
+                                    <x-shop.label :for="$kolomUlasan['body'][1]" :penanda="$penandaUlasan['body']">{{ $kolomUlasan['body'][0] }}</x-shop.label>
+                                    <textarea id="{{ $kolomUlasan['body'][1] }}" name="body" rows="3" maxlength="1000" class="field" placeholder="Rasanya, kerenyahannya, kemasannya"
+                                              @error('body') aria-invalid="true" aria-describedby="galat-body" @enderror>{{ old('body') }}</textarea>
+                                    @error('body')<p id="galat-body" class="mt-1.5 text-sm text-[#b42318]">{{ $message }}</p>@enderror
+                                </div>
+                                <x-shop.ringkasan-galat :kolom="$kolomUlasan" :galat="$errors" />
+                                <button type="submit" class="button button-primary w-full"><x-ikon name="star" class="size-4" /><span class="relative z-[1]">Kirim ulasan</span></button>
+                            </form>
+                        @else
+                            <p class="text-sm font-medium">Semua camilan di pesanan ini sudah kamu ulas. Terima kasih!</p>
+                        @endif
+                    </section>
+                @endif
             </div>
 
             <aside class="lg:col-span-5 space-y-6">

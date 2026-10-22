@@ -53,6 +53,15 @@ window.bersihkanGalat = (el) => {
 };
 
 /*
+ * Salin teks ke clipboard, hasilnya true atau false. Clipboard API hanya ada di HTTPS dan browser baru, dan bisa ditolak
+ * (in-app browser, izin): tombol hanya boleh menulis "Tersalin" kalau memang tersalin (heuristic H1 dan H9). Dulu tombol
+ * salin VA dan resi menulis "Tersalin" sebelum tahu hasilnya.
+ */
+window.salinTeks = (teks) => (navigator.clipboard?.writeText
+    ? navigator.clipboard.writeText(String(teks)).then(() => true, () => false)
+    : Promise.resolve(false));
+
+/*
  * Carousel toko. Konfigurasi disalin dari opsi Splide yang terukur di lesserevil.com (bedah 16 Okt 2026):
  * produk = 1 kartu + intip 2rem di HP, 2 kartu mulai 640px; kategori = 1/2/3 kartu dengan intip yang mengecil.
  * Panah memakai markup .splide__arrows di Blade. Titik halaman dimatikan: di rujukan titiknya 0x0 px (tidak terlihat, tapi

@@ -86,6 +86,11 @@
                         @endif
                     @endforeach
                 </ul>
+                {{-- tombol bagikan halaman yang sedang dibuka (owner 22 Okt 2026, Seobility "social sharing"); halaman noindex
+                     (keranjang, checkout, pesanan) dan halaman produk (punya baris sendiri) tidak memakainya --}}
+                @if (($bagikanDiFooter ?? true) && ! ($noindex ?? false))
+                    <x-shop.bagikan gelap class="justify-center -mt-2 mb-8" :url="$canonicalUrl" :judul="$fullTitle" label="Bagikan halaman ini" />
+                @endif
             </div>
 
             <div class="text-center text-xs md:text-sm space-y-4 relative">

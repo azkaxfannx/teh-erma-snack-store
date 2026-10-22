@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Models\ProductReview;
 use App\Models\ResellerApplication;
 use App\Models\User;
 use App\Support\Money;
@@ -44,6 +45,20 @@ final class AdminAlert
                 ->info()
                 ->actions([
                     Action::make('lihat')->label('Lihat pendaftar')->url(url('/admin/reseller-applications/'.$application->id)),
+                ]),
+        );
+    }
+
+    public static function reviewSubmitted(ProductReview $review): void
+    {
+        self::send(
+            Notification::make()
+                ->title('Ulasan baru menunggu dicek')
+                ->body($review->author_name.' memberi '.$review->rating.' bintang untuk '.($review->product?->name ?? 'produk').'.')
+                ->icon('heroicon-o-star')
+                ->info()
+                ->actions([
+                    Action::make('lihat')->label('Cek ulasan')->url(url('/admin/product-reviews/'.$review->id)),
                 ]),
         );
     }
