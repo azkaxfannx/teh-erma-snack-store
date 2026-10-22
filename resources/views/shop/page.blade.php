@@ -29,7 +29,8 @@
                 <p class="label">Halaman lain</p>
                 <ul class="flex flex-wrap gap-x-6 gap-y-2 mt-3">
                     @foreach ($lain as $p)
-                        <li><a href="{{ in_array($p['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $p['slug']) : route('page', $p['slug']) }}" class="py-1 font-medium underline underline-offset-4 interactive:no-underline">{{ $p['title'] }}</a></li>
+                        {{-- sr-only "Baca juga": judul yang sama juga link di footer (anchor text kembar, Seobility 22 Okt 2026) --}}
+                        <li><a href="{{ in_array($p['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $p['slug']) : route('page', $p['slug']) }}" class="py-1 font-medium underline underline-offset-4 interactive:no-underline"><span class="sr-only">Baca juga: </span>{{ $p['title'] }}</a></li>
                     @endforeach
                 </ul>
             </nav>

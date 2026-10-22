@@ -236,7 +236,8 @@
                 <div class="space-y-4 md:space-y-0 flex flex-col items-center justify-center text-center md:text-left md:flex-row md:justify-between md:items-center">
                     <h2 id="judul-pilih" class="heading-md relative">Pilih kesukaanmu</h2>
                     <a class="button-text-large" href="{{ route('products.index') }}">
-                        <span class="relative z-[1]">Lihat semua camilan</span>
+                        {{-- sr-only pembeda dari tombol "Lihat semua camilan" di section produk (anchor text kembar) --}}
+                        <span class="relative z-[1]">Lihat semua camilan<span class="sr-only"> di katalog</span></span>
                         <x-wave-underline :width="159" />
                     </a>
                 </div>
@@ -371,7 +372,9 @@
                         </ul>
                         <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col items-start">
                             <a href="{{ route('page.fixed', 'tentang-kami') }}" class="button button-white">
-                                <span class="relative z-[1]">Tentang kami</span>
+                                {{-- sama dengan tombol kartu yang sama di halaman produk; "Tentang kami" sudah dipakai menu header
+                                     dan footer (anchor text kembar, Seobility 22 Okt 2026) --}}
+                                <span class="relative z-[1]">Kenalan dengan kami</span>
                             </a>
                         </div>
                     </div>

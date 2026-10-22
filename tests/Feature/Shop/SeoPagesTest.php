@@ -164,12 +164,33 @@ class SeoPagesTest extends TestCase
         $this->assertSame('https://schema.org/NewCondition', $produk['offers']['itemCondition']);
         $this->assertSame(3, $produk['offers']['hasMerchantReturnPolicy']['merchantReturnDays']);
         $this->assertGreaterThan(now()->toDateString(), $produk['offers']['priceValidUntil']);
+        // Search Console 22 Okt 2026 (Merchant listings): returnFees dan validFrom. Policy di Offer hanya subset resmi Google
+        $this->assertSame('https://schema.org/FreeReturn', $produk['offers']['hasMerchantReturnPolicy']['returnFees']);
+        $this->assertSame(['@type', 'applicableCountry', 'returnPolicyCategory', 'merchantReturnDays', 'returnMethod', 'returnFees'],
+            array_keys($produk['offers']['hasMerchantReturnPolicy']));
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+07:00$/', $produk['offers']['validFrom']);
+        $this->assertSame('https://schema.org/FreeReturn', $this->node($this->jsonLd($html), 'OnlineStore')['hasMerchantReturnPolicy']['returnFees']);
         $this->assertSame([url('/storage/produk/keripik-ubi-ungu.webp')], $produk['image']);
 
         $remah = $this->node($this->jsonLd($html), 'BreadcrumbList');
         $this->assertSame(['Beranda', 'Produk', 'Keripik', 'Keripik Ubi Ungu'], array_column($remah['itemListElement'], 'name'));
         $this->assertSame(route('categories.show', $this->keripik), $remah['itemListElement'][2]['item']);
         $this->assertStringContainsString('<link rel="canonical" href="'.route('products.show', $this->produk).'">', $html);
+    }
+
+    public function test_valid_from_harga_ikut_berubah_hanya_saat_harga_berubah(): void
+    {
+        $this->travelTo(now()->addDays(3));
+        $this->produk->update(['tagline' => 'Tagline baru']);
+        $sebelum = $this->produk->fresh()->price_valid_from;
+        $this->assertTrue($sebelum->lt(now()->subDay()), 'ubah tagline tidak menggeser tanggal harga');
+
+        $this->produk->update(['price' => 12000]);
+        $this->assertTrue($this->produk->fresh()->price_valid_from->gte(now()->subMinute()), 'harga baru = tanggal baru');
+
+        $offer = $this->node($this->jsonLd($this->get('/produk/keripik-ubi-ungu')->getContent()), 'Product')['offers'];
+        $this->assertSame(12000, $offer['price']);
+        $this->assertStringStartsWith(now()->toDateString(), $offer['validFrom']);
     }
 
     public function test_produk_habis_ditandai_out_of_stock_sama_dengan_tombol(): void
@@ -356,6 +377,42 @@ class SeoPagesTest extends TestCase
                 $this->assertMatchesRegularExpression('/(?<![\p{L}\p{N}])'.preg_quote($kata, '/').'(?![\p{L}\p{N}])/u', $isi, "$path: kata H1 \"$kata\" tidak ada di isi");
             }
         }
+    }
+
+    /**
+     * Seobility 22 Okt 2026 "Some anchor texts are used more than once" (Link structure, Important). Dihitung seperti
+     * parser yang paling naif: <template> TIDAK dibuang, hanya <a> yang punya atribut href, teks + alt img, huruf kecil.
+     * Menu HP dan megamenu dirender saat dibuka dengan :href, jadi isinya tidak terhitung di sini maupun di perayap.
+     */
+    public function test_halaman_publik_tanpa_anchor_text_kembar_untuk_link_internal(): void
+    {
+        $this->seed(ContentSeeder::class);
+        $this->makeProduct(5, ['name' => 'Potato Stik', 'slug' => 'potato-stik', 'category_id' => $this->keripik->id, 'is_featured' => true, 'image' => 'produk/potato-stik.webp']);
+        $this->keripik->update(['description' => null]);
+
+        $halaman = ['/', '/produk', '/kategori/keripik', '/produk/keripik-ubi-ungu', '/kontak', '/faq', '/reseller', '/cek-pesanan',
+            ...array_map(fn (string $slug): string => '/'.$slug, Page::FIXED_SLUGS)];
+        $gagal = [];
+        foreach ($halaman as $path) {
+            $doc = new \DOMDocument;
+            @$doc->loadHTML('<?xml encoding="utf-8"?>'.$this->get($path)->assertOk()->getContent());
+            $xp = new \DOMXPath($doc);
+            $teks = [];
+            foreach ($xp->query('//a[@href]') as $a) {
+                $href = $a->getAttribute('href');
+                if (! str_starts_with($href, url('/')) && ! str_starts_with($href, '/')) {
+                    continue; // link keluar (wa.me, mailto, akun sosial) bukan bagian "Internal links"
+                }
+                $alt = array_map(fn (\DOMElement $i): string => $i->getAttribute('alt'), iterator_to_array($xp->query('.//img', $a)));
+                $t = mb_strtolower(trim((string) preg_replace('/\s+/u', ' ', $a->textContent.' '.implode(' ', $alt))));
+                $teks[$t][] = $href;
+            }
+            foreach (array_filter($teks, fn (array $h): bool => count($h) > 1) as $t => $h) {
+                $gagal[] = "$path: \"$t\" x".count($h);
+            }
+            $this->assertGreaterThan(20, count($teks), "$path: terlalu sedikit link, cek ini tidak menguji apa-apa");
+        }
+        $this->assertSame([], $gagal, 'anchor text kembar');
     }
 
     public function test_lebar_piksel_cuplikan_dan_pemotongan_per_kata(): void

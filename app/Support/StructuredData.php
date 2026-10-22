@@ -82,7 +82,8 @@ final class StructuredData
     /**
      * Kebijakan retur dari halaman Kebijakan Pengembalian: tukar atau dana kembali paling lambat N hari sejak barang
      * diterima untuk barang salah, rusak, cacat, kedaluwarsa, atau terlambat; ongkir balik ditanggung toko kecuali
-     * kesalahan pembeli. Search Console menagihnya DI DALAM offers, jadi objek yang sama juga disematkan di tiap Offer.
+     * kesalahan pembeli (salah pilih produk, salah alamat). Versi lengkap untuk Organization; Offer memakai subset-nya
+     * (offerReturnPolicy).
      */
     public static function returnPolicy(): array
     {
@@ -93,11 +94,25 @@ final class StructuredData
             'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
             'merchantReturnDays' => max(1, (int) Settings::get('returns.window_days', 2)),
             'returnMethod' => 'https://schema.org/ReturnByMail',
+            // biaya retur BAWAAN: ongkir balik ditanggung toko (Search Console 22 Okt 2026: Missing field "returnFees")
+            'returnFees' => 'https://schema.org/FreeReturn',
             'itemDefectReturnFees' => 'https://schema.org/FreeReturn',
             'customerRemorseReturnFees' => 'https://schema.org/ReturnFeesCustomerResponsibility',
             'refundType' => ['https://schema.org/FullRefund', 'https://schema.org/ExchangeRefund'],
             'merchantReturnLink' => route('page.fixed', 'kebijakan-pengembalian'),
         ];
+    }
+
+    /**
+     * Return policy di dalam Offer: HANYA properti yang didukung Google di level Offer (tabel resmi merchant listing,
+     * dibaca 22 Okt 2026: applicableCountry, returnPolicyCategory, merchantReturnDays, returnFees, returnMethod).
+     * Properti lain (itemDefectReturnFees, refundType, merchantReturnLink, ...) hanya sah di level Organization.
+     */
+    public static function offerReturnPolicy(): array
+    {
+        return array_intersect_key(self::returnPolicy(), array_flip([
+            '@type', 'applicableCountry', 'returnPolicyCategory', 'merchantReturnDays', 'returnFees', 'returnMethod',
+        ]));
     }
 
     /** @param  bool  $buyable  sama dengan yang dilihat pembeli: tombol tambah ke keranjang aktif atau tidak */
@@ -109,11 +124,13 @@ final class StructuredData
             'url' => $url,
             'price' => (int) $product->price,
             'priceCurrency' => 'IDR',
+            // tanggal mulai harga berlaku, beroffset WIB (bukan Z): Product::booted mengisinya tiap harga berubah
+            'validFrom' => $product->price_valid_from?->copy()->timezone('Asia/Jakarta')->toIso8601String(),
             'priceValidUntil' => self::priceValidUntil(),
             'availability' => $buyable ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => ['@type' => 'OnlineStore', '@id' => self::orgId(), 'name' => Settings::storeName()],
-            'hasMerchantReturnPolicy' => self::returnPolicy(),
+            'hasMerchantReturnPolicy' => self::offerReturnPolicy(),
         ];
         if ($product->compare_at_price && $product->compare_at_price > $product->price) {
             $offer['priceSpecification'] = [[

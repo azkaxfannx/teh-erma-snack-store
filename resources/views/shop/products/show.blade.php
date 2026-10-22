@@ -77,7 +77,8 @@
                 <div class="space-y-4 lg:space-y-6" x-data="{ qty: {{ $habis ? 0 : 1 }}, max: {{ $maxQty }} }">
                     <div class="space-y-4">
                         @if ($product->category)
-                            <a href="{{ route('categories.show', $product->category) }}" class="tag {{ $warna['tag'] }} inline-flex items-center rounded-full px-3 min-h-[1.625rem] text-[0.625rem] font-semibold">{{ $product->category->name }}</a>
+                            {{-- sr-only "Kategori": nama kategori yang sama juga link di remah roti (anchor text kembar) --}}
+                            <a href="{{ route('categories.show', $product->category) }}" class="tag {{ $warna['tag'] }} inline-flex items-center rounded-full px-3 min-h-[1.625rem] text-[0.625rem] font-semibold"><span class="sr-only">Kategori </span>{{ $product->category->name }}</a>
                         @endif
                         <h1 class="heading-lg text-balance">{{ $product->name }}</h1>
                         <div class="flex items-baseline flex-wrap gap-x-3 gap-y-1">

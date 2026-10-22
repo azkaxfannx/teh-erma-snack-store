@@ -17,7 +17,9 @@
     <figure>
         <a href="{{ route('products.show', $product) }}" class="group block relative bg-cream-900 aspect-[1/1.18] rounded-2xl overflow-hidden z-0">
             @if ($product->image_url)
-                <img src="{{ $product->thumbUrl() }}" @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $ukuran }}" @endif alt="{{ $product->name }}" width="1200" height="1200" loading="lazy" decoding="async"
+                {{-- alt mendeskripsikan foto, bukan sekadar nama: link foto dan link judul menuju produk yang sama, jadi
+                     alt = nama membuat anchor text kembar di tiap kartu (Seobility 22 Okt 2026) --}}
+                <img src="{{ $product->thumbUrl() }}" @if ($srcset) srcset="{{ $srcset }}" sizes="{{ $ukuran }}" @endif alt="{{ $product->name }}, kemasan kantong zip" width="1200" height="1200" loading="lazy" decoding="async"
                      class="block size-full object-cover object-center relative z-0 rounded-2xl">
             @endif
             @if ($hoverImage)

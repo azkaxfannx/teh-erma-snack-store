@@ -47,7 +47,7 @@ class ContentSeeder extends Seeder
 <h2>Dikirim ke seluruh Indonesia</h2>
 <p>Pesanan dikirim dari Cilacap lewat kurir pilihanmu. Ongkos kirim dihitung otomatis saat checkout dari berat paket dan alamat tujuan. Kalau kamu di Cilacap, kamu juga bisa memilih ambil sendiri.</p>
 <h2>Terbuka untuk reseller</h2>
-<p>Kami menerima reseller dari kota mana pun. Daftar lewat halaman <a href="/reseller">Reseller</a>, nanti admin menghubungi lewat WhatsApp.</p>
+<p>Kami menerima reseller dari kota mana pun. Daftar lewat <a href="/reseller">formulir pendaftaran reseller</a>, nanti admin menghubungi lewat WhatsApp.</p>
 <h2>Alamat dan kontak</h2>
 <p>{nama_toko}<br>{alamat}<br>WhatsApp: {whatsapp}<br>Email: {email}</p>
 HTML,
@@ -158,9 +158,9 @@ HTML,
 <li>Pesanan dianggap lunas sesudah penyedia pembayaran mengonfirmasi pembayarannya. Status terbaru selalu tampil di halaman status pesananmu.</li>
 </ul>
 <h2>4. Pengiriman</h2>
-<p>Ongkos kirim dihitung saat checkout dan dibayar bersama pesanan. Waktu proses dan ketentuan pengiriman lainnya ada di <a href="/pengiriman">Kebijakan Pengiriman</a>.</p>
+<p>Ongkos kirim dihitung saat checkout dan dibayar bersama pesanan. Waktu proses dan ketentuan pengiriman lainnya ada di <a href="/pengiriman">rincian kebijakan pengiriman</a>.</p>
 <h2>5. Penukaran, pembatalan, dan pengembalian dana</h2>
-<p>Kamu bisa meminta penukaran barang atau pembatalan pembelian paling lambat {batas_retur} sejak barang diterima kalau barang salah atau tidak sesuai, waktu pengiriman tidak sesuai, ada cacat tersembunyi, rusak, atau kedaluwarsa. Ongkos kirim balik kami tanggung kecuali kesalahan terjadi karena ketidaktelitian pembeli. Rinciannya di <a href="/kebijakan-pengembalian">Kebijakan Pengembalian Barang dan Dana</a>.</p>
+<p>Kamu bisa meminta penukaran barang atau pembatalan pembelian paling lambat {batas_retur} sejak barang diterima kalau barang salah atau tidak sesuai, waktu pengiriman tidak sesuai, ada cacat tersembunyi, rusak, atau kedaluwarsa. Ongkos kirim balik kami tanggung kecuali kesalahan terjadi karena ketidaktelitian pembeli. Rinciannya ada di <a href="/kebijakan-pengembalian">ketentuan penukaran dan pengembalian dana</a>.</p>
 <h2>6. Layanan pengaduan</h2>
 <ul>
 <li><strong>Alamat dan kontak:</strong> {alamat}; WhatsApp {whatsapp}; email {email}.</li>
@@ -170,7 +170,7 @@ HTML,
 <li><strong>Jangka waktu:</strong> kami membalas paling lambat 1 x 24 jam pada hari kerja dan menyelesaikan pengaduan paling lambat 7 hari sejak data pengaduan lengkap kami terima.</li>
 </ul>
 <h2>7. Data pribadi</h2>
-<p>Kami memakai data yang kamu berikan hanya untuk memproses pesanan, sesuai <a href="/kebijakan-privasi">Kebijakan Privasi</a>.</p>
+<p>Kami memakai data yang kamu berikan hanya untuk memproses pesanan, sesuai <a href="/kebijakan-privasi">kebijakan privasi kami</a>.</p>
 <h2>8. Penyelesaian sengketa</h2>
 <p>Syarat dan ketentuan ini tunduk pada hukum Republik Indonesia. Perselisihan diselesaikan lebih dulu secara musyawarah. Kalau tidak tercapai kesepakatan, kamu dapat menempuh penyelesaian lewat Badan Penyelesaian Sengketa Konsumen atau pengadilan sesuai peraturan perundang-undangan.</p>
 <h2>9. Perubahan</h2>
@@ -249,7 +249,7 @@ HTML,
             ['Bisa ambil sendiri?', '<p>Bisa. Pilih <em>Ambil sendiri</em> saat checkout, tanpa ongkos kirim. Alamat pengambilan ada di halaman <a href="/kontak">Kontak</a>.</p>', 'Pengiriman'],
             ['Bagaimana cara cek status pesanan?', '<p>Buka link halaman pesanan yang muncul sesudah checkout, atau buka <a href="/cek-pesanan">Cek pesanan</a> lalu masukkan nomor pesanan dan nomor WhatsApp yang kamu pakai saat memesan.</p>', 'Pemesanan'],
             ['Paket datang rusak atau isinya salah, bagaimana?', '<p>Hubungi kami paling lambat {batas_retur} sejak paket diterima, sertakan nomor pesanan dan fotonya. Kamu bisa memilih tukar barang atau dana kembali, dan ongkos kirim baliknya kami tanggung. Lihat <a href="/kebijakan-pengembalian">Kebijakan Pengembalian</a>.</p>', 'Pengiriman'],
-            ['Bisa jadi reseller?', '<p>Bisa, dari kota mana pun. Isi formulir di halaman <a href="/reseller">Reseller</a>, nanti admin menghubungi lewat WhatsApp untuk mengirim daftar harga dan syaratnya.</p>', 'Reseller'],
+            ['Bisa jadi reseller?', '<p>Bisa, dari kota mana pun. Isi <a href="/reseller">formulir pendaftaran reseller</a>, nanti admin menghubungi lewat WhatsApp untuk mengirim daftar harga dan syaratnya.</p>', 'Reseller'],
         ];
     }
 }

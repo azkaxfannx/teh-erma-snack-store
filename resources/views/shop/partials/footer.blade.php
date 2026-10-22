@@ -38,28 +38,32 @@
                     </form>
                 </div>
                 <nav class="col-span-full md:col-span-3 2xl:col-span-2 lg:col-start-4 xl:col-start-8" aria-label="Menu footer">
+                    {{-- teks sr-only pembeda: label yang sama ada di menu header dan remah roti, dan perayap menghitungnya sebagai
+                         anchor text kembar (Seobility 22 Okt 2026). Yang terlihat tidak berubah --}}
                     <ul class="flex flex-col space-y-6">
-                        <li><a href="{{ route('products.index') }}" class="text-primary uppercase font-bold text-xl transition underline-offset-[3px] interactive:underline">Produk</a></li>
-                        <li><a href="{{ route('reseller') }}" class="text-primary uppercase font-bold text-xl transition underline-offset-[3px] interactive:underline">Reseller</a></li>
-                        <li><a href="{{ route('page.fixed', 'tentang-kami') }}" class="text-primary uppercase font-bold text-xl transition underline-offset-[3px] interactive:underline">Tentang kami</a></li>
+                        <li><a href="{{ route('products.index') }}" class="text-primary uppercase font-bold text-xl transition underline-offset-[3px] interactive:underline">Produk<span class="sr-only">, {{ $store['name'] }}</span></a></li>
+                        <li><a href="{{ route('reseller') }}" class="text-primary uppercase font-bold text-xl transition underline-offset-[3px] interactive:underline">Reseller<span class="sr-only">, {{ $store['name'] }}</span></a></li>
+                        <li><a href="{{ route('page.fixed', 'tentang-kami') }}" class="text-primary uppercase font-bold text-xl transition underline-offset-[3px] interactive:underline">Tentang kami<span class="sr-only">, {{ $store['name'] }}</span></a></li>
                     </ul>
                 </nav>
                 <div class="col-span-full md:col-span-3 lg:col-span-4 lg:col-start-8 xl:col-span-2 2xl:col-span-3">
                     <nav aria-label="Bantuan">
                         <ul class="flex flex-col space-y-2">
-                            <li><a href="{{ route('page.fixed', 'cara-pesan') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cara pesan</a></li>
-                            <li><a href="{{ route('order.lookup') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cek pesanan</a></li>
+                            <li><a href="{{ route('page.fixed', 'cara-pesan') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cara pesan<span class="sr-only">, {{ $store['name'] }}</span></a></li>
+                            <li><a href="{{ route('order.lookup') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Cek pesanan<span class="sr-only"> dan nomor resi</span></a></li>
                             <li><a href="{{ route('faq') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">FAQ</a></li>
-                            <li><a href="{{ route('contact') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Kontak</a></li>
+                            <li><a href="{{ route('contact') }}" class="inline-block text-primary text-base leading-[28px] transition underline-offset-[5px] interactive:underline">Kontak<span class="sr-only">, {{ $store['name'] }}</span></a></li>
                         </ul>
                     </nav>
                 </div>
             </div>
 
             <div class="relative flex flex-col items-center mt-12">
-                <a href="{{ route('home') }}" class="block size-[8.5rem] md:size-[9.9375rem] rounded-full" aria-label="{{ $store['name'] }}, ke beranda">
+                {{-- nama link dari alt (beda dari logo header, yang alt-nya "Logo ..."), bukan aria-label: perayap membaca alt
+                     sebagai anchor text --}}
+                <a href="{{ route('home') }}" class="block size-[8.5rem] md:size-[9.9375rem] rounded-full">
                     <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" srcset="{{ \App\Support\Aset::url('img/logo-256.webp') }} 256w, {{ \App\Support\Aset::url('img/logo-512.webp') }} 512w" sizes="(min-width: 768px) 159px, 136px"
-                         alt="Logo {{ $store['name'] }}" width="512" height="512" loading="lazy" class="size-full rounded-full">
+                         alt="{{ $store['name'] }}, kembali ke beranda" width="512" height="512" loading="lazy" class="size-full rounded-full">
                 </a>
                 {{-- di bawah md potongan ketempling duduk di kiri logo: posisi rujukan (kiri bawah) menimpa baris alamat penjual,
                      baris yang tidak ada di rujukan dan panjangnya mengikuti alamat di pengaturan (audit 16 Okt 2026). Baris logo
@@ -93,7 +97,8 @@
                 <nav class="space-y-2" aria-label="Kebijakan">
                     <ul class="flex flex-wrap justify-center gap-y-4 gap-x-8">
                         @foreach (($footerPages['legal'] ?? []) as $page)
-                            <li><a href="{{ in_array($page['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $page['slug']) : route('page', $page['slug']) }}" class="inline-block py-1 text-white hover:text-white/80 focus-visible:text-white/80">{{ $page['title'] }}</a></li>
+                            {{-- sr-only pembeda: judul kebijakan yang sama juga dipakai link di isi halaman dan "Halaman lain" --}}
+                            <li><a href="{{ in_array($page['slug'], \App\Models\Page::FIXED_SLUGS, true) ? route('page.fixed', $page['slug']) : route('page', $page['slug']) }}" class="inline-block py-1 text-white hover:text-white/80 focus-visible:text-white/80">{{ $page['title'] }}<span class="sr-only">, {{ $store['name'] }}</span></a></li>
                         @endforeach
                     </ul>
                 </nav>

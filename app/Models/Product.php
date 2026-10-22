@@ -33,6 +33,7 @@ class Product extends Model
             'is_featured' => 'boolean',
             'price' => 'integer',
             'compare_at_price' => 'integer',
+            'price_valid_from' => 'datetime',
             'weight_gram' => 'integer',
             'net_weight_gram' => 'integer',
             'length_cm' => 'decimal:1',
@@ -131,6 +132,13 @@ class Product extends Model
 
     protected static function booted(): void
     {
+        // tanggal mulai harga berlaku (Offer.validFrom di data terstruktur): saat produk dibuat dan tiap harga berubah
+        static::saving(function (Product $product): void {
+            if (! $product->exists || $product->isDirty('price') || $product->price_valid_from === null) {
+                $product->price_valid_from = now();
+            }
+        });
+
         // varian kartu dibuat saat foto baru disimpan dari panel; kegagalan tidak boleh membatalkan simpan produk
         static::saved(function (Product $product): void {
             if (! $product->wasRecentlyCreated && ! $product->wasChanged(['image', 'gallery'])) {
