@@ -251,7 +251,8 @@
                             <p class="label !mb-1">Ambil sendiri di</p>
                             <p class="font-medium">{{ $store['address'] }}</p>
                             @if ($store['hours'])<p>Jam buka: {{ $store['hours'] }}</p>@endif
-                            <p class="mt-2">Tunjukkan nomor pesanan <strong>{{ $order->code }}</strong> saat mengambil.</p>
+                            {{-- jam buka 24 jam berlaku juga untuk ambil sendiri, dengan konfirmasi WhatsApp dulu (owner 22 Okt 2026) --}}
+                            <p class="mt-2">Konfirmasi waktu ambil lewat <a href="{{ $waTanya }}" target="_blank" rel="noopener" class="font-bold underline underline-offset-2">WhatsApp</a> dulu, lalu tunjukkan nomor pesanan <strong>{{ $order->code }}</strong> saat mengambil.</p>
                         </div>
                     @else
                         <div>

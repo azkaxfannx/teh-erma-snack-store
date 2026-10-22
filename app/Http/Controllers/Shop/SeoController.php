@@ -83,7 +83,7 @@ class SeoController extends Controller
             'Toko online camilan kering dari '.Settings::get('store.city').', '.Settings::get('store.province').': keripik, kerupuk, dan aneka snack.',
             $price ? "Harga {$price} per bungkus." : null,
             'Pesan tanpa akun, bayar lewat '.Seo::paymentPhrase().', dikirim ke seluruh Indonesia lewat kurir pilihan.',
-            Settings::get('shipping.pickup_enabled', true) ? 'Pembeli di '.Settings::get('store.city').' bisa ambil sendiri.' : null,
+            Settings::get('shipping.pickup_enabled', true) ? 'Pembeli di '.Settings::get('store.city').' bisa ambil sendiri (konfirmasi waktu ambil lewat WhatsApp dulu).' : null,
             Settings::get('reseller.enabled', true) ? 'Menerima reseller dari kota mana pun.' : null,
         ])));
         $out[] = '';
@@ -153,6 +153,9 @@ class SeoController extends Controller
             $out[] = '- Email: '.$email;
         }
         $out[] = '- Alamat: '.Settings::fullAddress();
+        if ($jam = Settings::get('store.opening_hours')) {
+            $out[] = '- Jam buka: '.$jam;
+        }
         foreach (StructuredData::sameAs() as $url) {
             $out[] = '- '.$url;
         }

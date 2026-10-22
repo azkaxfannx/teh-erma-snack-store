@@ -68,7 +68,8 @@
                     @if ($pickup)
                         <div>
                             <p class="label !mb-1">Ambil sendiri</p>
-                            <p>Pilih "Ambil sendiri" saat checkout, ongkirnya nol. Datang sesudah pesanan berstatus dikemas, dan tunjukkan nomor pesananmu.</p>
+                            {{-- jam buka 24 jam berlaku juga untuk ambil sendiri, dengan konfirmasi WhatsApp dulu (owner 22 Okt 2026) --}}
+                            <p>Pilih "Ambil sendiri" saat checkout, ongkirnya nol. Sesudah pesanan berstatus dikemas, konfirmasi waktu ambil lewat WhatsApp dulu, lalu tunjukkan nomor pesananmu saat datang.</p>
                         </div>
                     @endif
                     @if ($legal || $nib)

@@ -26,7 +26,9 @@ final class Settings
         'store.city' => 'Cilacap',
         'store.province' => 'Jawa Tengah',
         'store.postal_code' => '53213',
-        'store.opening_hours' => null,
+        // owner 22 Okt 2026: buka 24 jam setiap hari, termasuk ambil sendiri "karena kan nanti konfirmasi by wa dulu untuk
+        // pengambilan" (sama dengan Google Business Profile dan Facebook Page)
+        'store.opening_hours' => '24 jam, setiap hari',
         'store.maps_url' => null,
         'store.legal_name' => null,
         'store.nib' => null,
