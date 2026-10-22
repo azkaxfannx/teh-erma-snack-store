@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $middleware->alias(['kasir' => \App\Http\Middleware\EnsureKasir::class]);
 
+        // tamu di API tidak pernah di-redirect (handler menjawab 401 JSON); tanpa ini middleware auth menghitung
+        // route('login') yang tidak ada dan /api/* tanpa header Accept JSON jadi 500. Tamu web lain ke login panel.
+        $middleware->redirectGuestsTo(fn (Request $request): ?string => $request->is('api/*') ? null : url('/admin/login'));
+
         // X-Robots-Tag untuk keranjang, checkout, pesanan, kasir, soundbox, dan panel admin; header Link preload
         // (CSS, JS, font) yang juga dipakai Cloudflare Early Hints
         $middleware->web(append: [
