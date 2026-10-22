@@ -207,6 +207,22 @@ class JadwalKirimTest extends TestCase
         $this->assertNull(OrdersTable::jadwalKirim($ambil));
     }
 
+    public function test_keterangan_kurir_berupa_kode_mentah_tidak_ditampilkan(): void
+    {
+        $this->assertSame('', (new ShippingOption('pos', 'POS Indonesia', 'Pos Nextday', '447', 11500, '1 hari'))->readableDescription());
+        $this->assertSame('', (new ShippingOption('pos', 'POS Indonesia', 'Pos Sameday', '2q9', 16000, 'hari ini'))->readableDescription());
+        $this->assertSame('', (new ShippingOption('tiki', 'TIKI', 'ECO', 'eco', 6000, '4 hari'))->readableDescription());
+        $this->assertSame('Same Day Service', (new ShippingOption('tiki', 'TIKI', 'SDS', 'Same Day Service', 14000, 'hari ini'))->readableDescription());
+
+        Http::fake(['rajaongkir.komerce.id/*' => Http::response(['meta' => ['code' => 200], 'data' => [
+            ['name' => 'POS Indonesia', 'code' => 'pos', 'service' => 'Pos Nextday', 'description' => '447', 'cost' => 11500, 'etd' => '1 day'],
+        ]])]);
+        Cart::set($this->makeProduct(10, ['price' => 10000])->id, 1);
+        $html = Livewire::test(CheckoutPage::class)->set('destinationId', 19032)->set('destinationLabel', self::TUJUAN)->html();
+        $this->assertStringContainsString('>estimasi 1 hari</span>', $html);
+        $this->assertStringNotContainsString('447', $html);
+    }
+
     public function test_layanan_trucking_tiki_tidak_ditawarkan_termasuk_dari_cache_lama(): void
     {
         Settings::set('shipping.couriers', ['tiki']);

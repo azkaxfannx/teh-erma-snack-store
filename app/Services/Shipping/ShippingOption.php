@@ -23,6 +23,20 @@ final readonly class ShippingOption
         return trim($this->courierName.' '.$this->service);
     }
 
+    /**
+     * Keterangan layanan untuk pembeli. Sebagian kurir mengirim kode mentah di kolom description (POS: "447", "2q9",
+     * terukur 22 Okt 2026) atau mengulang nama layanannya; dua-duanya tidak berarti apa-apa bagi pembeli, jadi dibuang.
+     */
+    public function readableDescription(): string
+    {
+        $keterangan = trim($this->description);
+        if ($keterangan === '' || strcasecmp($keterangan, $this->service) === 0) {
+            return '';
+        }
+
+        return preg_match('/^[A-Za-z0-9]{1,5}$/', $keterangan) === 1 ? '' : $keterangan;
+    }
+
     /** @return array<string, mixed> */
     public function toArray(): array
     {

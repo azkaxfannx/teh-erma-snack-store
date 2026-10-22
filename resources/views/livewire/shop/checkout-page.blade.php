@@ -178,7 +178,9 @@
                                                 <img src="{{ $logo['url'] }}" alt="" width="{{ $ukuranLogo['w'] }}" height="{{ $ukuranLogo['h'] }}" class="block mb-1.5" loading="lazy" decoding="async">
                                             @endif
                                             <span class="block font-bold">{{ $o->label() }}</span>
-                                            <span class="block text-xs text-night-sky-300">{{ $o->description }}@if ($o->etd) &middot; estimasi {{ $o->etd }}@endif</span>
+                                            {{-- keterangan kode mentah dari kurir ("447", "2q9") dibuang, pemisah titik hanya di antara bagian yang ada --}}
+                                            @php($keteranganKurir = collect([$o->readableDescription(), $o->etd ? 'estimasi '.$o->etd : null])->filter()->implode(' · '))
+                                            @if ($keteranganKurir !== '')<span class="block text-xs text-night-sky-300">{{ $keteranganKurir }}</span>@endif
                                         </span>
                                         <span class="font-bold whitespace-nowrap">{{ \App\Support\Money::rupiah($o->cost) }}</span>
                                     </label>
@@ -250,7 +252,7 @@
                     {{-- selama Midtrans masih sandbox, pembayaran online tidak bisa dibayar sungguhan: pembeli diarahkan ke WhatsApp
                          (pesanan tetap tercatat, admin mencatat pembayaran manual). Hilang sendiri begitu mode production menyala. --}}
                     @unless (config('midtrans.is_production'))
-                        <p class="text-sm rounded-2xl bg-accent-200 px-4 py-3">Pembayaran online sedang dalam proses aktivasi, jadi belum bisa menerima pembayaran sungguhan. Pesananmu tetap tercatat. Untuk membayar, <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="font-bold underline">chat kami lewat WhatsApp</a> dengan nomor pesananmu.</p>
+                        <p class="text-sm rounded-2xl bg-accent-200 px-4 py-3">Pembayaran online sedang dalam proses aktivasi, jadi belum bisa menerima pembayaran sungguhan. Pesananmu tetap tercatat: sesudah pesanan dibuat, kirim nomor pesanannya lewat <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="font-bold underline">WhatsApp</a> untuk membayar.</p>
                     @endunless
 
                     <button type="submit" class="button button-primary w-full !py-5" wire:loading.attr="disabled" wire:target="placeOrder">
@@ -259,7 +261,11 @@
                         <span class="relative z-[1]" wire:loading wire:target="placeOrder">Memproses...</span>
                         <x-ikon name="sparkle" class="size-3" />
                     </button>
-                    <p class="text-xs text-center">Sesudah ini halaman pembayaran Midtrans terbuka: QRIS, virtual account bank, atau e-wallet. Stok kamu kami tahan sampai batas waktu bayar.</p>
+                    @if (config('midtrans.is_production'))
+                        <p class="text-xs text-center">Sesudah ini halaman pembayaran Midtrans terbuka: QRIS, virtual account bank, atau e-wallet. Stok kamu kami tahan sampai batas waktu bayar.</p>
+                    @else
+                        <p class="text-xs text-center">Sesudah ini halaman pesanan terbuka, lengkap dengan nomor pesanan dan link WhatsApp untuk membayar. Stok kamu kami tahan sampai batas waktu bayar.</p>
+                    @endif
                 </div>
             </aside>
         </form>

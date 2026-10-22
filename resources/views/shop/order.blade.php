@@ -32,7 +32,7 @@
     @endif
 
     <section class="container pt-12 pb-16 lg:pb-24"
-             x-data="pesanan({ payUrl: @js(route('order.pay', [$order->code, $order->access_token])), statusUrl: @js(route('order.status', [$order->code, $order->access_token])), autoOpen: @js($menunggu && $justCreated) })">
+             x-data="pesanan({ payUrl: @js(route('order.pay', [$order->code, $order->access_token])), statusUrl: @js(route('order.status', [$order->code, $order->access_token])), autoOpen: @js($menunggu && $justCreated && config('midtrans.is_production')) })">
 
         {{-- Kepala status --}}
         <div class="max-w-3xl mx-auto text-center space-y-4 pb-10">

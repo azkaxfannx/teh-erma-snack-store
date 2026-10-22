@@ -90,12 +90,21 @@ class MidtransProduksiTest extends TestCase
             'subtotal' => 10000, 'total' => 10000, 'payment_due_at' => now()->addDay(),
         ]);
 
-        $this->assertStringContainsString(self::PESAN_UJI, Livewire::test(CheckoutPage::class)->html());
-        $this->get($order->statusUrl())->assertOk()->assertSee(self::PESAN_UJI)
-            ->assertSee('https://wa.me/6285292812328?text='.rawurlencode('Halo Teh Erma Snack, saya mau bayar pesanan TES-MID-0001 (Rp10.000).'), false);
+        $checkout = Livewire::test(CheckoutPage::class)->html();
+        $this->assertStringContainsString(self::PESAN_UJI, $checkout);
+        // teks kecil di bawah tombol tidak menjanjikan halaman pembayaran Midtrans selama sandbox
+        $this->assertStringContainsString('link WhatsApp untuk membayar', $checkout);
+        $this->assertStringNotContainsString('halaman pembayaran Midtrans terbuka', $checkout);
+        $this->withSession(['order_created' => true])->get($order->statusUrl())->assertOk()->assertSee(self::PESAN_UJI)
+            ->assertSee('https://wa.me/6285292812328?text='.rawurlencode('Halo Teh Erma Snack, saya mau bayar pesanan TES-MID-0001 (Rp10.000).'), false)
+            // popup Snap sandbox tidak terbuka sendiri menutupi pemberitahuan
+            ->assertSee('autoOpen: false', false);
 
         config(['midtrans.is_production' => true, 'midtrans.snap_js' => 'https://app.midtrans.com/snap/snap.js']);
-        $this->assertStringNotContainsString(self::PESAN_UJI, Livewire::test(CheckoutPage::class)->html());
-        $this->get($order->statusUrl())->assertOk()->assertDontSee(self::PESAN_UJI)->assertSee('https://app.midtrans.com/snap/snap.js', false);
+        $checkout = Livewire::test(CheckoutPage::class)->html();
+        $this->assertStringNotContainsString(self::PESAN_UJI, $checkout);
+        $this->assertStringContainsString('halaman pembayaran Midtrans terbuka', $checkout);
+        $this->withSession(['order_created' => true])->get($order->statusUrl())->assertOk()->assertDontSee(self::PESAN_UJI)
+            ->assertSee('https://app.midtrans.com/snap/snap.js', false)->assertSee('autoOpen: true', false);
     }
 }
