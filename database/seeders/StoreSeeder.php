@@ -18,16 +18,18 @@ use Illuminate\Support\Facades\Storage;
 class StoreSeeder extends Seeder
 {
     /**
-     * 11 produk dari foto katalog (nama dari owner, 15 Okt 2026). Harga semua Rp10.000 (owner, 16 Okt 2026).
-     * Deskripsi hanya menyebut yang TERLIHAT di foto; komposisi, berat bersih, dan masa simpan diisi pemilik lewat panel.
+     * 16 produk dari foto katalog: 11 pertama (nama dari owner, 15 Okt 2026) dan 5 terakhir dari foto yang dinamai owner
+     * 22 Okt 2026. Harga dari owner 22 Okt 2026: semua Rp10.000, kecuali Keciput Wijen Rp20.000, Potato Stik dan Coco
+     * Crunch Rp5.000 ('price' hanya ditulis kalau bukan 10.000). Deskripsi hanya menyebut yang TERLIHAT di foto;
+     * komposisi, berat bersih, dan masa simpan diisi pemilik lewat panel.
      *
-     * @var list<array{sku:string, slug:string, name:string, category:string, tagline:string, description:string}>
+     * @var list<array{sku:string, slug:string, name:string, category:string, tagline:string, description:string, price?:int}>
      */
     private const PRODUCTS = [
-        ['sku' => 'TES-P01', 'slug' => 'potato-stik', 'name' => 'Potato Stik', 'category' => 'aneka-snack',
+        ['sku' => 'TES-P01', 'slug' => 'potato-stik', 'name' => 'Potato Stik', 'category' => 'aneka-snack', 'price' => 5000,
             'tagline' => 'Stik panjang renyah warna krem',
             'description' => 'Stik panjang warna krem dengan rongga di tengah. Teksturnya renyah, pas buat teman ngeteh atau ngemil santai.'],
-        ['sku' => 'TES-P02', 'slug' => 'coco-crunch', 'name' => 'Coco Crunch', 'category' => 'aneka-snack',
+        ['sku' => 'TES-P02', 'slug' => 'coco-crunch', 'name' => 'Coco Crunch', 'category' => 'aneka-snack', 'price' => 5000,
             'tagline' => 'Keping cokelat bentuk mangkuk kecil',
             'description' => 'Keping cokelat tua berbentuk mangkuk kecil yang renyah. Praktis dimakan langsung dari kemasan.'],
         ['sku' => 'TES-P03', 'slug' => 'kerupuk-seblak-mix', 'name' => 'Kerupuk Seblak Mix', 'category' => 'kerupuk',
@@ -45,7 +47,7 @@ class StoreSeeder extends Seeder
         ['sku' => 'TES-P07', 'slug' => 'tahu-bulat', 'name' => 'Tahu Bulat', 'category' => 'aneka-snack',
             'tagline' => 'Bola-bola krem yang mengembang',
             'description' => 'Bola-bola warna krem yang mengembang, ringan dan renyah.'],
-        ['sku' => 'TES-P08', 'slug' => 'keciput-wijen', 'name' => 'Keciput Wijen', 'category' => 'aneka-snack',
+        ['sku' => 'TES-P08', 'slug' => 'keciput-wijen', 'name' => 'Keciput Wijen', 'category' => 'aneka-snack', 'price' => 20000,
             'tagline' => 'Bola kecil berbalut wijen',
             'description' => 'Bola kecil warna cokelat keemasan yang dibalut wijen.'],
         ['sku' => 'TES-P09A', 'slug' => 'snack-kondang', 'name' => 'Snack Kondang', 'category' => 'aneka-snack',
@@ -57,6 +59,21 @@ class StoreSeeder extends Seeder
         ['sku' => 'TES-P10', 'slug' => 'kerupuk-kulit', 'name' => 'Kerupuk Kulit', 'category' => 'kerupuk',
             'tagline' => 'Kerupuk kulit yang mengembang besar',
             'description' => 'Kerupuk kulit yang mengembang besar dan renyah.'],
+        ['sku' => 'TES-P11', 'slug' => 'basreng-ori', 'name' => 'Basreng Ori', 'category' => 'aneka-snack',
+            'tagline' => 'Stik basreng tanpa bumbu cabai',
+            'description' => 'Stik basreng warna krem keabuan dengan taburan bumbu halus, tanpa bumbu cabai.'],
+        ['sku' => 'TES-P12', 'slug' => 'basreng-pedas', 'name' => 'Basreng Pedas', 'category' => 'aneka-snack',
+            'tagline' => 'Stik basreng berbalut bumbu cabai',
+            'description' => 'Stik basreng berbalut bumbu cabai warna oranye kemerahan. Buat yang suka camilan pedas.'],
+        ['sku' => 'TES-P13', 'slug' => 'kuping-gajah', 'name' => 'Kuping Gajah', 'category' => 'aneka-snack',
+            'tagline' => 'Kue kering motif spiral',
+            'description' => 'Kue kuping gajah pipih dengan motif spiral warna cokelat gelap dan krem.'],
+        ['sku' => 'TES-P14', 'slug' => 'keripik-stik-talas', 'name' => 'Keripik Stik Talas', 'category' => 'keripik',
+            'tagline' => 'Stik talas tipis kuning keemasan',
+            'description' => 'Keripik talas berbentuk stik tipis warna kuning keemasan.'],
+        ['sku' => 'TES-P15', 'slug' => 'simping', 'name' => 'Simping', 'category' => 'kerupuk',
+            'tagline' => 'Keping bulat tipis bergaris',
+            'description' => 'Keping simping bulat tipis warna putih krem dengan garis timbul di permukaannya.'],
     ];
 
     private const CATEGORIES = [
@@ -90,7 +107,7 @@ class StoreSeeder extends Seeder
                     'slug' => $p['slug'],
                     'tagline' => $p['tagline'],
                     'description' => $p['description'],
-                    'price' => 10000,
+                    'price' => $p['price'] ?? 10000,
                     'weight_gram' => 250,
                     'image' => $image,
                     'is_active' => true,
