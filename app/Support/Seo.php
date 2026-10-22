@@ -18,17 +18,56 @@ final class Seo
 
     public const DESC_MAX = 160;
 
-    /** Judul pertama yang muat di batas; kalau tidak ada yang muat, kandidat terakhir dipotong di batas kata. */
+    /**
+     * Batas LEBAR cuplikan hasil pencarian, diukur dengan Arial seperti Seobility: judul 20 px maksimal 580 px, deskripsi
+     * 14 px maksimal 1000 px (dipakai 920 px, titik potong cuplikan Google desktop). Batas huruf saja tidak cukup:
+     * deskripsi beranda 158 huruf lolos batas 160 tetapi lebarnya 1062 px (Seobility 22 Okt 2026: "1030 pixels").
+     */
+    public const TITLE_MAX_PX = 580;
+
+    public const DESC_MAX_PX = 920;
+
+    /** Lebar huruf Arial per 1000 unit em (metrik standar Arial, dibaca dari arial.ttf), untuk serpWidth(). */
+    private const ARIAL = [
+        ' ' => 278, '!' => 278, '"' => 355, '#' => 556, '$' => 556, '%' => 889, '&' => 667, "'" => 191, '(' => 333, ')' => 333,
+        '*' => 389, '+' => 584, ',' => 278, '-' => 333, '.' => 278, '/' => 278, '0' => 556, '1' => 556, '2' => 556, '3' => 556,
+        '4' => 556, '5' => 556, '6' => 556, '7' => 556, '8' => 556, '9' => 556, ':' => 278, ';' => 278, '<' => 584, '=' => 584,
+        '>' => 584, '?' => 556, '@' => 1015, 'A' => 667, 'B' => 667, 'C' => 722, 'D' => 722, 'E' => 667, 'F' => 611, 'G' => 778,
+        'H' => 722, 'I' => 278, 'J' => 500, 'K' => 667, 'L' => 556, 'M' => 833, 'N' => 722, 'O' => 778, 'P' => 667, 'Q' => 778,
+        'R' => 722, 'S' => 667, 'T' => 611, 'U' => 722, 'V' => 667, 'W' => 944, 'X' => 667, 'Y' => 667, 'Z' => 611, '[' => 278,
+        '\\' => 278, ']' => 278, '^' => 469, '_' => 556, '`' => 333, 'a' => 556, 'b' => 556, 'c' => 500, 'd' => 556, 'e' => 556,
+        'f' => 278, 'g' => 556, 'h' => 556, 'i' => 222, 'j' => 222, 'k' => 500, 'l' => 222, 'm' => 833, 'n' => 556, 'o' => 556,
+        'p' => 556, 'q' => 556, 'r' => 333, 's' => 500, 't' => 278, 'u' => 556, 'v' => 500, 'w' => 722, 'x' => 500, 'y' => 500,
+        'z' => 500, '{' => 334, '|' => 260, '}' => 334, '~' => 584,
+    ];
+
+    /** Taksiran lebar teks dalam piksel di halaman hasil pencarian (Arial; huruf di luar tabel dihitung 556). */
+    public static function serpWidth(string $text, int $size = 14): int
+    {
+        $units = 0;
+        foreach (mb_str_split($text) as $char) {
+            $units += self::ARIAL[$char] ?? 556;
+        }
+
+        return (int) round($units * $size / 1000);
+    }
+
+    private static function fits(string $text, int $maxChars, int $maxPx, int $size): bool
+    {
+        return mb_strlen($text) <= $maxChars && self::serpWidth($text, $size) <= $maxPx;
+    }
+
+    /** Judul pertama yang muat di batas huruf DAN piksel; kalau tidak ada yang muat, kandidat terakhir dipotong di batas kata. */
     public static function pickTitle(string ...$candidates): string
     {
         $candidates = array_values(array_filter(array_map(fn (string $c): string => self::squish($c), $candidates)));
         foreach ($candidates as $c) {
-            if (mb_strlen($c) <= self::TITLE_MAX) {
+            if (self::fits($c, self::TITLE_MAX, self::TITLE_MAX_PX, 20)) {
                 return $c;
             }
         }
 
-        return self::cutWords((string) end($candidates), self::TITLE_MAX);
+        return self::cutWords((string) end($candidates), self::TITLE_MAX, self::TITLE_MAX_PX, 20);
     }
 
     /**
@@ -37,18 +76,18 @@ final class Seo
      *
      * @param  list<string|null>  $sentences
      */
-    public static function sentences(array $sentences, int $max = self::DESC_MAX): string
+    public static function sentences(array $sentences, int $max = self::DESC_MAX, int $maxPx = self::DESC_MAX_PX): string
     {
         $sentences = array_values(array_filter(array_map(fn ($s): string => self::squish((string) $s), $sentences)));
         $out = '';
         foreach ($sentences as $s) {
             $candidate = $out === '' ? $s : $out.' '.$s;
-            if (mb_strlen($candidate) <= $max) {
+            if (self::fits($candidate, $max, $maxPx, 14)) {
                 $out = $candidate;
             }
         }
 
-        return $out !== '' ? $out : self::cutWords($sentences[0] ?? '', $max);
+        return $out !== '' ? $out : self::cutWords($sentences[0] ?? '', $max, $maxPx);
     }
 
     /** Teks polos dari HTML: tag dibuang, entity diurai, spasi dirapikan (untuk JSON-LD dan llms.txt). */
@@ -64,29 +103,39 @@ final class Seo
         return trim((string) preg_replace('/\s+/u', ' ', $text));
     }
 
-    /** Potong di batas kata tanpa tanda elipsis, lalu tutup dengan titik. */
-    public static function cutWords(string $text, int $max): string
+    /**
+     * Potong di batas kata tanpa tanda elipsis, lalu tutup dengan titik. Dengan $maxPx kata terakhir terus dibuang sampai
+     * lebarnya (Arial $size px, titik penutup ikut dihitung) muat.
+     */
+    public static function cutWords(string $text, int $max, ?int $maxPx = null, int $size = 14): string
     {
         $text = self::squish($text);
-        if (mb_strlen($text) <= $max) {
+        if (mb_strlen($text) <= $max && ($maxPx === null || self::serpWidth($text, $size) <= $maxPx)) {
             return $text;
         }
         $cut = mb_substr($text, 0, $max);
         $space = mb_strrpos($cut, ' ');
-        $cut = $space !== false && $space > $max * 0.5 ? mb_substr($cut, 0, $space) : mb_substr($text, 0, $max - 1);
+        $cut = rtrim($space !== false && $space > $max * 0.5 ? mb_substr($cut, 0, $space) : mb_substr($text, 0, $max - 1), " ,;:.-");
+        while ($maxPx !== null && self::serpWidth($cut.'.', $size) > $maxPx && ($space = mb_strrpos($cut, ' ')) !== false) {
+            $cut = rtrim(mb_substr($cut, 0, $space), " ,;:.-");
+        }
 
-        return rtrim($cut, " ,;:.-").'.';
+        return $cut.'.';
     }
 
-    /** "Rp10.000" kalau semua produk aktif satu harga, "mulai Rp8.000" kalau harganya beragam, null kalau tidak ada produk. */
+    /**
+     * "mulai Rp10.000" (harga termurah produk yang tayang), null kalau tidak ada produk. Selalu "mulai", walau harga di
+     * database sedang seragam: owner 22 Okt 2026, tidak semua camilan 10.000 ("Harga mulai dari 10.000-an"), jadi
+     * klaim "Semua camilan Rp10.000" tidak ditulis lagi di judul, deskripsi, llms.txt, maupun halaman.
+     */
     public static function pricePhrase(?Collection $products = null): ?string
     {
-        $prices = ($products ?? Product::query()->visible()->get(['id', 'price']))->pluck('price')->filter()->unique();
+        $prices = ($products ?? Product::query()->visible()->get(['id', 'price']))->pluck('price')->filter();
         if ($prices->isEmpty()) {
             return null;
         }
 
-        return $prices->count() === 1 ? Money::rupiah((int) $prices->first()) : 'mulai '.Money::rupiah((int) $prices->min());
+        return 'mulai '.Money::rupiah((int) $prices->min());
     }
 
     /**
@@ -151,16 +200,19 @@ final class Seo
         );
     }
 
+    /**
+     * Deskripsi toko (Pengaturan Toko) kalau muat 920 px; kalau tidak, kalimat pendek berisi merek, kota, jenis camilan,
+     * harga mulai, dan cara pesan (856 px untuk data 22 Okt 2026).
+     */
     public static function homeDescription(): string
     {
         $price = self::pricePhrase();
 
         return self::sentences([
             (string) Settings::get('store.description'),
-            'Keripik, kerupuk, dan aneka snack dari '.self::city().'.',
-            $price ? "Semua camilan {$price} per bungkus." : null,
-            'Pesan online tanpa akun, bayar '.self::paymentPhrase().'.',
-            'Dikirim ke seluruh Indonesia.',
+            Settings::storeName().', toko camilan di '.self::city().': keripik, kerupuk, dan aneka snack'.($price ? " {$price}" : '').'.',
+            'Pesan online, kirim ke seluruh Indonesia.',
+            'Bayar '.self::paymentPhrase().'.',
         ]);
     }
 
@@ -183,7 +235,7 @@ final class Seo
     public static function productDescription(Product $product): string
     {
         if (filled($product->seo_description)) {
-            return self::cutWords((string) $product->seo_description, self::DESC_MAX);
+            return self::cutWords((string) $product->seo_description, self::DESC_MAX, self::DESC_MAX_PX);
         }
         $price = Money::rupiah((int) $product->price);
 
@@ -218,7 +270,7 @@ final class Seo
         return self::sentences([
             mb_strlen($own) >= 60 ? $own : null,
             $products->isNotEmpty() ? self::listSentence($category->name.' dari '.self::city().': ', $products->pluck('name')->all()) : null,
-            $price ? "Semua {$price} per bungkus, dikirim ke seluruh Indonesia." : 'Dikirim ke seluruh Indonesia.',
+            $price ? "Harga {$price} per bungkus, dikirim ke seluruh Indonesia." : 'Dikirim ke seluruh Indonesia.',
             'Bayar '.self::paymentPhrase().'.',
         ]);
     }
@@ -244,7 +296,7 @@ final class Seo
 
         return self::sentences([
             self::listSentence($products->count().' camilan dari '.self::city().': ', $products->pluck('name')->all()),
-            $price ? "Semua {$price} per bungkus." : null,
+            $price ? "Harga {$price} per bungkus." : null,
             'Pesan online, bayar '.self::paymentPhrase().', dikirim ke seluruh Indonesia.',
         ]);
     }

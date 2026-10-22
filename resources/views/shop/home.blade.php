@@ -59,7 +59,8 @@
                 <div class="hidden lg:block -z-[1] absolute inset-y-0 -right-gutter mr-2 w-screen bg-cream-200 pointer-events-none" role="presentation"></div>
                 <h2 id="judul-favorit" class="heading-md relative">Camilan yang bikin nagih</h2>
                 <div class="body-lg relative">
-                    <p>Keripik, kerupuk, dan aneka snack gurih buat teman ngeteh, bekal, atau stok jualan. Pilih, masukkan keranjang, kami kirim.</p>
+                    {{-- "renyahnya bikin nambah" = kata H1 hero (Seobility 22 Okt 2026: kata H1 wajib muncul juga di isi halaman) --}}
+                    <p>Keripik, kerupuk, dan aneka snack gurih yang renyahnya bikin nambah, buat teman ngeteh, bekal, atau stok jualan. Pilih, masukkan keranjang, kami kirim.</p>
                 </div>
                 <div class="pt-2 lg:pt-4 flex gap-4 lg:gap-6 flex-wrap flex-col lg:flex-row items-start">
                     <a href="{{ route('products.index') }}" class="button button-primary">
@@ -76,7 +77,9 @@
                                 <div class="splide__slide flex">
                                     <div class="px-2 flex flex-col w-full">
                                         <div class="relative bg-cream-500 rounded-3xl group p-4 lg:p-6 border-2 border-transparent overflow-hidden transition interactive:theme-border interactive:theme-drop-shadow-lg interactive:bg-white flex-1 w-full flex flex-col">
-                                            <a class="absolute inset-0 z-20 rounded-3xl" href="{{ route('products.show', $product) }}" aria-label="{{ $product->name }}"></a>
+                                            {{-- link sekartu dengan teks sr-only, bukan aria-label: perayap membaca anchor text dari isi link
+                                                 (Seobility 22 Okt 2026: 11 link tanpa anchor text) --}}
+                                            <a class="absolute inset-0 z-20 rounded-3xl" href="{{ route('products.show', $product) }}"><span class="sr-only">{{ $product->name }}</span></a>
                                             <figure>
                                                 <div class="aspect-[1/1.25] rounded-2xl relative -m-4 p-4 lg:-m-6 lg:p-6 xl:-m-8 xl:p-8">
                                                     <span class="block w-full absolute top-0 inset-x-0 p-24 aspect-square" aria-hidden="true">
@@ -160,27 +163,27 @@
                  ke padding atas section: judul Indonesia 3 baris, jadi di posisi rujukan (top 3-5%) keduanya duduk di
                  bawah baris pertama judul (rujukan di 390 menaruhnya di ATAS judul; audit 16 Okt 2026) --}}
             <div class="pointer-events-none animate-drift absolute -z-[1] flex left-[5%] -top-16 max-w-[65px] lg:top-[10%] min-[1380px]:max-w-[135px] min-[1380px]:max-h-[135px]" style="--animation-duration: 3000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto -rotate-15" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 1380px) 135px, 65px" width="400" height="396" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto -rotate-15" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 1380px) 135px, 65px" width="400" height="396" alt="Sebutir tahu bulat" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[7%] -top-14 max-w-[70px] lg:top-[10%]" style="--animation-duration: 7000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-keciput-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-keciput.webp', [200], 400) }}" sizes="70px" width="400" height="402" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-keciput-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-keciput.webp', [200], 400) }}" sizes="70px" width="400" height="402" alt="Sebutir keciput wijen" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] flex -left-6 bottom-[35%] max-w-[75px]" style="--animation-duration: 11000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="75px" width="400" height="399" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="75px" width="400" height="399" alt="Sekeping ketempling" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex right-[5%] top-[40%] max-w-[95px] max-h-[95px] min-[1380px]:max-w-[125px] min-[1380px]:max-h-[125px] min-[1380px]:right-[2%] min-[1380px]:top-[45%]" style="--animation-duration: 6000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto -rotate-35" src="{{ \App\Support\Aset::url('img/desain/potongan-kerupuk-kulit-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-kerupuk-kulit.webp', [200], 400) }}" sizes="(min-width: 1380px) 125px, 95px" width="400" height="423" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto -rotate-35" src="{{ \App\Support\Aset::url('img/desain/potongan-kerupuk-kulit-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-kerupuk-kulit.webp', [200], 400) }}" sizes="(min-width: 1380px) 125px, 95px" width="400" height="423" alt="Sekeping kerupuk kulit" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden min-[1380px]:flex left-[7%] top-[45%] max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-kondang-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-kondang.webp', [200], 400) }}" sizes="65px" width="400" height="413" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-kondang-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-kondang.webp', [200], 400) }}" sizes="65px" width="400" height="413" alt="Sebutir snack kondang" loading="lazy">
             </div>
             <div class="pointer-events-none animate-drift absolute -z-[1] hidden md:flex left-[12%] bottom-12 max-w-[55px]" style="--animation-duration: 7000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-potato-stik-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-potato-stik.webp', [200], 400) }}" sizes="55px" width="400" height="361" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-potato-stik-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-potato-stik.webp', [200], 400) }}" sizes="55px" width="400" height="361" alt="Sebatang potato stik" loading="lazy">
             </div>
             {{-- di HP turun ke padding bawah section (pb-34, selalu kosong): di posisi rujukan ia menimpa pill terakhir di
                  320-330 dan 530-650, dan baris pill ikut berubah tiap owner menambah kategori (audit 16 Okt 2026) --}}
             <div class="pointer-events-none animate-drift absolute -z-[1] flex right-[12%] -bottom-20 md:bottom-12 max-w-[65px]" style="--animation-duration: 5000ms" aria-hidden="true">
-                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="65px" width="400" height="396" alt="" loading="lazy">
+                <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="65px" width="400" height="396" alt="Sebutir tahu bulat" loading="lazy">
             </div>
         </div>
     </section>
@@ -206,7 +209,7 @@
                  (menimpa judul section berikut di 768). Sweep tiap 10 px: alat/uji/cek-hiasan-lebar.mjs (16 Okt 2026) --}}
             <div class="pointer-events-none animate-drift absolute top-full -mt-24 md:-mt-28 -left-12 lg:-left-16 xl:-left-12 lg:top-1/2 lg:-mt-24 xl:-mt-40 min-[1572px]:-mt-49 w-44 h-46 lg:w-56 lg:h-58.5 xl:w-75 xl:h-80 min-[1572px]:w-92 min-[1572px]:h-98 z-20" aria-hidden="true">
                 <div class="rotate-[-13.45deg] aspect-[92/98] relative">
-                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1572px) 368px, (min-width: 1280px) 300px, (min-width: 1024px) 224px, 176px" width="700" height="714" alt="" loading="lazy">
+                    <img class="object-contain block w-full h-auto relative z-10" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="(min-width: 1572px) 368px, (min-width: 1280px) 300px, (min-width: 1024px) 224px, 176px" width="700" height="714" alt="Kantong camilan Teh Erma Snack berisi snack kondang" loading="lazy">
                     <div class="absolute inset-0 bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
                 </div>
             </div>
@@ -215,11 +218,17 @@
 
     {{-- 7. Carousel kategori berfoto (rujukan: "Snacks that satisfy") --}}
     @php
-        $kartuKategori = $categories->map(fn ($c) => [
-            'nama' => $c->name,
-            'url' => route('categories.show', $c),
-            'gambar' => 'img/desain/kartu-'.match ($c->slug) { 'keripik' => 'keripik', 'kerupuk' => 'kerupuk', default => 'aneka' }.'.webp',
-        ])->push(['nama' => 'Semua camilan', 'url' => route('products.index'), 'gambar' => 'img/desain/kartu-semua.webp']);
+        // alt = isi foto kartu yang sebenarnya (dilihat 22 Okt 2026), untuk perayap; pembaca layar membaca nama kategorinya
+        $altKartu = [
+            'keripik' => 'Kantong keripik ubi ungu, ketempling, dan keripik pangpang Teh Erma Snack',
+            'kerupuk' => 'Kantong kerupuk seblak mix dan kerupuk kulit Teh Erma Snack',
+            'aneka' => 'Kantong potato stik, coco crunch, tahu bulat, dan snack kondang Teh Erma Snack',
+        ];
+        $kartuKategori = $categories->map(function ($c) use ($altKartu) {
+            $foto = match ($c->slug) { 'keripik' => 'keripik', 'kerupuk' => 'kerupuk', default => 'aneka' };
+
+            return ['nama' => $c->name, 'url' => route('categories.show', $c), 'gambar' => 'img/desain/kartu-'.$foto.'.webp', 'alt' => $altKartu[$foto]];
+        })->push(['nama' => 'Semua camilan', 'url' => route('products.index'), 'gambar' => 'img/desain/kartu-semua.webp', 'alt' => 'Aneka camilan Teh Erma Snack dalam kantong zip']);
     @endphp
     <section class="w-full overflow-hidden" aria-labelledby="judul-pilih">
         <div class="relative container py-14 space-y-8">
@@ -246,13 +255,13 @@
                         @foreach ($kartuKategori as $kartu)
                             <div class="splide__slide px-3 lg:px-4.5">
                                 <a href="{{ $kartu['url'] }}" class="block relative group theme-drop-shadow-lg rounded-3xl aspect-[1/1.288]">
-                                    <div class="absolute overflow-hidden inset-0 rounded-3xl theme-border bg-cream-500">
+                                    <div class="absolute overflow-hidden inset-0 rounded-3xl theme-border bg-cream-500" aria-hidden="true">
                                         {{-- kartu tampil 1/2/3 per layar; sizes = lebar TERUKUR (16 dan 22 Okt 2026): HP 100vw - 84px
                                              (328 px di 412), tablet 50vw - 62px, desktop 33vw - 70px (268 px di 1024, 407 di 1440).
                                              Dulu 85vw/45vw/30vw: di 412 DPR 1,75 butuh 613 px, 13 px di atas varian 600, jadi
                                              browser mengunduh file 1000 px (4 kartu 933 KB, Lighthouse: 635 KB terbuang) --}}
                                         <img src="{{ \App\Support\Aset::url(str_replace('.webp', '-600.webp', $kartu['gambar'])) }}" srcset="{{ \App\Support\Aset::srcset($kartu['gambar'], [600], 1000) }}"
-                                             sizes="(min-width: 1024px) calc(33vw - 70px), (min-width: 640px) calc(50vw - 62px), calc(100vw - 84px)" width="1000" height="1333" alt="" loading="lazy"
+                                             sizes="(min-width: 1024px) calc(33vw - 70px), (min-width: 640px) calc(50vw - 62px), calc(100vw - 84px)" width="1000" height="1333" alt="{{ $kartu['alt'] }}" loading="lazy"
                                              class="size-full object-cover object-center transition-transform duration-250 group-interactive:scale-115 group-interactive:rotate-4 rounded-2xl">
                                     </div>
                                     <span class="absolute bottom-0 inset-x-0 p-5 lg:p-8 text-center z-10 block">
@@ -298,7 +307,7 @@
                     <div class="bg-bright-yellow/20 border-x-2 border-primary/20 text-center flex flex-col items-center justify-center gap-1 font-bold py-3 rounded-t-2xl" role="columnheader">
                         {{-- tiga bintang kecil di sekitar logo seperti header kolom rujukan (dekorasi, aria-hidden) --}}
                         <span class="relative inline-block">
-                            <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" loading="lazy" class="size-12 md:size-16 rounded-full">
+                            <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="Logo {{ $store['name'] }}" aria-hidden="true" width="256" height="256" loading="lazy" class="size-12 md:size-16 rounded-full">
                             <x-ikon name="sparkle" class="absolute size-3 md:size-4 -top-1 -right-5 md:-right-7 text-bright-orange" />
                             <x-ikon name="sparkle" class="absolute size-2 md:size-2.5 top-6 md:top-8 -right-7 md:-right-10 text-bright-orange" />
                             <x-ikon name="sparkle" class="absolute size-2 md:size-2.5 top-8 md:top-10 -left-6 md:-left-9 text-bright-orange" />

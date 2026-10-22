@@ -19,7 +19,7 @@ final class Settings
     public const DEFAULTS = [
         'store.name' => 'Teh Erma Snack',
         'store.tagline' => 'Camilan gurih dari Cilacap',
-        'store.description' => 'Teh Erma Snack membuat dan mengemas camilan kering rumahan di Cilacap: keripik, kerupuk, dan aneka snack gurih untuk teman ngeteh, oleh-oleh, dan stok jualan.',
+        'store.description' => 'Teh Erma Snack adalah toko camilan kering di Cilacap: keripik, kerupuk, dan aneka snack gurih, dikemas rapi untuk teman ngeteh, oleh-oleh, dan stok jualan.',
         'store.email' => 'tehermasnack@gmail.com',
         'store.whatsapp' => '6285292812328',
         'store.address' => 'Jl. Yos Sudarso',
@@ -31,9 +31,10 @@ final class Settings
         'store.legal_name' => null,
         'store.nib' => null,
 
-        'social.instagram' => null,
-        'social.tiktok' => null,
-        'social.facebook' => null,
+        // akun resmi dari owner (22 Okt 2026): footer, sameAs data terstruktur, dan llms.txt
+        'social.instagram' => 'https://www.instagram.com/tehermasnack/',
+        'social.tiktok' => 'https://www.tiktok.com/@tehermasnack',
+        'social.facebook' => 'https://www.facebook.com/tehermasnack/',
         'social.shopee' => null,
         'social.tokopedia' => null,
 

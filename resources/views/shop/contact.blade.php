@@ -57,7 +57,7 @@
 
                 <div class="rounded-3xl bg-white theme-border p-6 lg:p-8 space-y-5">
                     <div>
-                        <p class="label !mb-1">Alamat produksi</p>
+                        <p class="label !mb-1">Alamat toko</p>
                         <p class="font-medium">{{ $store['address'] }}</p>
                         @if ($maps)
                             <a href="{{ $maps }}" target="_blank" rel="noopener" class="inline-flex items-center gap-2 mt-2 font-bold underline underline-offset-4"><x-ikon name="map-pin" class="size-4" />Buka di Google Maps</a>

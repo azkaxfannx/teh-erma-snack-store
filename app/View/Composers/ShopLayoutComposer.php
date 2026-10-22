@@ -6,7 +6,6 @@ use App\Models\Category;
 use App\Models\Page;
 use App\Models\Product;
 use App\Support\Cart;
-use App\Support\Money;
 use App\Support\Phone;
 use App\Support\Settings;
 use Illuminate\Support\Facades\Cache;
@@ -16,7 +15,7 @@ use Illuminate\View\View;
 class ShopLayoutComposer
 {
     /** Naikkan versinya tiap bentuk data berubah, supaya cache lama di server tidak dipakai dengan bentuk baru. */
-    private const KUNCI = 'shop.layout.v2';
+    private const KUNCI = 'shop.layout.v3';
 
     public function compose(View $view): void
     {
@@ -33,7 +32,7 @@ class ShopLayoutComposer
                     'category' => $p->category?->name,
                 ])->values()->all(),
                 'footerPages' => Page::query()->published()->get(['slug', 'title', 'footer_group'])->groupBy('footer_group')->toArray(),
-                'singlePrice' => $prices->count() === 1 ? (int) $prices->first() : null,
+                'minPrice' => $prices->isNotEmpty() ? (int) $prices->min() : null,
             ];
         });
 
@@ -51,8 +50,10 @@ class ShopLayoutComposer
                 'social' => array_filter(Settings::group('social')),
             ],
             'announcement' => Settings::get('home.announcement')
-                // pendek seperti bilah rujukan (2 baris di HP 390 px): kalimat + tautan "Belanja sekarang"
-                ?: ($shared['singlePrice'] ? 'Semua camilan '.Money::rupiah($shared['singlePrice']).' per bungkus.' : 'Bayar QRIS, transfer bank, atau e-wallet.'),
+                // pendek seperti bilah rujukan (2 baris di HP 390 px): kalimat + tautan "Belanja sekarang". Teks persis dari
+                // owner 22 Okt 2026 ("Harga mulai dari 10.000-an", tidak semua camilan 10.000), angkanya harga termurah
+                // yang tayang; dulu "Semua camilan Rp10.000 per bungkus."
+                ?: ($shared['minPrice'] ? 'Harga mulai dari '.number_format($shared['minPrice'], 0, ',', '.').'-an' : 'Bayar QRIS, transfer bank, atau e-wallet.'),
             'navCategories' => $shared['navCategories'],
             'navFavorites' => $shared['navFavorites'],
             'footerPages' => $shared['footerPages'],

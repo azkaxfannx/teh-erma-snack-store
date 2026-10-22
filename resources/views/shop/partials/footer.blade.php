@@ -9,9 +9,10 @@
         <div class="max-w-[1636px] mx-auto px-6 lg:px-8 space-y-6 lg:space-y-8">
             <div class="bg-accent-200 relative text-primary rounded-3xl px-6 py-8 lg:py-12 xl:py-13 grid grid-cols-6 gap-6 lg:gap-gutter lg:grid-cols-12 lg:min-h-80">
                 <div class="static order-last md:relative col-span-4 col-start-3 md:col-span-2 md:col-start-5 lg:col-span-3 xl:col-span-2 lg:col-start-1 lg:order-first">
-                    <div class="animate-drift relative">
+                    {{-- hiasan: alt untuk perayap (Seobility menghitung alt="" sebagai gambar tanpa alt), aria-hidden untuk pembaca layar --}}
+                    <div class="animate-drift relative" aria-hidden="true">
                         <div class="absolute -bottom-20 -right-16 md:-bottom-28 md:-right-6 lg:left-0 lg:right-auto lg:bottom-auto lg:-top-8 max-w-[180px] md:max-w-[208px]">
-                            <img class="block relative z-10 w-full h-auto rotate-[-8deg]" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="208px" alt="" width="700" height="714" loading="lazy">
+                            <img class="block relative z-10 w-full h-auto rotate-[-8deg]" src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}" sizes="208px" alt="Kantong camilan Teh Erma Snack berisi snack kondang" width="700" height="714" loading="lazy">
                             <div class="absolute inset-0 -z-[1] bg-radial from-cream-500/70 from-20% to-60% to-cream-500/0 rotate-10"></div>
                         </div>
                     </div>
@@ -63,8 +64,8 @@
                 {{-- di bawah md potongan ketempling duduk di kiri logo: posisi rujukan (kiri bawah) menimpa baris alamat penjual,
                      baris yang tidak ada di rujukan dan panjangnya mengikuti alamat di pengaturan (audit 16 Okt 2026). Baris logo
                      hanya berisi logo, jadi tempat ini tetap kosong berapa pun panjang alamat dan jumlah ikon sosial --}}
-                <div class="md:hidden pointer-events-none animate-drift absolute z-[1] size-[62px] -left-8 top-9" style="--animation-duration: 7000ms" role="presentation">
-                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="62px" width="400" height="399" alt="" loading="lazy">
+                <div class="md:hidden pointer-events-none animate-drift absolute z-[1] size-[62px] -left-8 top-9" style="--animation-duration: 7000ms" aria-hidden="true">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="62px" width="400" height="399" alt="Sekeping ketempling" loading="lazy">
                 </div>
                 <ul class="flex flex-row flex-wrap justify-center gap-x-3 gap-y-3 my-8" role="list">
                     <li class="size-10 xl:size-9 rounded-full border-2 border-black xl:border-primary bg-accent text-primary interactive:bg-white transition-all duration-200">
@@ -96,11 +97,11 @@
                         @endforeach
                     </ul>
                 </nav>
-                <div class="hidden md:block pointer-events-none animate-drift absolute z-[1] size-[87px] left-4 bottom-32" style="--animation-duration: 7000ms" role="presentation">
-                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="87px" width="400" height="399" alt="" loading="lazy">
+                <div class="hidden md:block pointer-events-none animate-drift absolute z-[1] size-[87px] left-4 bottom-32" style="--animation-duration: 7000ms" aria-hidden="true">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-ketempling-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-ketempling.webp', [200], 400) }}" sizes="87px" width="400" height="399" alt="Sekeping ketempling" loading="lazy">
                 </div>
-                <div class="pointer-events-none animate-drift absolute z-[1] w-[52px] h-[52px] bottom-72 right-[1%] md:right-28 md:bottom-48 md:w-20 md:h-[70px]" style="--animation-duration: 4000ms" role="presentation">
-                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 768px) 80px, 52px" width="400" height="396" alt="" loading="lazy">
+                <div class="pointer-events-none animate-drift absolute z-[1] w-[52px] h-[52px] bottom-72 right-[1%] md:right-28 md:bottom-48 md:w-20 md:h-[70px]" style="--animation-duration: 4000ms" aria-hidden="true">
+                    <img class="object-contain block w-full h-auto" src="{{ \App\Support\Aset::url('img/desain/potongan-tahu-bulat-200.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/potongan-tahu-bulat.webp', [200], 400) }}" sizes="(min-width: 768px) 80px, 52px" width="400" height="396" alt="Sebutir tahu bulat" loading="lazy">
                 </div>
                 <div class="text-white/85">&copy; {{ now()->year }} <a href="{{ route('home') }}" class="text-white">{{ $store['name'] }}</a></div>
             </div>

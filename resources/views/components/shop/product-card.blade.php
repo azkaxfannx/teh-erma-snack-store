@@ -21,7 +21,8 @@
                      class="block size-full object-cover object-center relative z-0 rounded-2xl">
             @endif
             @if ($hoverImage)
-                <img src="{{ $product->thumbUrl($hoverImage) }}" @if ($srcsetHover) srcset="{{ $srcsetHover }}" sizes="{{ $ukuran }}" @endif alt="" role="presentation" loading="lazy"
+                {{-- foto kedua saat hover: alt untuk perayap, aria-hidden supaya nama link tetap satu (dari foto pertama) --}}
+                <img src="{{ $product->thumbUrl($hoverImage) }}" @if ($srcsetHover) srcset="{{ $srcsetHover }}" sizes="{{ $ukuran }}" @endif alt="{{ $product->name }}, foto kedua" aria-hidden="true" loading="lazy"
                      class="block absolute inset-0 z-10 size-full rounded-2xl object-cover object-center opacity-0 scale-90 transition-all duration-250 group-interactive:opacity-100 group-interactive:scale-100">
             @endif
             @if ($soldOut)

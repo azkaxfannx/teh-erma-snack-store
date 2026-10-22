@@ -79,10 +79,17 @@ class SeoPagesTest extends TestCase
     {
         $html = $this->get('/')->assertOk()->getContent();
 
-        $this->assertSame('Teh Erma Snack | Camilan gurih dari Cilacap, Rp10.000', $this->title($html));
+        // harga selalu "mulai" (owner 22 Okt 2026: tidak semua camilan 10.000), walau harga di database seragam
+        $this->assertSame('Teh Erma Snack | Camilan gurih dari Cilacap, mulai Rp10.000', $this->title($html));
+        $this->assertLessThanOrEqual(Seo::TITLE_MAX_PX, Seo::serpWidth($this->title($html), 20));
         $deskripsi = (string) $this->meta($html, 'description');
+        $this->assertSame('Teh Erma Snack, toko camilan di Cilacap: keripik, kerupuk, dan aneka snack mulai Rp10.000. Pesan online, kirim ke seluruh Indonesia.', $deskripsi);
         $this->assertGreaterThanOrEqual(50, mb_strlen($deskripsi));
         $this->assertLessThanOrEqual(160, mb_strlen($deskripsi));
+        // Seobility 22 Okt 2026: deskripsi lama 158 huruf lolos batas huruf tapi 1062 px, lewat batas 1000 px
+        $this->assertLessThanOrEqual(Seo::DESC_MAX_PX, Seo::serpWidth($deskripsi));
+        $this->assertStringNotContainsString('Semua camilan Rp', $html);
+        $this->assertStringNotContainsString('membuat dan mengemas', $html);
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/').'">', $html);
         $this->assertSame('index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1', $this->meta($html, 'robots'));
         $this->assertSame('id_ID', $this->meta($html, 'og:locale'));
@@ -95,9 +102,46 @@ class SeoPagesTest extends TestCase
         $this->assertSame('ID', $toko['address']['addressCountry']);
         $this->assertSame(2, $toko['hasMerchantReturnPolicy']['merchantReturnDays']);
         $this->assertSame(['@id' => url('/').'#organisasi'], $this->node($nodes, 'WebSite')['publisher']);
-        // nilai kosong tidak pernah dikirim (legalName dan sameAs belum diisi pemilik)
+        // nilai kosong tidak pernah dikirim (legalName belum diisi pemilik)
         $this->assertArrayNotHasKey('legalName', $toko);
-        $this->assertArrayNotHasKey('sameAs', $toko);
+        // akun resmi dari owner 22 Okt 2026; marketplace yang masih kosong tidak ikut
+        $this->assertSame([
+            'https://www.instagram.com/tehermasnack/', 'https://www.tiktok.com/@tehermasnack', 'https://www.facebook.com/tehermasnack/',
+        ], $toko['sameAs']);
+        $this->assertStringStartsWith('Teh Erma Snack adalah toko camilan kering di Cilacap', $toko['description']);
+    }
+
+    public function test_sosial_media_tampil_di_footer_kontak_dan_llms(): void
+    {
+        $footer = $this->get('/')->assertOk()->getContent();
+        foreach (['https://www.instagram.com/tehermasnack/' => 'Instagram', 'https://www.tiktok.com/@tehermasnack' => 'TikTok', 'https://www.facebook.com/tehermasnack/' => 'Facebook'] as $url => $label) {
+            $this->assertMatchesRegularExpression('#<a href="'.preg_quote($url, '#').'" target="_blank" rel="noopener"[^>]*>.*?<span class="sr-only">'.$label.'</span></a>#s', $footer);
+            $this->assertStringContainsString('<a href="'.$url.'" target="_blank" rel="noopener" class="font-medium underline underline-offset-4">'.$label.'</a>', $this->get('/kontak')->getContent());
+            $this->assertStringContainsString('- '.$url, $this->get('/llms.txt')->getContent());
+        }
+
+        // pemilik mengosongkan akun di panel: hilang dari footer dan sameAs
+        Settings::set('social.tiktok', null);
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringNotContainsString('tiktok.com', $html);
+        $this->assertNotContains('https://www.tiktok.com/@tehermasnack', $this->node($this->jsonLd($html), 'OnlineStore')['sameAs']);
+    }
+
+    public function test_bilah_pengumuman_harga_mulai_dari_harga_termurah(): void
+    {
+        // teks persis owner untuk data sekarang (semua 10.000)
+        $this->assertStringContainsString('<span>Harga mulai dari 10.000-an</span>', $this->get('/')->assertOk()->getContent());
+
+        // harga berubah: angkanya ikut harga termurah yang tayang, bukan dikarang
+        $this->makeProduct(5, ['name' => 'Keripik Pisang', 'slug' => 'keripik-pisang', 'price' => 8500, 'category_id' => $this->keripik->id]);
+        \App\View\Composers\ShopLayoutComposer::forget();
+        $html = $this->get('/')->assertOk()->getContent();
+        $this->assertStringContainsString('<span>Harga mulai dari 8.500-an</span>', $html);
+        $this->assertStringContainsString('mulai Rp8.500', $this->title($html));
+
+        // teks dari panel (Pengaturan Toko) tetap menang
+        Settings::set('home.announcement', 'Gratis ongkir Cilacap kota');
+        $this->assertStringContainsString('<span>Gratis ongkir Cilacap kota</span>', $this->get('/')->getContent());
     }
 
     public function test_halaman_produk_data_terstruktur_sama_dengan_yang_terlihat(): void
@@ -145,7 +189,8 @@ class SeoPagesTest extends TestCase
 
         $html = $this->get('/kategori/keripik')->assertOk()->getContent();
 
-        $this->assertSame('Keripik Cilacap Rp10.000 | Teh Erma Snack', $this->title($html));
+        $this->assertSame('Keripik Cilacap mulai Rp10.000 | Teh Erma Snack', $this->title($html));
+        $this->assertStringContainsString('Harga mulai Rp10.000 per bungkus', (string) $this->meta($html, 'description'));
         $this->assertStringContainsString('<link rel="canonical" href="'.url('/kategori/keripik').'">', $html);
         $halaman = $this->node($this->jsonLd($html), 'CollectionPage');
         $this->assertSame(1, $halaman['mainEntity']['numberOfItems']);
@@ -266,9 +311,67 @@ class SeoPagesTest extends TestCase
         $html = $this->get('/produk/'.$panjang->slug)->assertOk()->getContent();
 
         $this->assertLessThanOrEqual(Seo::TITLE_MAX, mb_strlen($this->title($html)));
+        $this->assertLessThanOrEqual(Seo::TITLE_MAX_PX, Seo::serpWidth($this->title($html), 20));
         $this->assertStringContainsString('Kerupuk Seblak Mix Pedas Daun Jeruk Super Renyah', $this->title($html));
         $this->assertLessThanOrEqual(Seo::DESC_MAX, mb_strlen((string) $this->meta($html, 'description')));
+        $this->assertLessThanOrEqual(Seo::DESC_MAX_PX, Seo::serpWidth((string) $this->meta($html, 'description')));
         $this->assertStringNotContainsString('...', (string) $this->meta($html, 'description'));
+    }
+
+    /**
+     * Cara hitung Seobility (22 Okt 2026): alt="" = gambar TANPA alt, link yang isinya cuma ikon atau aria-label = link
+     * tanpa anchor text. Isi <template> (Alpine) dilewati, itu belum dirender sebelum JavaScript jalan.
+     */
+    public function test_halaman_publik_lolos_cek_ala_seobility(): void
+    {
+        $this->makeProduct(5, [
+            'name' => 'Potato Stik', 'slug' => 'potato-stik', 'category_id' => $this->keripik->id, 'is_featured' => true,
+            'image' => 'produk/potato-stik.webp', 'gallery' => ['produk/potato-stik-2.webp'],
+        ]);
+
+        foreach (['/', '/produk', '/kategori/keripik', '/produk/keripik-ubi-ungu', '/kontak'] as $path) {
+            $doc = new \DOMDocument;
+            @$doc->loadHTML('<?xml encoding="utf-8"?>'.$this->get($path)->assertOk()->getContent());
+            $xp = new \DOMXPath($doc);
+            foreach (iterator_to_array($xp->query('//template')) as $t) {
+                $t->parentNode->removeChild($t);
+            }
+            $this->assertGreaterThan(0, $xp->query('//img')->length, "$path: halaman tanpa gambar, cek ini tidak menguji apa-apa");
+            foreach ($xp->query('//img') as $img) {
+                $this->assertNotSame('', trim($img->getAttribute('alt')), "$path: img tanpa alt ".$img->getAttribute('src'));
+            }
+            foreach ($xp->query('//a') as $a) {
+                $alt = array_map(fn (\DOMElement $i): string => $i->getAttribute('alt'), iterator_to_array($xp->query('.//img', $a)));
+                $this->assertNotSame('', trim($a->textContent.' '.implode(' ', $alt)), "$path: link tanpa anchor text ".$a->getAttribute('href'));
+            }
+        }
+
+        // kata H1 beranda ("Renyahnya bikin nambah") muncul juga di isi di luar H1
+        $doc = new \DOMDocument;
+        @$doc->loadHTML('<?xml encoding="utf-8"?>'.$this->get('/')->getContent());
+        $xp = new \DOMXPath($doc);
+        $h1 = mb_strtolower(trim($xp->query('//h1')->item(0)->textContent));
+        $isi = mb_strtolower(implode(' ', array_map(fn ($n) => $n->nodeValue, iterator_to_array($xp->query('//main//text()[not(ancestor::h1) and not(ancestor::script) and not(ancestor::template)]')))));
+        foreach (preg_split('/\s+/', $h1) as $kata) {
+            $this->assertMatchesRegularExpression('/\b'.preg_quote($kata, '/').'\b/u', $isi, "kata H1 \"$kata\" tidak ada di isi beranda");
+        }
+    }
+
+    public function test_lebar_piksel_cuplikan_dan_pemotongan_per_kata(): void
+    {
+        // metrik Arial tanpa hinting: deskripsi beranda lama 1039 px (Seobility menulis 1030, PIL dengan hinting 1062),
+        // judul baru 551 px (PIL 549). Sedikit di atas Seobility = batasnya ketat ke arah aman
+        $this->assertSame(1039, Seo::serpWidth('Teh Erma Snack membuat dan mengemas camilan kering rumahan di Cilacap: keripik, kerupuk, dan aneka snack gurih untuk teman ngeteh, oleh-oleh, dan stok jualan.'));
+        $this->assertSame(551, Seo::serpWidth('Teh Erma Snack | Camilan gurih dari Cilacap, mulai Rp10.000', 20));
+
+        // kalimat yang muat huruf tapi terlalu lebar dilewati; kalimat berikutnya yang muat tetap dipakai
+        $lebar = str_repeat('Mmmm ', 30).'akhir.';
+        $this->assertSame('Kalimat pendek.', Seo::sentences([$lebar, 'Kalimat pendek.']));
+        // satu kalimat saja dan terlalu lebar: dipotong per kata sampai muat, ditutup titik, tanpa elipsis
+        $potong = Seo::sentences([$lebar]);
+        $this->assertLessThanOrEqual(Seo::DESC_MAX_PX, Seo::serpWidth($potong));
+        $this->assertStringEndsWith('Mmmm.', $potong);
+        $this->assertStringNotContainsString('akhir', $potong);
     }
 
     public function test_tautan_kategori_di_beranda_langsung_ke_alamat_kategori(): void

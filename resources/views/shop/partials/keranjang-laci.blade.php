@@ -22,7 +22,8 @@
         </div>
 
         <div class="flex-1 flex flex-col items-center justify-center text-center px-8 gap-5" x-show="$store.keranjang.kosong">
-            <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="" width="256" height="256" loading="lazy" class="size-24 rounded-full opacity-90">
+            {{-- hiasan: alt untuk perayap, aria-hidden supaya pembaca layar langsung ke kalimat di bawahnya --}}
+            <img src="{{ \App\Support\Aset::url('img/logo-256.webp') }}" alt="Logo {{ $store['name'] }}" aria-hidden="true" width="256" height="256" loading="lazy" class="size-24 rounded-full opacity-90">
             <div>
                 <p class="heading-xs">Keranjangmu masih kosong</p>
                 <p class="body-sm mt-2">Pilih camilan favoritmu dulu, nanti ongkirnya dihitung di checkout.</p>

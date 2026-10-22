@@ -101,7 +101,7 @@
                             <label for="pilih-camilan" class="label">Pilih camilan</label>
                             <div class="relative">
                                 @if ($product->image_url)
-                                    <img src="{{ $product->thumbUrl() }}" alt="" width="44" height="44" class="absolute left-3 top-1/2 -translate-y-1/2 size-11 rounded-xl object-cover pointer-events-none">
+                                    <img src="{{ $product->thumbUrl() }}" alt="{{ $product->name }}" aria-hidden="true" width="44" height="44" class="absolute left-3 top-1/2 -translate-y-1/2 size-11 rounded-xl object-cover pointer-events-none">
                                 @endif
                                 <select id="pilih-camilan" class="appearance-none w-full h-[4.375rem] rounded-2xl bg-white border-2 border-cream-500 pl-[4.25rem] pr-12 text-lg font-semibold cursor-pointer focus:outline-none focus:border-primary"
                                         x-on:change="window.location.href = $event.target.value">
@@ -238,7 +238,7 @@
                 </div>
                 <div class="relative bg-linear-to-r from-gradient-start to-gradient-end px-6 py-12 md:px-12 lg:px-16 flex flex-col justify-center gap-6">
                     <x-ikon name="sparkle" class="size-4 text-white absolute top-8 left-8" />
-                    <h2 id="judul-kenalan" class="heading-lg">Camilan rumahan, dikemas rapi</h2>
+                    <h2 id="judul-kenalan" class="heading-lg">Camilan pilihan, dikemas rapi</h2>
                     <div class="body-lg max-w-lg"><p>{{ \App\Support\Settings::get('store.description') }}</p></div>
                     <div>
                         <a href="{{ route('page.fixed', 'tentang-kami') }}" class="button button-white"><span class="relative z-[1]">Kenalan dengan kami</span></a>

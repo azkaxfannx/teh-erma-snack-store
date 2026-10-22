@@ -24,7 +24,8 @@
                     <div class="flex justify-start items-center w-fit shrink-0" @if ($salinan) aria-hidden="true" @endif>
                         @foreach ($couriers as $kurir)
                             @if ($kurir['logo'])
-                                <img src="{{ $kurir['logo']['url'] }}" alt="{{ $salinan ? '' : $kurir['nama'] }}" width="{{ $kurir['logo']['w'] }}" height="{{ $kurir['logo']['h'] }}"
+                                {{-- salinan kedua (pita berjalan) tetap ber-alt untuk perayap; pembaca layar melewatinya lewat aria-hidden di pembungkusnya --}}
+                                <img src="{{ $kurir['logo']['url'] }}" alt="{{ $kurir['nama'] }}" width="{{ $kurir['logo']['w'] }}" height="{{ $kurir['logo']['h'] }}"
                                      class="w-auto px-6 md:px-9 max-w-35 h-13.5 md:max-w-[194px] md:h-[72px] object-contain" loading="lazy" decoding="async">
                             @else
                                 <span class="px-6 md:px-9 text-2xl md:text-[2rem] font-extrabold tracking-tight text-primary leading-[3.375rem] md:leading-[4.5rem]">{{ $kurir['nama'] }}</span>

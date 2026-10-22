@@ -36,8 +36,11 @@ class LogoKurirTest extends TestCase
 
         $this->assertMatchesRegularExpression('#<img src="[^"]*img/kurir/jne\.webp[^"]*" alt="JNE" width="\d+" height="160"#', $strip);
         $this->assertMatchesRegularExpression('#<img src="[^"]*img/kurir/sicepat\.webp[^"]*" alt="SiCepat"#', $strip);
-        // salinan kedua pita berjalan (aria-hidden) tidak dibaca dua kali
-        $this->assertMatchesRegularExpression('#<img src="[^"]*img/kurir/jne\.webp[^"]*" alt=""#', $strip);
+        // salinan kedua pita berjalan: tetap ber-alt untuk perayap (Seobility menghitung alt="" sebagai tanpa alt), dan
+        // pembungkusnya aria-hidden supaya pembaca layar tidak membacanya dua kali
+        $this->assertSame(2, preg_match_all('#<img src="[^"]*img/kurir/jne\.webp[^"]*" alt="JNE"#', $strip));
+        $this->assertMatchesRegularExpression('#<div class="flex justify-start items-center w-fit shrink-0"\s+aria-hidden="true"\s*>\s*<img[^>]*alt="JNE"#', $strip);
+        $this->assertStringNotContainsString('alt=""', $strip);
         $this->assertStringContainsString('>XYZ</span>', $strip);
         $this->assertStringNotContainsString('>JNE</span>', $strip);
     }

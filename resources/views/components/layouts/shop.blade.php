@@ -19,7 +19,8 @@
 @php
     // Judul, deskripsi, dan data terstruktur dirakit dari fakta database (App\Support\Seo dan StructuredData).
     $fullTitle = $fullTitle ?: ($title ? \App\Support\Seo::pageTitle($title) : \App\Support\Seo::homeTitle());
-    $metaDescription = \App\Support\Seo::cutWords(\App\Support\Seo::plain($description ?: \App\Support\Seo::homeDescription()), \App\Support\Seo::DESC_MAX);
+    // batas huruf DAN lebar piksel cuplikan (Seo::DESC_MAX_PX): deskripsi yang lebih lebar dipotong di batas kata
+    $metaDescription = \App\Support\Seo::cutWords(\App\Support\Seo::plain($description ?: \App\Support\Seo::homeDescription()), \App\Support\Seo::DESC_MAX, \App\Support\Seo::DESC_MAX_PX);
     $canonicalUrl = $canonical ?: url()->current();
     $ogImage = $image ?: asset('img/og-default.jpg');
     $gaId = \App\Support\Seo::gaId();
@@ -215,8 +216,10 @@
                                 @foreach ($navFavorites as $fav)
                                     <div class="border-2 border-cream-500 bg-white p-4 rounded-lg hover:shadow-lg transition">
                                         <a href="{{ route('products.show', $fav['slug']) }}" class="flex flex-col items-center gap-3 text-center">
+                                            {{-- alt untuk perayap (Seobility menghitung alt="" sebagai gambar tanpa alt), aria-hidden karena
+                                                 nama produk sudah jadi teks link di bawahnya --}}
                                             @if ($fav['image'])
-                                                <img src="{{ $fav['image'] }}" alt="" class="block w-full aspect-square object-contain object-center" loading="lazy">
+                                                <img src="{{ $fav['image'] }}" alt="{{ $fav['name'] }}" aria-hidden="true" class="block w-full aspect-square object-contain object-center" loading="lazy">
                                             @endif
                                             @if (! empty($fav['category']))
                                                 {{-- satu baris (STANDAR C): di 1024 kartu cuma 103 px dan "ANEKA SNACK" patah dua; pill boleh
@@ -276,7 +279,7 @@
                                                 @foreach ($navFavorites as $fav)
                                                     <a href="{{ route('products.show', $fav['slug']) }}" class="flex items-center gap-4 p-4 bg-white border-2 border-cream-500 rounded-2xl hover:shadow-md transition">
                                                         @if ($fav['image'])
-                                                            <img src="{{ $fav['image'] }}" alt="" class="w-16 h-16 object-contain rounded-lg shrink-0" width="64" height="64" loading="lazy">
+                                                            <img src="{{ $fav['image'] }}" alt="{{ $fav['name'] }}" aria-hidden="true" class="w-16 h-16 object-contain rounded-lg shrink-0" width="64" height="64" loading="lazy">
                                                         @endif
                                                         <span class="block">
                                                             @if (! empty($fav['category']))
@@ -328,9 +331,9 @@
          ubah posisi atau ukuran di sini = ubah juga di sana. data-melayang dipakai alat/uji/audit-section.mjs --}}
     <aside aria-label="Chat WhatsApp" x-data="{ menuHp: false }" x-on:menu-hp.window="menuHp = $event.detail" x-show="! menuHp">
         <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" data-melayang
-           class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5"
-           aria-label="Chat WhatsApp {{ $store['name'] }}">
-            <x-ikon name="whatsapp" class="size-8" />
+           class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5">
+            {{-- teks sr-only, bukan aria-label: perayap (Seobility "links without anchor text") hanya membaca isi link --}}
+            <x-ikon name="whatsapp" class="size-8" /><span class="sr-only">Chat WhatsApp {{ $store['name'] }}</span>
         </a>
     </aside>
 

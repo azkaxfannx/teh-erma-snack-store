@@ -17,7 +17,7 @@
                 <div class="relative flex justify-center lg:justify-end" aria-hidden="true">
                     <div class="animate-drift w-56 md:w-72 xl:w-80" style="--animation-duration: 6000ms">
                         <img src="{{ \App\Support\Aset::url('img/desain/maskot-kantong-360.webp') }}" srcset="{{ \App\Support\Aset::srcset('img/desain/maskot-kantong.webp', [360], 700) }}"
-                             sizes="(min-width: 1280px) 320px, (min-width: 768px) 288px, 224px" alt="" loading="lazy" width="700" height="714" class="block w-full h-auto rotate-[8deg] drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]">
+                             sizes="(min-width: 1280px) 320px, (min-width: 768px) 288px, 224px" alt="Kantong camilan Teh Erma Snack berisi snack kondang" loading="lazy" width="700" height="714" class="block w-full h-auto rotate-[8deg] drop-shadow-[0_20px_30px_rgba(0,0,0,0.35)]">
                     </div>
                 </div>
             </div>

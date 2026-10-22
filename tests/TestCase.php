@@ -22,6 +22,10 @@ abstract class TestCase extends BaseTestCase
         // asset selalu dari manifest build, walau Vite dev server sedang jalan (public/hot dari composer run dev):
         // tanpa ini header Link preload kosong dan nama file entry tidak bisa diperiksa (terjadi 16 Okt 2026)
         Vite::useHotFile(storage_path('framework/testing/tanpa-vite-dev.hot'));
+        // penanda statis Livewire "sudah merender komponen" (SupportAutoInjectedAssets) bertahan antar-request di satu
+        // proses test: sesudah /admin/login, beranda di test berikutnya ikut disisipi livewire.js (22 Okt 2026, urutan
+        // SeoPagesTest lalu LayoutTokoTest). Di production mod_php state PHP direset tiap request, jadi hanya di test
+        \Livewire\Livewire::flushState();
     }
 
     protected function makeWarehouse(): Warehouse
