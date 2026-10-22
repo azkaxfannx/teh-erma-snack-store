@@ -21,6 +21,8 @@
 /public/hot
 /public/js/filament
 /public/storage
+# APK app Android dan manifest OTA-nya: diterbitkan app/alat/terbitkan.mjs langsung ke server, bukan lewat git (biner besar)
+/public/unduh
 /storage/*.key
 /storage/pail
 /vendor

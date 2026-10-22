@@ -14,6 +14,7 @@ use App\Services\CheckoutService;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\PaymentService;
 use App\Support\Penanda;
+use App\Support\PesananSaya;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -31,11 +32,13 @@ use Throwable;
  */
 class OrderStatusController extends Controller
 {
-    public function show(string $code, string $token, PaymentService $payments, MidtransClient $midtrans): View
+    public function show(Request $request, string $code, string $token, PaymentService $payments, MidtransClient $midtrans): View
     {
         $order = $this->find($code, $token);
         $this->syncIfPending($order, $payments);
         $order->load(['items.product', 'payments', 'reviews']);
+        // halaman pesanan yang dibuka di perangkat ini masuk daftar "Pesanan saya" perangkat ini (tab Pesanan app belanja)
+        PesananSaya::catat($request, $order);
 
         return view('shop.order', [
             'penandaUlasan' => Penanda::semua(self::reviewRules()),

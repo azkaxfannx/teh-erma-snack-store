@@ -10,6 +10,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#602A78">
+    {{-- app kasir Android: layar tidak padam selama soundbox terbuka (Wake Lock API tidak ada di Android WebView). Suara
+         dibacakan TextToSpeech Android lewat jembatan speechSynthesis app (app/lib/inti/jembatan.dart) --}}
+    <meta name="teherma:layar-menyala" content="aktif">
     <title>Soundbox | {{ \App\Support\Settings::storeName() }}</title>
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     @vite(['resources/css/app.css'])

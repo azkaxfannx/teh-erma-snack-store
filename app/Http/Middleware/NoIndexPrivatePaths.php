@@ -15,10 +15,16 @@ use Symfony\Component\HttpFoundation\Response;
 class NoIndexPrivatePaths
 {
     /** Halaman toko yang ditautkan dari halaman publik: jangan diindeks, tautannya boleh diikuti. */
-    public const SHOP = ['keranjang', 'checkout', 'cek-pesanan'];
+    public const SHOP = ['keranjang', 'checkout', 'cek-pesanan', 'lainnya'];
 
-    /** Area privat: pesanan bertoken, API, kasir, soundbox, panel admin. */
-    public const PRIVATE = ['pesanan/*', 'ongkir/*', 'payment/*', 'kasir', 'kasir/*', 'soundbox', 'soundbox/*', 'admin', 'admin/*'];
+    /**
+     * Area privat: pesanan bertoken dan daftar pesanan perangkat ini, API, kasir, soundbox, panel admin, endpoint dan
+     * file app Android.
+     */
+    public const PRIVATE = [
+        'pesanan/*', 'pesanan-saya', 'pesanan-saya/*', 'ongkir/*', 'payment/*', 'kasir', 'kasir/*', 'soundbox', 'soundbox/*',
+        'admin', 'admin/*', 'app/*', 'unduh/*',
+    ];
 
     public function handle(Request $request, Closure $next): Response
     {

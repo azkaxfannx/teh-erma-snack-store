@@ -1,10 +1,13 @@
 <?php
 
+use App\Http\Controllers\AplikasiController;
 use App\Http\Controllers\MidtransNotificationController;
 use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\HomeController;
+use App\Http\Controllers\Shop\LainnyaController;
 use App\Http\Controllers\Shop\OrderStatusController;
 use App\Http\Controllers\Shop\PageController;
+use App\Http\Controllers\Shop\PesananSayaController;
 use App\Http\Controllers\Shop\ProductController;
 use App\Http\Controllers\Shop\ResellerController;
 use App\Http\Controllers\Shop\SeoController;
@@ -14,6 +17,7 @@ use App\Http\Controllers\KasirAuthController;
 use App\Livewire\Kasir\KasirPage;
 use App\Livewire\Shop\CheckoutPage;
 use App\Models\Page;
+use App\Support\Aplikasi;
 use Illuminate\Support\Facades\Route;
 
 // Toko online
@@ -40,6 +44,20 @@ Route::post('/pesanan/{code}/{token}/ulasan', [OrderStatusController::class, 're
 Route::get('/cek-pesanan', [OrderStatusController::class, 'lookupForm'])->name('order.lookup');
 Route::post('/cek-pesanan', [OrderStatusController::class, 'lookup'])
     ->middleware('throttle:10,1')->name('order.lookup.submit');
+
+// Pesanan yang dibuat atau dibuka di perangkat ini (tanpa akun) dan halaman info: tab Pesanan dan Lainnya app belanja
+Route::get('/pesanan-saya', [PesananSayaController::class, 'index'])->name('orders.mine');
+Route::post('/pesanan-saya/hapus', [PesananSayaController::class, 'lupakan'])
+    ->middleware('throttle:30,1')->name('orders.mine.forget');
+Route::get('/lainnya', LainnyaController::class)->name('more');
+
+// Cangkang app Android (repo app/): kerangka tab per app, verifikasi App Links, link download APK terbaru. File OTA
+// (public/unduh/<jenis>/versi.json dan APK bernama versi) disajikan langsung oleh web server, bukan route ini.
+Route::get('/app/{jenis}/konfigurasi.json', [AplikasiController::class, 'konfigurasi'])
+    ->whereIn('jenis', Aplikasi::JENIS)->name('app.config');
+Route::get('/.well-known/assetlinks.json', [AplikasiController::class, 'assetLinks'])->name('app.assetlinks');
+Route::get('/unduh/{jenis}/terbaru', [AplikasiController::class, 'unduh'])
+    ->whereIn('jenis', Aplikasi::JENIS)->name('app.download');
 
 Route::get('/reseller', [ResellerController::class, 'show'])->name('reseller');
 Route::post('/reseller', [ResellerController::class, 'store'])
