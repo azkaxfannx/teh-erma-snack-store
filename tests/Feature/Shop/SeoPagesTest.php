@@ -329,7 +329,10 @@ class SeoPagesTest extends TestCase
             'image' => 'produk/potato-stik.webp', 'gallery' => ['produk/potato-stik-2.webp'],
         ]);
 
-        foreach (['/', '/produk', '/kategori/keripik', '/produk/keripik-ubi-ungu', '/kontak'] as $path) {
+        $this->seed(ContentSeeder::class);
+
+        $halaman = ['/', '/produk', '/kategori/keripik', '/produk/keripik-ubi-ungu', '/kontak', '/faq', '/tentang-kami', '/cara-pesan', '/reseller'];
+        foreach ($halaman as $path) {
             $doc = new \DOMDocument;
             @$doc->loadHTML('<?xml encoding="utf-8"?>'.$this->get($path)->assertOk()->getContent());
             $xp = new \DOMXPath($doc);
@@ -344,16 +347,14 @@ class SeoPagesTest extends TestCase
                 $alt = array_map(fn (\DOMElement $i): string => $i->getAttribute('alt'), iterator_to_array($xp->query('.//img', $a)));
                 $this->assertNotSame('', trim($a->textContent.' '.implode(' ', $alt)), "$path: link tanpa anchor text ".$a->getAttribute('href'));
             }
-        }
 
-        // kata H1 beranda ("Renyahnya bikin nambah") muncul juga di isi di luar H1
-        $doc = new \DOMDocument;
-        @$doc->loadHTML('<?xml encoding="utf-8"?>'.$this->get('/')->getContent());
-        $xp = new \DOMXPath($doc);
-        $h1 = mb_strtolower(trim($xp->query('//h1')->item(0)->textContent));
-        $isi = mb_strtolower(implode(' ', array_map(fn ($n) => $n->nodeValue, iterator_to_array($xp->query('//main//text()[not(ancestor::h1) and not(ancestor::script) and not(ancestor::template)]')))));
-        foreach (preg_split('/\s+/', $h1) as $kata) {
-            $this->assertMatchesRegularExpression('/\b'.preg_quote($kata, '/').'\b/u', $isi, "kata H1 \"$kata\" tidak ada di isi beranda");
+            // tiap kata H1 muncul juga di teks halaman di luar H1 (beranda: "Renyahnya bikin nambah", katalog: "gurih",
+            // kontak: "hubungi", FAQ: "sering ditanya" pernah tidak ada)
+            $h1 = mb_strtolower(trim($xp->query('//h1')->item(0)->textContent));
+            $isi = mb_strtolower(implode(' ', array_map(fn ($n) => $n->nodeValue, iterator_to_array($xp->query('//body//text()[not(ancestor::h1) and not(ancestor::script) and not(ancestor::style)]')))));
+            foreach (preg_split('/\s+/u', $h1) as $kata) {
+                $this->assertMatchesRegularExpression('/(?<![\p{L}\p{N}])'.preg_quote($kata, '/').'(?![\p{L}\p{N}])/u', $isi, "$path: kata H1 \"$kata\" tidak ada di isi");
+            }
         }
     }
 

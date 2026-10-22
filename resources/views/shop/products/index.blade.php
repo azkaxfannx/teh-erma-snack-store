@@ -24,7 +24,8 @@
          selain itu satu kalimat umum tanpa klaim angka --}}
     @php
         $deskripsiKategori = trim(strip_tags((string) $activeCategory?->description));
-        $subjudul = $deskripsiKategori !== '' && mb_strlen($deskripsiKategori) <= 140 ? $deskripsiKategori : 'Temukan camilan favoritmu, lalu pesan langsung dari sini.';
+        // "gurih" = kata H1 katalog ("Camilan gurih dari Cilacap"), wajib muncul juga di isi (Seobility 22 Okt 2026)
+        $subjudul = $deskripsiKategori !== '' && mb_strlen($deskripsiKategori) <= 140 ? $deskripsiKategori : 'Temukan camilan gurih favoritmu, lalu pesan langsung dari sini.';
     @endphp
     <section class="container py-12 text-center">
         <h1 class="heading-display max-w-4xl mx-auto text-balance">{{ $activeCategory?->name ?? 'Camilan gurih dari Cilacap' }}</h1>

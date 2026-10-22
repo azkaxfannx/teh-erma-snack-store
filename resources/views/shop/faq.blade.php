@@ -12,7 +12,8 @@
         <div class="max-w-3xl mx-auto space-y-12">
             <div class="text-center space-y-4">
                 <h1 class="heading-xl text-balance">Pertanyaan yang sering ditanya</h1>
-                <p class="body-lg">Belum ketemu jawabannya? Chat kami lewat WhatsApp, kami balas di jam kerja.</p>
+                {{-- "sering ditanya" = kata H1, wajib muncul juga di isi (Seobility 22 Okt 2026) --}}
+                <p class="body-lg">Jawaban untuk hal yang sering ditanya pembeli: pesan, bayar, ongkir, pengiriman, retur, dan reseller. Belum ketemu jawabannya? Chat kami lewat WhatsApp, kami balas di jam kerja.</p>
             </div>
 
             @foreach ($kelompok as $nama => $isi)

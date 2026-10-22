@@ -22,7 +22,8 @@
         <div class="max-w-4xl mx-auto space-y-10">
             <div class="text-center space-y-4">
                 <h1 class="heading-xl">Hubungi kami</h1>
-                <p class="body-lg">Paling cepat lewat WhatsApp. Kirim nomor pesanan kalau tanya soal pesanan.</p>
+                {{-- "hubungi" = kata H1, wajib muncul juga di isi (Seobility 22 Okt 2026) --}}
+                <p class="body-lg">Paling cepat, hubungi kami lewat WhatsApp. Kirim nomor pesanan kalau tanya soal pesanan.</p>
             </div>
 
             <div class="grid md:grid-cols-2 gap-gutter">
