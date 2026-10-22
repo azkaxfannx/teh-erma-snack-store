@@ -47,18 +47,35 @@ class ProductController extends Controller
         abort_unless($product->is_active, 404);
         $product->load(['category', 'permits']);
 
-        $related = Product::query()
-            ->visible()
-            ->whereKeyNot($product->id)
-            ->when($product->category_id, fn ($q) => $q->orderByRaw('category_id = ? desc', [$product->category_id]))
-            ->limit(4)
-            ->get();
+        $related = self::related($product);
 
         return view('shop.products.show', [
             'product' => $product,
             'related' => $related,
             'available' => $stock->availableMap([$product->id, ...$related->pluck('id')->all()]),
         ]);
+    }
+
+    /**
+     * "Kamu mungkin juga suka": kategori yang sama dulu, lalu kategori lain, masing-masing MELINGKAR mulai sesudah produk
+     * ini di urutan katalog, jadi tiap produk ditautkan dari halaman produk sebelumnya. Dulu ORDER BY kategori jatuh di
+     * belakang sort_order (scope visible sudah mengurutkan), sehingga semua halaman produk menautkan empat produk teratas
+     * yang sama dan produk di urutan belakang tidak pernah ditautkan (Search Console 22 Okt 2026: Snack Kondang Balado
+     * "Crawled - currently not indexed", referring page tidak ada).
+     *
+     * @return Collection<int, Product>
+     */
+    public static function related(Product $product, int $limit = 4): Collection
+    {
+        $semua = Product::query()->visible()->get();
+        $posisi = $semua->search(fn (Product $p): bool => $p->is($product));
+        $melingkar = $posisi === false ? $semua : $semua->slice($posisi + 1)->concat($semua->take($posisi));
+
+        // sortBy stabil (PHP 8): urutan melingkar di dalam tiap kelompok tetap
+        return $melingkar->reject(fn (Product $p): bool => $p->is($product))
+            ->sortBy(fn (Product $p): int => $product->category_id && (int) $p->category_id === (int) $product->category_id ? 0 : 1)
+            ->take($limit)
+            ->values();
     }
 
     /**
