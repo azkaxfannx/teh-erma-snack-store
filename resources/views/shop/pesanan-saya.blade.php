@@ -34,8 +34,9 @@
                 <div class="rounded-3xl bg-cream-500 p-6 lg:p-8 text-center space-y-5">
                     <p class="heading-xs">Belum ada pesanan di perangkat ini</p>
                     <p class="body-md">Pesanan yang kamu buat di sini muncul otomatis. Pesan lewat HP atau browser lain? Cari pakai nomor pesanan dan nomor WhatsApp.</p>
-                    {{-- tombol konfirmasi di kanan dan terakhir (heuristic STANDAR Y); di HP keduanya selebar kartu --}}
-                    <div class="flex flex-col-reverse sm:flex-row sm:justify-center gap-3">
+                    {{-- tombol utama TERAKHIR: paling kanan saat sebaris, paling bawah saat bertumpuk di HP; urutan DOM =
+                         urutan tampil, tanpa flex-col-reverse (heuristic STANDAR Y) --}}
+                    <div class="flex flex-col sm:flex-row sm:justify-center gap-3">
                         <a href="{{ route('order.lookup') }}" class="button button-white">Cek pesanan</a>
                         <a href="{{ route('products.index') }}" class="button button-primary"><x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]">Lihat camilan</span><x-ikon name="sparkle" class="size-3" /></a>
                     </div>
@@ -72,14 +73,13 @@
                                 };
                             @endphp
                             <li class="rounded-3xl bg-white theme-border p-5 lg:p-6">
-                                <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                                    <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold {{ $kelasChip }}">
-                                        <x-ikon :name="$ikonChip" class="size-4" />{{ $order->status->getLabel() }}
-                                    </span>
-                                    <span class="text-sm">{{ $order->created_at->translatedFormat('d M Y, H.i') }} WIB</span>
-                                </div>
+                                {{-- urutan isi A9: chip di barisnya sendiri, nomor pesanan, lalu keterangan. Dulu tanggal di kanan chip,
+                                     dan di 390 chip "Menunggu bayar" yang lebar mendorongnya turun baris: posisi tanggal beda antar kartu --}}
+                                <span class="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-sm font-bold {{ $kelasChip }}">
+                                    <x-ikon :name="$ikonChip" class="size-4" />{{ $order->status->getLabel() }}
+                                </span>
                                 <p class="mt-3 text-lg font-bold tabular-nums tracking-wide">{{ $order->code }}</p>
-                                <p class="text-sm">{{ $jumlah }} bungkus{{ $order->fulfillment === \App\Enums\Fulfillment::Pickup ? ', ambil sendiri' : '' }}</p>
+                                <p class="text-sm">{{ $order->created_at->translatedFormat('d M Y, H.i') }} WIB &middot; {{ $jumlah }} bungkus{{ $order->fulfillment === \App\Enums\Fulfillment::Pickup ? ', ambil sendiri' : '' }}</p>
 
                                 @if ($foto->isNotEmpty())
                                     <div class="mt-4 flex items-center gap-2" aria-hidden="true">

@@ -39,6 +39,10 @@ class PesananSayaTest extends TestCase
         $this->assertStringContainsString('Belum ada pesanan di perangkat ini', $html);
         $this->assertStringContainsString('href="'.route('order.lookup').'"', $html);
         $this->assertStringContainsString('href="'.route('products.index').'"', $html);
+        // tombol utama (Lihat camilan) TERAKHIR di DOM dan tampil terakhir: tanpa flex-col-reverse (STANDAR Y)
+        $kosong = substr($html, strpos($html, 'Belum ada pesanan di perangkat ini'));
+        $this->assertLessThan(strpos($kosong, 'Lihat camilan'), strpos($kosong, 'Cek pesanan'));
+        $this->assertStringNotContainsString('flex-col-reverse', $kosong);
     }
 
     public function test_membuka_halaman_pesanan_mencatatnya_di_cookie_terbaru_di_depan(): void

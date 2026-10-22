@@ -69,10 +69,13 @@ class AdminPanelProvider extends PanelProvider
                 AccountWidget::class,
             ])
             // app admin Android (repo app/): sidik akun di tiap halaman panel, supaya login atau logout di satu tab memuat
-            // ulang tab lain yang masih memajang keadaan lama. Di browser meta ini tidak berefek apa pun.
+            // ulang tab lain yang masih memajang keadaan lama. Sebelum login (halaman login dan lupa password) bar tab
+            // native disembunyikan: kelima tabnya butuh login, jadi tiap ketukan cuma kembali ke halaman login. Di browser
+            // kedua meta ini tidak berefek apa pun.
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
-                fn (): string => '<meta name="teherma:akun" content="'.e(\App\Support\Aplikasi::sidikAkun(auth()->user())).'">',
+                fn (): string => '<meta name="teherma:akun" content="'.e(\App\Support\Aplikasi::sidikAkun(auth()->user())).'">'
+                    .(auth()->check() ? '' : '<meta name="teherma:bar-tab" content="sembunyi">'),
             )
             ->middleware([
                 EncryptCookies::class,

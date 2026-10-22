@@ -144,10 +144,16 @@ class AplikasiTest extends TestCase
     {
         $owner = User::factory()->owner()->create();
 
+        // tamu di halaman login: bar tab app disembunyikan (kelima tab butuh login)
+        $login = $this->get('/admin/login')->assertOk()->getContent();
+        $this->assertStringContainsString('<meta name="teherma:akun" content="tamu">', $login);
+        $this->assertStringContainsString('<meta name="teherma:bar-tab" content="sembunyi">', $login);
+
         $html = $this->actingAs($owner)->get('/admin')->assertOk()->getContent();
         $sidik = Aplikasi::sidikAkun($owner);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', $sidik);
         $this->assertStringContainsString('<meta name="teherma:akun" content="'.$sidik.'">', $html);
+        $this->assertStringNotContainsString('teherma:bar-tab', $html);
         $this->assertNotSame($sidik, Aplikasi::sidikAkun(User::factory()->create()));
     }
 

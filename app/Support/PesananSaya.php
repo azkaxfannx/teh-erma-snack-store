@@ -92,7 +92,8 @@ final class PesananSaya
             ->with('items.product')
             ->get()
             ->filter(fn (Order $o): bool => is_string($o->access_token) && hash_equals($o->access_token, $token[$o->code]))
-            ->sortByDesc('created_at')
+            // terbaru dulu; id memutus seri supaya pesanan bermenit sama tidak bertukar tempat tiap halaman dimuat
+            ->sortBy([['created_at', 'desc'], ['id', 'desc']])
             ->values();
     }
 
