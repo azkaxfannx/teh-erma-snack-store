@@ -203,4 +203,7 @@ export function daftarKeranjang(Alpine) {
     window.addEventListener('pageshow', (e) => {
         if (e.persisted) Alpine.store('keranjang').muatUlang();
     });
+    // app Android Teh Erma: tiap layar app punya halaman sendiri, dan layar ini tampil lagi sesudah layar di atasnya
+    // (keranjang, produk lain) ditutup. Keranjang bisa sudah berubah di sana: ambil keadaan terbaru dari server
+    window.addEventListener('teherma:tampil', () => Alpine.store('keranjang').muatUlang());
 }

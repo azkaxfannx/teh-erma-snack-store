@@ -14,7 +14,7 @@
         $pickup ? 'Pembeli di '.$kota.' bisa ambil sendiri tanpa ongkir.' : null,
     ]);
 @endphp
-<x-layouts.shop :full-title="$judulPenuh" :description="$deskripsi"
+<x-layouts.shop :full-title="$judulPenuh" judul-app="Kontak" :description="$deskripsi"
                 :jsonld="[\App\Support\StructuredData::webPage('ContactPage', 'Kontak '.$store['name'], route('contact'), $deskripsi)]">
     <x-shop.breadcrumb :items="[['Kontak', null]]" />
 

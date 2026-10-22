@@ -10,7 +10,7 @@
         'Daftar lewat formulir, admin menghubungi lewat WhatsApp.',
     ]);
 @endphp
-<x-layouts.shop :full-title="$judulPenuh" :description="$deskripsi"
+<x-layouts.shop :full-title="$judulPenuh" judul-app="Jadi reseller" :description="$deskripsi"
                 :jsonld="[\App\Support\StructuredData::webPage('WebPage', 'Reseller '.$store['name'], route('reseller'), $deskripsi)]">
     <x-shop.breadcrumb :items="[['Reseller', null]]" />
 

@@ -13,6 +13,8 @@
     {{-- app kasir Android: layar tidak padam selama soundbox terbuka (Wake Lock API tidak ada di Android WebView). Suara
          dibacakan TextToSpeech Android lewat jembatan speechSynthesis app (app/lib/inti/jembatan.dart) --}}
     <meta name="teherma:layar-menyala" content="aktif">
+    {{-- layar penuh ungu: app bar native tidak digambar, status bar mengikuti warna halaman --}}
+    <meta name="teherma:app-bar" content="sembunyi">
     <title>Soundbox | {{ \App\Support\Settings::storeName() }}</title>
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     @vite(['resources/css/app.css'])

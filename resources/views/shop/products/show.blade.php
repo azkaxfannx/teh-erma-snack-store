@@ -26,7 +26,7 @@
     $ringkasanUlasan = $product->reviewSummary();
     $ulasan = $ringkasanUlasan ? $product->reviews()->published()->limit(10)->get() : collect();
 @endphp
-<x-layouts.shop :full-title="\App\Support\Seo::productTitle($product)" :description="\App\Support\Seo::productDescription($product)"
+<x-layouts.shop :full-title="\App\Support\Seo::productTitle($product)" :judul-app="$product->name" :description="\App\Support\Seo::productDescription($product)"
                 :image="$product->image_url" :image-alt="$product->name.', '.$store['name']" og-type="product" :price="$product->price"
                 :canonical="route('products.show', $product)" :jsonld="[\App\Support\StructuredData::product($product, ! $habis, $ulasan, $ringkasanUlasan)]"
                 :bagikan-di-footer="false">

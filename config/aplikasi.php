@@ -25,13 +25,34 @@ return [
     'kontrak' => 1,
 
     /* Warna bar tab native, token resources/css/app.css: aktif --color-primary, diam --color-night-sky-300 (4,87:1 di
-       atas putih), garis --color-cream-900, pil --color-primary-soft. */
+       atas putih), garis --color-cream-900, pil --color-primary-soft. app_bar = latar app bar native tiap layar (krem
+       body toko; panel admin putih seperti topbar Filament). */
     'warna' => [
         'aktif' => '#602A78',
         'diam' => '#7D6B85',
         'alas' => '#FFFFFF',
         'garis' => '#EADDC9',
         'pil' => '#F2E8F6',
+        'app_bar' => '#FBF6EE',
+    ],
+
+    /*
+     * Aksi di kanan app bar native per app (App\Support\Aplikasi::konfigurasi). Bentuk:
+     *   jalur   path toko, dibuka sebagai layar baru di tab aktif
+     *   buka    alamat di luar app (WhatsApp); 'wa-toko' diganti link WhatsApp toko dari Pengaturan Toko
+     *   js      dijalankan di halaman yang tampil (membuka modal notifikasi Filament)
+     *   lencana angka kecil di atas ikon, dilapor halaman (keranjang: store Alpine keranjang; notifikasi: badge Filament)
+     */
+    'aksi' => [
+        'belanja' => [
+            ['kunci' => 'chat', 'ikon' => 'chat', 'label' => 'Chat WhatsApp', 'buka' => 'wa-toko'],
+            ['kunci' => 'keranjang', 'ikon' => 'shopping_bag', 'label' => 'Keranjang', 'jalur' => '/keranjang', 'lencana' => 'keranjang'],
+        ],
+        'admin' => [
+            ['kunci' => 'notifikasi', 'ikon' => 'notifications', 'label' => 'Notifikasi', 'lencana' => 'notifikasi',
+                'js' => "window.dispatchEvent(new CustomEvent('open-modal',{detail:{id:'database-notifications'}}))"],
+        ],
+        'kasir' => [],
     ],
 
     'jenis' => [
@@ -44,6 +65,9 @@ return [
                 ['kunci' => 'pesanan', 'label' => 'Pesanan', 'ikon' => 'receipt_long', 'jalur' => '/pesanan-saya', 'awalan' => ['/pesanan', '/cek-pesanan'], 'muat_ulang_saat_dibuka' => true],
                 ['kunci' => 'lainnya', 'label' => 'Lainnya', 'ikon' => 'more_horiz', 'jalur' => '/lainnya', 'awalan' => ['/reseller', '/faq', '/kontak', '/halaman']],
             ],
+            // halaman pesanan sesudah checkout: layar keranjang dan checkout di bawahnya dibuang dari tumpukan, jadi back
+            // pulang ke akar tab, bukan ke form checkout yang sudah terkirim
+            'tumpukan_bersih' => ['^/pesanan/[^/]+/[^/]+$'],
             'buka_di_browser' => ['accounts.google.com'],
             'buka_di_app_lain' => $appLain,
         ],
@@ -55,7 +79,8 @@ return [
                 ['kunci' => 'pesanan', 'label' => 'Pesanan', 'ikon' => 'receipt_long', 'jalur' => '/admin/orders', 'muat_ulang_saat_dibuka' => true],
                 ['kunci' => 'produk', 'label' => 'Produk', 'ikon' => 'inventory_2', 'jalur' => '/admin/products'],
                 ['kunci' => 'stok', 'label' => 'Stok', 'ikon' => 'warehouse', 'jalur' => '/admin/stock-levels', 'muat_ulang_saat_dibuka' => true],
-                ['kunci' => 'pengaturan', 'label' => 'Pengaturan', 'ikon' => 'settings', 'jalur' => '/admin/store-settings'],
+                // semua menu panel (termasuk Pengaturan toko): sidebar Filament disembunyikan di app (App\Filament\Pages\MenuApp)
+                ['kunci' => 'menu', 'label' => 'Menu', 'ikon' => 'menu', 'jalur' => '/admin/menu'],
             ],
             'buka_di_browser' => ['accounts.google.com'],
             'buka_di_app_lain' => $appLain,

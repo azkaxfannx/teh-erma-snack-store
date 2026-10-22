@@ -75,7 +75,12 @@ class AdminPanelProvider extends PanelProvider
             ->renderHook(
                 PanelsRenderHook::HEAD_END,
                 fn (): string => '<meta name="teherma:akun" content="'.e(\App\Support\Aplikasi::sidikAkun(auth()->user())).'">'
-                    .(auth()->check() ? '' : '<meta name="teherma:bar-tab" content="sembunyi">'),
+                    .(auth()->check() ? '' : '<meta name="teherma:bar-tab" content="sembunyi">')
+                    // MODE APP ADMIN (owner 22 Okt 2026: "full native"): app bar, tombol kembali, notifikasi, dan tab Menu
+                    // (/admin/menu) native menggantikan topbar, sidebar, dan breadcrumb Filament
+                    .(\App\Support\Aplikasi::jenis(request()) === 'admin'
+                        ? '<style>.fi-topbar-ctn,.fi-main-sidebar,.fi-breadcrumbs{display:none!important}</style>'
+                        : ''),
             )
             ->middleware([
                 EncryptCookies::class,

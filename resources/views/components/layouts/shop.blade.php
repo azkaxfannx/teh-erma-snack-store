@@ -17,6 +17,8 @@
     'livewire' => false,
     // baris "Bagikan halaman ini" di footer; halaman produk mematikannya karena punya baris bagikan sendiri di kolom produk
     'bagikanDiFooter' => true,
+    // judul layar di app bar native app belanja (meta teherma:judul); bawaan = $title, lalu nama toko
+    'judulApp' => null,
 ])
 @php
     // Judul, deskripsi, dan data terstruktur dirakit dari fakta database (App\Support\Seo dan StructuredData).
@@ -30,11 +32,19 @@
     $verifikasiBing = \App\Support\Settings::get('seo.bing_verification');
     // keadaan awal store keranjang di browser (resources/js/keranjang.js); jumlah di badge dari sumber yang sama
     $keranjang = [...\App\Support\Cart::payload(), 'url' => route('cart.sync')];
+    // MODE APP (22 Okt 2026, owner: "pastikan behavior semua app-nya full native"): halaman dibuka dari app Android Teh
+    // Erma. App punya app bar, bar tab, dan tombol kembali native, jadi pita pengumuman, header, footer, breadcrumb, dan
+    // tombol WhatsApp melayang website TIDAK dirender; judul layar dikirim lewat meta teherma:judul. Mesin pencari tidak
+    // pernah melihat mode ini (dipilih dari User-Agent app, App\Support\Aplikasi).
+    $dalamApp = \App\Support\Aplikasi::jenis(request());
 @endphp
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id"@if ($dalamApp) data-app="{{ $dalamApp }}"@endif>
 <head>
     <meta charset="utf-8">
+    @if ($dalamApp)
+        <meta name="teherma:judul" content="{{ $judulApp ?? $title ?? $store['name'] }}">
+    @endif
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     @if ($noReferrer)
@@ -108,6 +118,7 @@
 <body class="min-h-dvh flex flex-col overflow-x-hidden" x-data>
     <a href="#konten" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-[60] focus:bg-white focus:px-4 focus:py-2 focus:rounded-full">Langsung ke konten</a>
 
+    @unless ($dalamApp)
     <header>
         {{-- Bilah pengumuman: gradasi merek, tautan ke katalog --}}
         <div class="relative z-20">
@@ -333,18 +344,23 @@
             </nav>
         </div>
     </header>
+    @endunless
 
     <main id="konten" class="flex-1 relative z-0">
         {{ $slot }}
     </main>
 
-    @include('shop.partials.footer')
+    @unless ($dalamApp)
+        @include('shop.partials.footer')
+    @endunless
 
     @include('shop.partials.keranjang-laci')
 
     {{-- Tombol WhatsApp melayang (rujukan Kartika Sari dan Amanda Brownies), di dalam landmark supaya pembaca layar
          tidak menemukannya di luar region (axe region). Tombol kembali ke atas (ujung footer) menumpuk tepat di atasnya:
          ubah posisi atau ukuran di sini = ubah juga di sana. data-melayang dipakai alat/uji/audit-section.mjs --}}
+    {{-- di app: tombol WhatsApp ada di app bar native, jadi tombol melayang tidak dirender --}}
+    @unless ($dalamApp)
     <aside aria-label="Chat WhatsApp" x-data="{ menuHp: false }" x-on:menu-hp.window="menuHp = $event.detail" x-show="! menuHp">
         <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" data-melayang
            class="fixed z-30 right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] lg:right-6 lg:bottom-6 size-14 rounded-full bg-wa text-white flex items-center justify-center shadow-[-2px_4px_0_0_#602A78] transition-transform duration-150 interactive:-translate-y-0.5">
@@ -352,6 +368,7 @@
             <x-ikon name="whatsapp" class="size-8" /><span class="sr-only">Chat WhatsApp {{ $store['name'] }}</span>
         </a>
     </aside>
+    @endunless
 
     {{ $scripts ?? '' }}
 </body>

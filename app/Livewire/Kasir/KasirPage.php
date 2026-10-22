@@ -359,6 +359,6 @@ class KasirPage extends Component
     {
         return view('livewire.kasir.kasir-page', [
             'warehouses' => Warehouse::query()->where('is_active', true)->orderBy('name')->get(),
-        ]);
+        ])->layoutData(['appBar' => false]); // layar kasir penuh: app kasir Android tidak menggambar app bar di atasnya
     }
 }

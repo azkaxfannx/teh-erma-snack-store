@@ -53,14 +53,27 @@ final class Aplikasi
         $app = config('aplikasi.jenis.'.$jenis);
         abort_unless(is_array($app), 404);
 
+        $warna = config('aplikasi.warna');
+        if ($jenis === 'admin') {
+            $warna['app_bar'] = '#FFFFFF';
+        }
+
         return [
             'kontrak' => (int) config('aplikasi.kontrak'),
             'jenis' => $jenis,
             'nama' => $app['nama'],
             'tab' => $app['tab'],
+            'aksi' => array_map(function (array $aksi): array {
+                if (($aksi['buka'] ?? null) === 'wa-toko') {
+                    $aksi['buka'] = Phone::waLink(Settings::whatsapp(), 'Halo '.Settings::storeName().', saya mau tanya soal camilan.');
+                }
+
+                return $aksi;
+            }, config('aplikasi.aksi.'.$jenis, [])),
+            'tumpukan_bersih' => $app['tumpukan_bersih'] ?? [],
             'buka_di_browser' => $app['buka_di_browser'] ?? [],
             'buka_di_app_lain' => $app['buka_di_app_lain'] ?? [],
-            'warna' => config('aplikasi.warna'),
+            'warna' => $warna,
         ];
     }
 

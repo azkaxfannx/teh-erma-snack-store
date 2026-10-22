@@ -1,4 +1,4 @@
-@props(['title' => 'Kasir'])
+@props(['title' => 'Kasir', 'appBar' => true])
 {{-- Layout layar kasir tablet: layar penuh tanpa header toko, tidak diindeks mesin pencari. --}}
 <!DOCTYPE html>
 <html lang="id" class="h-full">
@@ -11,6 +11,10 @@
          tablet tidak padam selama layar kasir terbuka. Di browser kedua meta ini tidak berefek apa pun --}}
     <meta name="teherma:akun" content="{{ \App\Support\Aplikasi::sidikAkun(auth()->user()) }}">
     <meta name="teherma:layar-menyala" content="aktif">
+    <meta name="teherma:judul" content="{{ $title }}">
+    @unless ($appBar)
+        <meta name="teherma:app-bar" content="sembunyi">
+    @endunless
     <title>{{ $title }} | {{ \App\Support\Settings::storeName() }}</title>
     <link rel="icon" href="{{ asset('favicon.png') }}" type="image/png">
     @include('partials.ketikan-awal')

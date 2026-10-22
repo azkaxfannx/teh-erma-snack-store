@@ -14,7 +14,7 @@
         ? [['Produk', route('products.index')], [$activeCategory->name, null]]
         : [['Produk', null]];
 @endphp
-<x-layouts.shop :full-title="$judulPenuh" :description="$deskripsi" :canonical="$kanonik" :noindex="$search !== ''"
+<x-layouts.shop :full-title="$judulPenuh" :judul-app="$activeCategory?->name ?? 'Semua camilan'" :description="$deskripsi" :canonical="$kanonik" :noindex="$search !== ''"
                 :jsonld="[\App\Support\StructuredData::collectionPage($judul, $kanonik, $deskripsi, $products)]">
 
     <x-shop.breadcrumb :items="$remah" />
