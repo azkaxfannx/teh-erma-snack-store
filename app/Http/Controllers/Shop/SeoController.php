@@ -118,7 +118,7 @@ class SeoController extends Controller
         $out[] = '## Cara pesan, bayar, kirim, dan retur';
         $out[] = '';
         $out[] = '- Pesan di '.route('products.index').' lalu checkout tanpa akun (nama, nomor WhatsApp, alamat). Ongkos kirim dihitung otomatis dari berat dan alamat tujuan.';
-        $out[] = '- Bayar lewat '.Seo::paymentPhrase().'. Pesanan diproses dalam '.Settings::get('shipping.process_days', '1 sampai 2 hari kerja').' sesudah dibayar.';
+        $out[] = '- Bayar lewat '.Seo::paymentPhrase().'. '.\App\Support\ShippingSchedule::policySentence();
         $out[] = "- Barang salah, rusak, cacat, kedaluwarsa, atau terlambat bisa ditukar atau dananya kembali paling lambat {$returnDays} hari kerja sejak barang diterima.";
         $out[] = '- Status pesanan dan nomor resi: '.route('order.lookup').' (nomor pesanan dan nomor WhatsApp).';
         foreach (Page::query()->published()->orderBy('sort_order')->get() as $page) {

@@ -9,10 +9,12 @@ use Illuminate\Support\Collection;
 
 /**
  * Data terstruktur schema.org (JSON-LD) toko. Daftar property dicocokkan ke tabel Required/Recommended di dokumentasi
- * resmi Google (structured-data/merchant-listing, organization, return-policy, breadcrumb, faqpage; dikupas 16 Okt
- * 2026). Semua nilai dari database dan Pengaturan Toko. Yang tidak diketahui TIDAK ditulis: GTIN, jam buka, koordinat,
- * dan ongkir (shippingDetails WAJIB punya shippingRate pasti, padahal ongkir dihitung RajaOngkir per tujuan). Rating dan
- * review hanya dari ulasan asli pembeli yang sudah ditayangkan admin (sejak 22 Okt 2026); tanpa itu tidak ditulis.
+ * resmi Google (structured-data/merchant-listing, organization, return-policy, shipping-policy, breadcrumb, faqpage;
+ * dikupas 16 dan 22 Okt 2026). Semua nilai dari database dan Pengaturan Toko. Yang tidak diketahui TIDAK ditulis: GTIN,
+ * koordinat, dan TARIF ongkir (dihitung RajaOngkir per tujuan dan berat, sedangkan Google cuma mendukung tujuan setingkat
+ * negara untuk Indonesia). Kebijakan pengiriman ditulis global (ShippingService tanpa shippingRate, sah karena di level
+ * Organization semua properti ShippingConditions "recommended"), Offer merujuknya lewat @id. Rating dan review hanya
+ * dari ulasan asli pembeli yang sudah ditayangkan admin (sejak 22 Okt 2026); tanpa itu tidak ditulis.
  */
 final class StructuredData
 {
@@ -66,6 +68,40 @@ final class StructuredData
             ]],
             'sameAs' => self::sameAs() ?: null,
             'hasMerchantReturnPolicy' => self::returnPolicy(),
+            'hasShippingService' => self::shippingService(),
+        ];
+    }
+
+    public static function shippingServiceId(): string
+    {
+        return route('page.fixed', 'pengiriman').'#kebijakan-pengiriman';
+    }
+
+    /**
+     * Kebijakan pengiriman global (Google shipping-policy, dikupas 22 Okt 2026): handlingTime dengan cutoffTime dan hari
+     * kirim dari ShippingSchedule, tujuan seluruh Indonesia, lama perjalanan dari ETD RajaOngkir. Tanpa shippingRate:
+     * ongkir dihitung per kota dan berat, dan Google tidak mendukung wilayah di bawah negara untuk Indonesia, jadi satu
+     * angka tarif pasti menyesatkan sebagian pembeli.
+     */
+    public static function shippingService(): array
+    {
+        [$min, $max] = ShippingSchedule::transitDays();
+
+        return [
+            '@type' => 'ShippingService',
+            '@id' => self::shippingServiceId(),
+            'name' => 'Pengiriman ekspedisi',
+            'description' => ShippingSchedule::policySentence().' Ongkos kirim dihitung otomatis saat checkout dari berat paket dan alamat tujuan.',
+            'fulfillmentType' => 'https://schema.org/FulfillmentTypeDelivery',
+            'handlingTime' => ShippingSchedule::handlingTimeLd(),
+            'shippingConditions' => [[
+                '@type' => 'ShippingConditions',
+                'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'ID'],
+                'transitTime' => [
+                    '@type' => 'ServicePeriod',
+                    'duration' => ['@type' => 'QuantitativeValue', 'minValue' => $min, 'maxValue' => $max, 'unitCode' => 'DAY'],
+                ],
+            ]],
         ];
     }
 
@@ -137,6 +173,11 @@ final class StructuredData
             'itemCondition' => 'https://schema.org/NewCondition',
             'seller' => ['@type' => 'OnlineStore', '@id' => self::orgId(), 'name' => Settings::storeName()],
             'hasMerchantReturnPolicy' => self::offerReturnPolicy(),
+            // rujukan ke kebijakan global: Google meminta HANYA hasShippingService berisi @id (merchant listing, 22 Okt 2026)
+            'shippingDetails' => [
+                '@type' => 'OfferShippingDetails',
+                'hasShippingService' => ['@id' => self::shippingServiceId()],
+            ],
         ];
         if ($product->compare_at_price && $product->compare_at_price > $product->price) {
             $offer['priceSpecification'] = [[

@@ -184,6 +184,8 @@
                                     </label>
                                 @endforeach
                             </div>
+                            {{-- jadwal kirim owner 22 Okt 2026 (ShippingSchedule); estimasi kurir dihitung sejak paket diserahkan --}}
+                            <p class="mt-3 text-sm">{{ \App\Support\ShippingSchedule::shortLine() }}. Estimasi di atas adalah lama perjalanan kurir sesudah paket diserahkan.</p>
                         @endif
                     </div>
                     @error('courierKey')<p id="galat-courierKey" class="text-sm text-[#b42318]">{{ $message }}</p>@enderror
@@ -244,6 +246,12 @@
                     @if ($errorMessage)
                         <div class="rounded-2xl border-2 border-[#b42318] bg-white px-4 py-3 text-sm text-[#b42318] font-medium" role="alert" x-init="$el.scrollIntoView({ block: 'nearest' })">{{ $errorMessage }}</div>
                     @endif
+
+                    {{-- selama Midtrans masih sandbox, pembayaran online tidak bisa dibayar sungguhan: pembeli diarahkan ke WhatsApp
+                         (pesanan tetap tercatat, admin mencatat pembayaran manual). Hilang sendiri begitu mode production menyala. --}}
+                    @unless (config('midtrans.is_production'))
+                        <p class="text-sm rounded-2xl bg-accent-200 px-4 py-3">Pembayaran online sedang dalam proses aktivasi, jadi belum bisa menerima pembayaran sungguhan. Pesananmu tetap tercatat. Untuk membayar, <a href="{{ $store['waLink'] }}" target="_blank" rel="noopener" class="font-bold underline">chat kami lewat WhatsApp</a> dengan nomor pesananmu.</p>
+                    @endunless
 
                     <button type="submit" class="button button-primary w-full !py-5" wire:loading.attr="disabled" wire:target="placeOrder">
                         <x-ikon name="sparkle" class="size-3" />

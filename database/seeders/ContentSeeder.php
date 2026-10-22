@@ -82,7 +82,7 @@ HTML,
 <p>Pilihan kurir dan layanan (contohnya JNE, J&amp;T, SiCepat, POS Indonesia, AnterAja, dan TIKI) tampil saat checkout sesuai alamat tujuan. Ongkos kirim dihitung otomatis dari berat paket dan alamat tujuan, lalu ditambahkan ke total belanja sebelum kamu membayar. Jumlah yang kamu bayar sama dengan jumlah yang tertulis di halaman checkout.</p>
 <p>Berat paket dihitung dari berat tiap produk ditambah berat kemasan pengiriman. Kurir bisa menghitung berat dari ukuran paket (berat volumetrik) kalau ukurannya lebih menentukan daripada beratnya.</p>
 <h2>Waktu proses</h2>
-<p>Pesanan yang sudah dibayar dikemas dan diserahkan ke kurir dalam {waktu_proses}. Pesanan yang dibayar pada hari Minggu atau hari libur nasional diproses pada hari kerja berikutnya. Perkiraan lama perjalanan di halaman checkout berasal dari kurir dan bukan jaminan kami.</p>
+<p>{jadwal_kirim} Perkiraan lama perjalanan di halaman checkout berasal dari kurir dan bukan jaminan kami.</p>
 <h2>Nomor resi</h2>
 <p>Begitu paket diserahkan ke kurir, nomor resi tampil di halaman status pesananmu. Kamu bisa melacak paket di situs atau aplikasi kurir yang dipilih.</p>
 <h2>Ambil sendiri</h2>

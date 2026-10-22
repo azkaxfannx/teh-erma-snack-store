@@ -13,6 +13,7 @@ use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
+use App\Notifications\EmailPesanan;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\Pricing\OrderPricing;
 use App\Support\Phone;
@@ -145,12 +146,18 @@ class OrderService
             $attrs['courier_service'] = $courierService;
         }
 
-        return $this->transition($order, OrderStatus::Shipped, $attrs);
+        $order = $this->transition($order, OrderStatus::Shipped, $attrs);
+        EmailPesanan::kirim($order, EmailPesanan::DIKIRIM);
+
+        return $order;
     }
 
     public function markCompleted(Order $order): Order
     {
-        return $this->transition($order, OrderStatus::Completed, ['completed_at' => now()]);
+        $order = $this->transition($order, OrderStatus::Completed, ['completed_at' => now()]);
+        EmailPesanan::kirim($order, EmailPesanan::SELESAI);
+
+        return $order;
     }
 
     /**
@@ -193,8 +200,9 @@ class OrderService
         }
 
         ActivityLog::record('order.cancelled', $order, $reason);
+        EmailPesanan::kirim($order->refresh(), EmailPesanan::DIBATALKAN);
 
-        return $order->refresh();
+        return $order;
     }
 
     /** Retur sesudah dikirim atau selesai. $restock true kalau barang yang kembali masih layak jual. */

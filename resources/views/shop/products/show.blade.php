@@ -19,7 +19,7 @@
     $izin = $product->permits->filter(fn ($p) => $p->isValid())->sortBy(fn ($p) => $p->type->value)->values();
     $pilihan = \App\Models\Product::query()->visible()->get(['id', 'name', 'slug', 'image']);
     $waPesan = \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau pesan '.$product->name.' ('.\App\Support\Money::rupiah($product->price).').');
-    $prosesKirim = \App\Support\Settings::get('shipping.process_days');
+    $jadwalKirim = \App\Support\ShippingSchedule::shortLine();
     $gaItem = \App\Support\Analytics::item($product);
     // ulasan yang tayang: ringkasan (rata-rata, jumlah) dan 10 terbaru; data terstruktur memakai daftar yang SAMA dengan
     // yang terlihat (syarat review snippet Google)
@@ -155,9 +155,9 @@
                             @if ($habis)
                                 Stok sedang kosong. <a href="{{ $waPesan }}" target="_blank" rel="noopener" class="font-bold underline">Tanya kapan ada lagi lewat WhatsApp</a>
                             @elseif (! $allowNegative && $stok <= $product->min_stock)
-                                Sisa {{ $stok }} bungkus, siap dikirim {{ $prosesKirim }}.
+                                Sisa {{ $stok }} bungkus. {{ $jadwalKirim }}.
                             @else
-                                Siap dikirim {{ $prosesKirim }}.
+                                {{ $jadwalKirim }}.
                             @endif
                         </p>
                     </form>
@@ -208,7 +208,7 @@
                                             </ul>
                                             @break
                                         @case('kirim')
-                                            <p>Pesanan dikemas dan dikirim {{ $prosesKirim }} sesudah pembayaran masuk. Ongkir dan pilihan kurir terlihat di halaman checkout sebelum kamu bayar.</p>
+                                            <p>{{ \App\Support\ShippingSchedule::policySentence() }} Ongkir dan pilihan kurir terlihat di halaman checkout sebelum kamu bayar.</p>
                                             @if (\App\Support\Settings::get('shipping.pickup_enabled', true))<p>Mau ambil sendiri di Cilacap? Pilih "Ambil sendiri" saat checkout, ongkirnya nol.</p>@endif
                                             <p><a href="{{ route('page.fixed', 'pengiriman') }}">Baca info pengiriman lengkap</a></p>
                                             @break

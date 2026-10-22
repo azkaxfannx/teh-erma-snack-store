@@ -34,6 +34,8 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            // lupa password lewat email toko (SMTP Gmail sejak 22 Okt 2026); jawaban sama untuk email terdaftar atau tidak
+            ->passwordReset(\App\Filament\Auth\RequestPasswordReset::class)
             // halaman profil di menu akun: tiap pengguna panel bisa ganti nama, email, dan password sendiri (wajib
             // password lama). Resource Pengguna khusus pemilik, jadi tanpa ini admin tidak bisa ganti password sendiri.
             ->profile(isSimple: false)

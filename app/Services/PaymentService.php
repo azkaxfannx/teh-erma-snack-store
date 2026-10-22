@@ -10,6 +10,7 @@ use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Notifications\AdminAlert;
+use App\Notifications\EmailPesanan;
 use App\Services\Midtrans\MidtransClient;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -153,6 +154,7 @@ class PaymentService
         if ($result['negative']) {
             AdminAlert::stockNegative($result['order']);
         }
+        EmailPesanan::kirim($result['order'], EmailPesanan::DIBAYAR);
 
         return true;
     }
@@ -160,7 +162,8 @@ class PaymentService
     /** Pembayaran gagal, kedaluwarsa, atau batal. Pesanan ikut batal kalau tidak ada percobaan bayar lain yang masih menunggu. */
     public function markFailed(Payment $payment, PaymentStatus $status, string $reason): bool
     {
-        $order = DB::transaction(function () use ($payment, $status, $reason): ?Order {
+        $batalSekarang = false;
+        $order = DB::transaction(function () use ($payment, $status, $reason, &$batalSekarang): ?Order {
             $payment = Payment::query()->lockForUpdate()->findOrFail($payment->id);
             if ($payment->status !== PaymentStatus::Pending) {
                 return null;
@@ -180,6 +183,7 @@ class PaymentService
                     'cancelled_at' => now(),
                     'cancel_reason' => $reason,
                 ])->save();
+                $batalSekarang = true;
             }
 
             return $order;
@@ -191,6 +195,10 @@ class PaymentService
 
         if ($order->status === OrderStatus::Cancelled) {
             $this->stock->release($order, $reason);
+        }
+        // email batal hanya untuk pembatalan yang terjadi di panggilan ini, bukan pesanan yang sudah batal sebelumnya
+        if ($batalSekarang) {
+            EmailPesanan::kirim($order, EmailPesanan::DIBATALKAN);
         }
 
         return true;

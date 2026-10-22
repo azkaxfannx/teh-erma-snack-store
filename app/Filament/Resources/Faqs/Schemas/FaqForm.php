@@ -28,7 +28,7 @@ class FaqForm
                             ->required()
                             ->toolbarButtons(['bold', 'italic', 'link', 'bulletList', 'orderedList', 'undo', 'redo'])
                             ->columnSpanFull()
-                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {waktu_proses}, {batas_retur}, {cara_bayar}'),
+                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {jadwal_kirim}, {batas_retur}, {cara_bayar}'),
                         TextInput::make('group')
                             ->label('Kelompok FAQ')
                             ->placeholder('Contoh: Pemesanan, Pengiriman, Produk')

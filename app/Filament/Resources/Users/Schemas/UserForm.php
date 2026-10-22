@@ -69,7 +69,7 @@ class UserForm
 
                                 return false;
                             })
-                            ->helperText('Kasir hanya bisa membuka layar /kasir, tidak bisa masuk panel.'),
+                            ->helperText('Kasir tidak bisa masuk panel. Kasir memakai app kasir; layar web /kasir hanya bisa dibuka kalau "Kasir lewat web" dinyalakan di Pengaturan Toko.'),
 
                         Toggle::make('is_active')
                             ->label('Akun aktif')

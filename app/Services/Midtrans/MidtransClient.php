@@ -41,6 +41,55 @@ class MidtransClient
     }
 
     /**
+     * Konfigurasi yang PASTI membuat pembayaran gagal, atau null. Hanya awalan "SB-" yang pasti sandbox (akun lama); key
+     * sandbox akun baru berbentuk "Mid-server-"/"Mid-client-" sama dengan production (terukur 22 Okt 2026: key sandbox
+     * tehermasnack.id berawalan Mid-), jadi kecocokan mode dibuktikan probeKey(), bukan dari awalan. Tidak pernah memuat
+     * isi key. Dipakai midtrans:cek dan widget panel.
+     */
+    public function configProblem(): ?string
+    {
+        $server = $this->serverKey();
+        $client = $this->clientKey();
+        if ($server === '' || $client === '') {
+            return 'Server key atau client key Midtrans belum diisi.';
+        }
+
+        $sandboxLama = str_starts_with($server, 'SB-');
+        if ($sandboxLama !== str_starts_with($client, 'SB-')) {
+            return 'Server key dan client key Midtrans beda bentuk (satu berawalan SB-, satu tidak): kemungkinan dari mode atau akun berbeda.';
+        }
+        if ($this->isProduction() && $sandboxLama) {
+            return 'Mode production menyala, tapi key Midtrans masih key sandbox (awalan SB-).';
+        }
+
+        return null;
+    }
+
+    /**
+     * Uji server key TANPA membuat transaksi: Status API untuk order_id acak. 404 "Transaction doesn't exist" = key
+     * diterima di mode ini; 401 = key salah atau beda mode (terukur 16 Okt 2026: key sandbox ke production menjawab 401
+     * "Unknown Merchant").
+     *
+     * @return array{ok: bool, kode: string, pesan: string}
+     */
+    public function probeKey(): array
+    {
+        try {
+            $response = $this->http()->timeout(15)->get($this->apiUrl('/v2/CEK-KEY-'.bin2hex(random_bytes(4)).'/status'));
+        } catch (Throwable $e) {
+            return ['ok' => false, 'kode' => 'koneksi', 'pesan' => mb_substr($e->getMessage(), 0, 200)];
+        }
+
+        $kode = (string) ($response->json('status_code') ?? $response->status());
+
+        return [
+            'ok' => $kode === '404',
+            'kode' => $kode,
+            'pesan' => mb_substr((string) ($response->json('status_message') ?? ''), 0, 200),
+        ];
+    }
+
+    /**
      * Buat transaksi Snap. Kembali token dan redirect_url.
      *
      * @return array{token:string, redirect_url:string}

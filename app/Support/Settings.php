@@ -45,7 +45,14 @@ final class Settings
         'shipping.couriers' => ['jne', 'jnt', 'sicepat', 'pos', 'anteraja', 'tiki'],
         'shipping.pickup_enabled' => true,
         'shipping.packaging_weight_gram' => 100,
-        'shipping.process_days' => '1 sampai 2 hari kerja',
+        // owner 22 Okt 2026: lunas sebelum 16.00 WIB dikirim hari itu juga (ekspedisi maupun sameday), setiap hari
+        // (sejalan dengan jam buka 24 jam). Menggantikan 'shipping.process_days' ("1 sampai 2 hari kerja"). App\Support\ShippingSchedule
+        'shipping.cutoff_time' => '16:00',
+        'shipping.dispatch_days' => [1, 2, 3, 4, 5, 6, 7],
+        // lama perjalanan kurir untuk data terstruktur: ETD RajaOngkir dari Cilacap ke Cilacap, Jakarta, Surabaya, Medan,
+        // Gowa, Jayapura (22 Okt 2026): layanan reguler tercepat 1 sampai 4 hari, yang terlama sekitar 7 hari
+        'shipping.transit_min_days' => 1,
+        'shipping.transit_max_days' => 7,
 
         // batas waktu retur, dibaca halaman Kebijakan Pengembalian (data terstruktur) dan llms.txt
         'returns.window_days' => 2,
@@ -62,6 +69,9 @@ final class Settings
         'reseller.summary' => 'Kami menerima reseller dari kota mana pun. Isi formulir pendaftaran, admin akan menghubungi lewat WhatsApp untuk mengirim daftar harga reseller dan syaratnya.',
 
         'soundbox.announce_cash' => false,
+        // owner 22 Okt 2026: "untuk yang kasir, nanti dari app only ya ... cukup dimatikan saja routenya atau bagaimana,
+        // tapi jangan hapus kodenya". Mati = semua route /kasir menjawab 404 (KasirWebAktif); code layar kasir web utuh.
+        'kasir.web_enabled' => false,
 
         'home.hero_title' => 'Renyahnya bikin nambah',
         'home.hero_subtitle' => 'Keripik, kerupuk, dan snack gurih dari Teh Erma di Cilacap, dikemas rapi dan dikirim ke seluruh Indonesia.',

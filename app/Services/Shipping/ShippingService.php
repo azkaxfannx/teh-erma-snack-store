@@ -17,8 +17,11 @@ use Throwable;
  */
 class ShippingService
 {
-    /** Layanan yang tidak cocok untuk paket camilan (dokumen, barang berbahaya, kargo besar). */
-    private const SKIP_SERVICE = '/\b(DOK|DOC|DOCUMENT|DANGEROUS|VALUABLE|KARGO|CARGO|TRC|TRUCK|MIC|JTR)\b/i';
+    /**
+     * Layanan yang tidak cocok untuk paket camilan (dokumen, barang berbahaya, kargo besar). T15/T25/T60 = trucking TIKI
+     * berminimum berat: 22 Okt 2026 tampil di checkout seharga Rp350.000 sampai Rp7.000.000 untuk paket 1 kg.
+     */
+    private const SKIP_SERVICE = '/\b(DOK|DOC|DOCUMENT|DANGEROUS|VALUABLE|KARGO|CARGO|TRC|TRUCK|MIC|JTR|T\d{2})\b/i';
 
     /** @return list<array{id:int,label:string,province:string,city:string,district:string,subdistrict:string,zip:string}> */
     public function searchDestinations(string $query): array
@@ -73,7 +76,13 @@ class ShippingService
         $key = 'ro.cost.'.md5(implode('|', [$origin, $destinationId, $weight, implode(':', $couriers)]));
         $cached = Cache::get($key);
         if (is_array($cached)) {
-            return ['options' => array_map(fn (array $o) => ShippingOption::fromArray($o), $cached), 'error' => null];
+            // disaring lagi: cache yang lahir sebelum daftar SKIP_SERVICE bertambah tetap bersih
+            $options = array_values(array_filter(
+                array_map(fn (array $o) => ShippingOption::fromArray($o), $cached),
+                fn (ShippingOption $o): bool => ! $this->skipped($o->service, $o->description),
+            ));
+
+            return ['options' => $options, 'error' => $options === [] ? 'Belum ada kurir yang melayani alamat ini.' : null];
         }
 
         $data = $this->request('post', 'calculate/domestic-cost', [
@@ -93,7 +102,7 @@ class ShippingService
             if (! is_array($row) || ! isset($row['code'], $row['service'], $row['cost'])) {
                 continue;
             }
-            if (preg_match(self::SKIP_SERVICE, (string) $row['service'].' '.(string) ($row['description'] ?? ''))) {
+            if ($this->skipped((string) $row['service'], (string) ($row['description'] ?? ''))) {
                 continue;
             }
             $options[] = new ShippingOption(
@@ -163,6 +172,11 @@ class ShippingService
 
             return null;
         }
+    }
+
+    private function skipped(string $service, string $description): bool
+    {
+        return preg_match(self::SKIP_SERVICE, $service.' '.$description) === 1;
     }
 
     private function shortCourierName(string $code, string $name): string

@@ -61,12 +61,15 @@ Route::get('/{indexNowKey}.txt', [SeoController::class, 'indexNowKey'])->where('
 // Pembayaran
 Route::post('/payment/midtrans/notification', MidtransNotificationController::class)->name('midtrans.notification');
 
-// Kasir (tablet) dan soundbox (HP)
-Route::get('/kasir/masuk', [KasirAuthController::class, 'form'])->name('kasir.login');
-Route::post('/kasir/masuk', [KasirAuthController::class, 'login'])->middleware('throttle:10,1')->name('kasir.login.submit');
-Route::post('/kasir/keluar', [KasirAuthController::class, 'logout'])->name('kasir.logout');
-Route::livewire('/kasir', KasirPage::class)->middleware('kasir')->name('kasir');
-Route::get('/kasir/struk/{order:code}', [KasirAuthController::class, 'receipt'])->middleware('kasir')->name('kasir.receipt');
+// Kasir (tablet) dan soundbox (HP). Layar kasir web mati selama Pengaturan Toko "Kasir lewat web" mati (owner 22 Okt
+// 2026: kasir lewat app saja, code tetap disimpan); soundbox web tetap jalan.
+Route::middleware('kasir.web')->group(function (): void {
+    Route::get('/kasir/masuk', [KasirAuthController::class, 'form'])->name('kasir.login');
+    Route::post('/kasir/masuk', [KasirAuthController::class, 'login'])->middleware('throttle:10,1')->name('kasir.login.submit');
+    Route::post('/kasir/keluar', [KasirAuthController::class, 'logout'])->name('kasir.logout');
+    Route::livewire('/kasir', KasirPage::class)->middleware('kasir')->name('kasir');
+    Route::get('/kasir/struk/{order:code}', [KasirAuthController::class, 'receipt'])->middleware('kasir')->name('kasir.receipt');
+});
 
 Route::get('/soundbox', [SoundboxController::class, 'page'])->name('soundbox');
 Route::prefix('soundbox/api')->middleware('throttle:120,1')->group(function () {

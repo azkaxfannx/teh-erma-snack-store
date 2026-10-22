@@ -58,6 +58,8 @@ class TerjemahanTest extends TestCase
 
     public function test_login_kasir_salah_format_email_berbahasa_indonesia(): void
     {
+        // layar kasir web mati bawaan sejak 22 Okt 2026 (kasir lewat app); code-nya tetap dijaga test ini
+        \App\Support\Settings::set('kasir.web_enabled', true);
         $this->from('/kasir/masuk')->post('/kasir/masuk', ['email' => 'bukan-email', 'password' => ''])
             ->assertSessionHasErrors([
                 'email' => 'Kolom email harus berisi alamat email yang valid.',

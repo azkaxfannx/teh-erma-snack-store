@@ -126,16 +126,18 @@ class PageResourceTest extends TestCase
             'store.postal_code' => '53223',
             'store.whatsapp' => '6281234567890',
             'store.email' => 'toko@teherma.com',
-            'shipping.process_days' => '1 hari kerja',
+            'shipping.cutoff_time' => '15:30',
         ]);
 
-        $template = 'Selamat datang di {nama_toko}, alamat di {alamat}. Hubungi kami di {whatsapp} atau email {email}. Proses kirim {waktu_proses}.';
+        $template = 'Selamat datang di {nama_toko}, alamat di {alamat}. Hubungi kami di {whatsapp} atau email {email}. {jadwal_kirim} Lama: dikirim dalam {waktu_proses}.';
         $rendered = PageController::renderTokens($template);
 
         $this->assertStringContainsString('Camilan Teh Erma', $rendered);
         $this->assertStringContainsString('Jl. Kenanga No. 12, Cilacap, Jawa Tengah, 53223', $rendered);
         $this->assertStringContainsString('0812-3456-7890', $rendered);
         $this->assertStringContainsString('mailto:toko@teherma.com', $rendered);
-        $this->assertStringContainsString('1 hari kerja', $rendered);
+        $this->assertStringContainsString('Pesanan yang lunas sebelum 15.30 WIB dikirim hari itu juga', $rendered);
+        $this->assertStringContainsString('dikirim dalam hari yang sama untuk pesanan yang lunas sebelum 15.30 WIB', $rendered);
+        $this->assertStringNotContainsString('{', $rendered);
     }
 }

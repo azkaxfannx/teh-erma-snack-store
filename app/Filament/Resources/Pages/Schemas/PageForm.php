@@ -47,7 +47,7 @@ class PageForm
                             ->label('Isi halaman')
                             ->required()
                             ->columnSpanFull()
-                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {waktu_proses}, {batas_retur}, {cara_bayar}'),
+                            ->helperText('Token yang dapat dipakai: {nama_toko}, {alamat}, {whatsapp}, {email}, {jadwal_kirim}, {batas_retur}, {cara_bayar}'),
                     ])
                     ->columns(2),
 

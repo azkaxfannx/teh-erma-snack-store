@@ -2,6 +2,8 @@
 
 namespace App\Notifications;
 
+use App\Enums\Fulfillment;
+use App\Enums\OrderChannel;
 use App\Enums\UserRole;
 use App\Models\Order;
 use App\Models\Payment;
@@ -9,6 +11,7 @@ use App\Models\ProductReview;
 use App\Models\ResellerApplication;
 use App\Models\User;
 use App\Support\Money;
+use App\Support\ShippingSchedule;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Illuminate\Support\Collection;
@@ -23,15 +26,24 @@ final class AdminAlert
 {
     public static function orderPaid(Order $order, Payment $payment): void
     {
+        // jadwal kirim (owner 22 Okt 2026): lunas sebelum jam cut-off dikirim hari itu juga
+        $kirim = match (true) {
+            $order->fulfillment === Fulfillment::Pickup => ' Ambil sendiri: pembeli konfirmasi waktu ambil lewat WhatsApp.',
+            $order->paid_at !== null => ' Jadwal kirim: '.ShippingSchedule::dispatchDate($order->paid_at)->locale('id')->translatedFormat('l, j F').'.',
+            default => '',
+        };
+
         self::send(
             Notification::make()
                 ->title('Pesanan '.$order->code.' dibayar')
-                ->body($order->customer_name.' membayar '.Money::rupiah($payment->amount).' lewat '.$payment->channelLabel().'.')
+                ->body($order->customer_name.' membayar '.Money::rupiah($payment->amount).' lewat '.$payment->channelLabel().'.'.($order->channel === OrderChannel::Pos ? '' : $kirim))
                 ->icon('heroicon-o-banknotes')
                 ->success()
                 ->actions([
                     Action::make('lihat')->label('Lihat pesanan')->url(url('/admin/orders/'.$order->id)),
                 ]),
+            // penjualan kasir tidak dikirim ke email toko supaya inbox tidak banjir; loncengnya tetap
+            email: $order->channel !== OrderChannel::Pos,
         );
     }
 
@@ -86,7 +98,7 @@ final class AdminAlert
             ->get();
     }
 
-    private static function send(Notification $notification): void
+    private static function send(Notification $notification, bool $email = true): void
     {
         try {
             $users = self::recipients();
@@ -95,6 +107,11 @@ final class AdminAlert
             }
         } catch (Throwable $e) {
             Log::warning('Notifikasi admin gagal dikirim', ['message' => $e->getMessage()]);
+        }
+
+        // salinan ke email toko (sejak 22 Okt 2026, SMTP Gmail); gagal antre tidak menggagalkan apa pun
+        if ($email) {
+            EmailToko::dariPanel($notification);
         }
     }
 }

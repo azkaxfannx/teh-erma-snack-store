@@ -16,7 +16,10 @@ return Application::configure(basePath: dirname(__DIR__))
         // nginx (TLS) meneruskan ke Apache lewat loopback; tanpa ini URL dan cookie secure terbaca http
         $middleware->trustProxies(at: ['127.0.0.1', '::1']);
 
-        $middleware->alias(['kasir' => \App\Http\Middleware\EnsureKasir::class]);
+        $middleware->alias([
+            'kasir' => \App\Http\Middleware\EnsureKasir::class,
+            'kasir.web' => \App\Http\Middleware\KasirWebAktif::class,
+        ]);
 
         // tamu di API tidak pernah di-redirect (handler menjawab 401 JSON); tanpa ini middleware auth menghitung
         // route('login') yang tidak ada dan /api/* tanpa header Accept JSON jadi 500. Tamu web lain ke login panel.

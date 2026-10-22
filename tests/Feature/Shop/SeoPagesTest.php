@@ -303,7 +303,8 @@ class SeoPagesTest extends TestCase
         $this->get('/keranjang')->assertOk()->assertHeader('X-Robots-Tag', 'noindex');
         $this->get('/cek-pesanan')->assertOk()->assertHeader('X-Robots-Tag', 'noindex');
         $this->get('/admin/login')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
-        $this->get('/kasir/masuk')->assertHeader('X-Robots-Tag', 'noindex, nofollow');
+        \App\Support\Settings::set('kasir.web_enabled', true);
+        $this->get('/kasir/masuk')->assertOk()->assertHeader('X-Robots-Tag', 'noindex, nofollow');
         $this->get('/')->assertOk()->assertHeaderMissing('X-Robots-Tag');
         $this->get('/produk/keripik-ubi-ungu')->assertOk()->assertHeaderMissing('X-Robots-Tag');
     }

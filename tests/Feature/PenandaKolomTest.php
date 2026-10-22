@@ -33,6 +33,8 @@ class PenandaKolomTest extends TestCase
     {
         parent::setUp();
         Settings::set('stock.allow_negative', false);
+        // layar kasir web mati bawaan sejak 22 Okt 2026 (kasir lewat app); penandanya tetap diuji selama code-nya ada
+        Settings::set('kasir.web_enabled', true);
         User::factory()->owner()->create();
         Http::fake([
             'rajaongkir.komerce.id/*' => Http::response(['meta' => ['code' => 200], 'data' => [

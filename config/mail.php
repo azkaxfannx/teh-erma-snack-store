@@ -115,4 +115,10 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    // tema warna brand (resources/views/vendor/mail/html/themes/teherma.css); komponen mail lain tetap dari vendor
+    'markdown' => [
+        'theme' => env('MAIL_MARKDOWN_THEME', 'teherma'),
+        'paths' => [resource_path('views/vendor/mail')],
+    ],
+
 ];

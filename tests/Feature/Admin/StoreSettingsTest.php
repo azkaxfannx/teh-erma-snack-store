@@ -202,7 +202,8 @@ class StoreSettingsTest extends TestCase
         $this->assertSame('Jl. Yos Sudarso', Settings::get('store.address'));
         $this->assertSame('Teh Erma Snack', Settings::storeName());
         $this->assertSame('6285292812328', Settings::whatsapp());
-        $this->assertSame('1 sampai 2 hari kerja', Settings::get('shipping.process_days'));
+        $this->assertSame('16:00', \App\Support\ShippingSchedule::cutoff());
+        $this->assertSame([1, 2, 3, 4, 5, 6, 7], \App\Support\ShippingSchedule::days());
         $this->assertSame('G-XQL0WNBGSZ', Settings::get('seo.ga4_id'));
     }
 }

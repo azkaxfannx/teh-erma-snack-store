@@ -12,6 +12,7 @@ use App\Exceptions\CheckoutException;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
+use App\Notifications\EmailPesanan;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\Pricing\OrderPricing;
 use App\Services\Pricing\PriceQuote;
@@ -86,7 +87,7 @@ class CheckoutService
             throw new CheckoutException('Nomor WhatsApp tidak valid.');
         }
 
-        return DB::transaction(function () use ($quote, $data, $fulfillment, $shippingOption, $phone, $channel): Order {
+        $order = DB::transaction(function () use ($quote, $data, $fulfillment, $shippingOption, $phone, $channel): Order {
             $customer = $this->customers->upsert(
                 (string) $data['name'],
                 $phone,
@@ -134,6 +135,11 @@ class CheckoutService
 
             return $order->refresh();
         });
+
+        // sesudah commit: email "tinggal bayar" berisi link halaman pesanan (hanya kalau pembeli mengisi email)
+        EmailPesanan::kirim($order, EmailPesanan::TERCATAT);
+
+        return $order;
     }
 
     /** Simpan baris item dari hasil hitung (harga snapshot saat pesan). */

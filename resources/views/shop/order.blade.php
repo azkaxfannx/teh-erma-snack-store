@@ -19,6 +19,10 @@
         unset($langkah[3]);
     }
     $waTanya = \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau tanya soal pesanan '.$order->code.'.');
+    // jadwal kirim (owner 22 Okt 2026: lunas sebelum jam cut-off dikirim hari itu juga); null kalau jadwalnya sudah lewat
+    $jadwalKirim = in_array($status, [OrderStatus::Paid, OrderStatus::Processing], true)
+        && $order->fulfillment !== \App\Enums\Fulfillment::Pickup && $order->paid_at
+        ? \App\Support\ShippingSchedule::dispatchPhrase($order->paid_at) : null;
 @endphp
 <x-layouts.shop :title="'Pesanan '.$order->code" :noindex="true" :no-referrer="true" :ga-page-location="url('/pesanan/'.$order->code)">
     @if ($menunggu)
@@ -45,6 +49,9 @@
                     @default {{ $status->getLabel() }}
                 @endswitch
             </h1>
+            @if ($jadwalKirim)
+                <p class="body-lg">Dijadwalkan dikirim {{ $jadwalKirim }}.</p>
+            @endif
             @if ($justCreated)
                 <p class="body-md rounded-2xl bg-accent-200 px-5 py-3 inline-block">Pesanan sudah tercatat. Simpan link halaman ini untuk cek status kapan saja.</p>
             @endif
@@ -74,6 +81,10 @@
                                 </button>
                             </div>
                         @endif
+                        @unless (config('midtrans.is_production'))
+                            {{-- Midtrans masih sandbox: pembayaran online belum bisa dibayar sungguhan, jadi jalan keluarnya WhatsApp --}}
+                            <p class="text-sm rounded-2xl bg-accent-200 px-4 py-3">Pembayaran online sedang dalam proses aktivasi, jadi belum bisa menerima pembayaran sungguhan. Untuk membayar pesanan ini, <a href="{{ \App\Support\Phone::waLink($store['wa'], 'Halo '.$store['name'].', saya mau bayar pesanan '.$order->code.' ('.Money::rupiah($order->total).').') }}" target="_blank" rel="noopener" class="font-bold underline">chat kami lewat WhatsApp</a>.</p>
+                        @endunless
                         <button type="button" class="button button-primary w-full !py-5" x-on:click="bayar()" x-bind:disabled="memuat">
                             <x-ikon name="sparkle" class="size-3" /><span class="relative z-[1]" x-text="memuat ? 'Membuka pembayaran...' : 'Bayar sekarang'">Bayar sekarang</span><x-ikon name="sparkle" class="size-3" />
                         </button>

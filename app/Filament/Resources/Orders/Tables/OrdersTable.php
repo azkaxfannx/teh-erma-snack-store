@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Models\Order;
 use App\Support\Money;
 use App\Support\Phone;
+use App\Support\ShippingSchedule;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Tables\Columns\TextColumn;
@@ -55,6 +56,18 @@ class OrdersTable
                     ->label('Status')
                     ->badge(),
 
+                // jadwal kirim (owner 22 Okt 2026): lunas sebelum jam cut-off dikirim hari itu juga
+                TextColumn::make('jadwal_kirim')
+                    ->label('Kirim')
+                    ->state(fn (Order $record): ?string => self::jadwalKirim($record))
+                    ->badge()
+                    ->color(fn (?string $state): string => match ($state) {
+                        'Terlambat' => 'danger',
+                        'Hari ini' => 'warning',
+                        default => 'gray',
+                    })
+                    ->placeholder('-'),
+
                 TextColumn::make('latestPayment.status')
                     ->label('Pembayaran')
                     ->badge()
@@ -100,5 +113,21 @@ class OrdersTable
             ->recordActions([
                 ViewAction::make(),
             ]);
+    }
+
+    /** "Hari ini", "Besok", nama hari, atau "Terlambat" untuk pesanan lunas yang dikirim kurir dan belum diserahkan. */
+    public static function jadwalKirim(Order $order): ?string
+    {
+        if (! in_array($order->status, [OrderStatus::Paid, OrderStatus::Processing], true)
+            || $order->fulfillment === Fulfillment::Pickup || ! $order->paid_at) {
+            return null;
+        }
+
+        return match ($frasa = ShippingSchedule::dispatchPhrase($order->paid_at)) {
+            null => 'Terlambat',
+            'hari ini' => 'Hari ini',
+            'besok' => 'Besok',
+            default => $frasa,
+        };
     }
 }

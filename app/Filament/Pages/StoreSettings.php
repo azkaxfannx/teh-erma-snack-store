@@ -7,12 +7,14 @@ use App\Filament\Concerns\HasRoleAccess;
 use App\Services\Shipping\ShippingService;
 use App\Support\Phone;
 use App\Support\Settings;
+use App\Support\ShippingSchedule;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -255,10 +257,25 @@ class StoreSettings extends Page
                                     ->minValue(0)
                                     ->suffix('gram'),
 
-                                TextInput::make('shipping.process_days')
-                                    ->label('Waktu proses pesanan')
-                                    ->helperText('Contoh: 1 sampai 2 hari kerja')
-                                    ->maxLength(100),
+                                Section::make('Jadwal kirim')
+                                    ->description('Pesanan yang lunas sebelum jam ini dikirim hari itu juga, yang lunas sesudahnya dikirim di hari kirim berikutnya. Tampil di halaman produk, checkout, halaman pesanan, halaman Pengiriman, dan data yang dibaca Google.')
+                                    ->schema([
+                                        TimePicker::make('shipping.cutoff_time')
+                                            ->label('Batas jam kirim hari yang sama')
+                                            ->seconds(false)
+                                            ->required()
+                                            ->suffix('WIB'),
+                                        CheckboxList::make('shipping.dispatch_days')
+                                            ->label('Hari kirim')
+                                            ->options(ShippingSchedule::DAYS)
+                                            ->columns(4)
+                                            ->minItems(1)
+                                            ->required()
+                                            ->validationMessages([
+                                                'min' => 'Pilih minimal satu hari kirim.',
+                                            ]),
+                                    ])
+                                    ->columns(2),
 
                                 TextInput::make('returns.window_days')
                                     ->label('Batas waktu pengajuan retur')
@@ -360,8 +377,11 @@ class StoreSettings extends Page
                                     ->maxLength(50),
                             ]),
 
-                        Tab::make('Soundbox')
+                        Tab::make('Kasir dan soundbox')
                             ->schema([
+                                Toggle::make('kasir.web_enabled')
+                                    ->label('Kasir lewat web (/kasir)')
+                                    ->helperText('Mati: halaman /kasir tidak bisa dibuka dan kasir memakai app kasir. Code-nya tetap ada, nyalakan lagi kapan saja.'),
                                 Toggle::make('soundbox.announce_cash')
                                     ->label('Bunyikan soundbox untuk transaksi kasir tunai'),
                             ]),

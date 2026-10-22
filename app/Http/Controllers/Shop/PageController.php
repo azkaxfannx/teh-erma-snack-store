@@ -8,6 +8,7 @@ use App\Models\Page;
 use App\Support\Phone;
 use App\Support\Seo;
 use App\Support\Settings;
+use App\Support\ShippingSchedule;
 use Illuminate\Contracts\View\View;
 
 class PageController extends Controller
@@ -50,7 +51,10 @@ class PageController extends Controller
             '{alamat}' => e(Settings::fullAddress()),
             '{whatsapp}' => '<a href="'.e(Phone::waLink(Settings::whatsapp())).'" rel="noopener">'.e($wa).'</a>',
             '{email}' => '<a href="mailto:'.e($email).'">'.e($email).'</a>',
-            '{waktu_proses}' => e((string) Settings::get('shipping.process_days', '1 sampai 2 hari kerja')),
+            // jadwal kirim (owner 22 Okt 2026), sama dengan halaman produk, checkout, llms.txt, dan ShippingService di data
+            // terstruktur. {waktu_proses} token lama ("dalam 1 sampai 2 hari kerja"), tetap jalan untuk isi yang belum diganti
+            '{jadwal_kirim}' => e(ShippingSchedule::policySentence()),
+            '{waktu_proses}' => e(ShippingSchedule::processPhrase()),
             // sama dengan merchantReturnDays di data terstruktur (StructuredData::returnPolicy) dan llms.txt
             '{batas_retur}' => e(((int) Settings::get('returns.window_days', 2)).' hari kerja'),
             // cara bayar yang aktif di Pengaturan Toko, sama dengan accordion produk, deskripsi meta, dan llms.txt
