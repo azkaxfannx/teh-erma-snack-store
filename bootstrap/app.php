@@ -30,7 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->web(append: [
             \App\Http\Middleware\NoIndexPrivatePaths::class,
             \App\Http\Middleware\AddPreloadLinks::class,
+            \App\Http\Middleware\CatatPerangkatPush::class,
         ]);
+
+        // token push FCM diset app Android di WebView-nya (App\Support\PerangkatPush), bukan oleh Laravel, jadi tidak
+        // terenkripsi; tanpa pengecualian ini EncryptCookies membuangnya
+        $middleware->encryptCookies(except: [\App\Support\PerangkatPush::COOKIE]);
 
         // webhook Midtrans dan API perangkat soundbox tidak membawa token CSRF
         $middleware->preventRequestForgery(except: [

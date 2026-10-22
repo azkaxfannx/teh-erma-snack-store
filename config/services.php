@@ -48,4 +48,10 @@ return [
         'zone_id' => env('CF_ZONE_ID'),
     ],
 
+    // Firebase Cloud Messaging (push ke tiga app Android, App\Support\Fcm): file JSON service account project
+    // teh-erma-snack, di luar git dan di luar folder publik. Tanpa file ini push dilewati tanpa error.
+    'fcm' => [
+        'kredensial' => env('FCM_KREDENSIAL', storage_path('app/private/firebase/teh-erma-snack-adminsdk.json')),
+    ],
+
 ];

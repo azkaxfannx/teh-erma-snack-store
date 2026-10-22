@@ -5,6 +5,7 @@ namespace App\Notifications;
 use App\Enums\Fulfillment;
 use App\Enums\OrderChannel;
 use App\Enums\UserRole;
+use App\Jobs\KirimPush;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Models\ProductReview;
@@ -100,6 +101,7 @@ final class AdminAlert
 
     private static function send(Notification $notification, bool $email = true): void
     {
+        $users = collect();
         try {
             $users = self::recipients();
             if ($users->isNotEmpty()) {
@@ -108,6 +110,9 @@ final class AdminAlert
         } catch (Throwable $e) {
             Log::warning('Notifikasi admin gagal dikirim', ['message' => $e->getMessage()]);
         }
+
+        // salinan push ke app admin di HP penerima yang sama (sejak 23 Okt 2026, Firebase Cloud Messaging)
+        KirimPush::dariPanel($notification, $users);
 
         // salinan ke email toko (sejak 22 Okt 2026, SMTP Gmail); gagal antre tidak menggagalkan apa pun
         if ($email) {

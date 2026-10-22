@@ -94,6 +94,8 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
                 // panel tidak memakai grup web, jadi header X-Robots-Tag dipasang di sini juga
                 \App\Http\Middleware\NoIndexPrivatePaths::class,
+                // HP app admin penerima push, ikut akun yang login (App\Support\PerangkatPush)
+                \App\Http\Middleware\CatatPerangkatPush::class,
             ])
             ->authMiddleware([
                 Authenticate::class,

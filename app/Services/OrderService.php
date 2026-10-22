@@ -14,6 +14,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Payment;
 use App\Notifications\EmailPesanan;
+use App\Notifications\KabarPesanan;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\Pricing\OrderPricing;
 use App\Support\Phone;
@@ -147,7 +148,7 @@ class OrderService
         }
 
         $order = $this->transition($order, OrderStatus::Shipped, $attrs);
-        EmailPesanan::kirim($order, EmailPesanan::DIKIRIM);
+        KabarPesanan::kirim($order, EmailPesanan::DIKIRIM);
 
         return $order;
     }
@@ -155,7 +156,7 @@ class OrderService
     public function markCompleted(Order $order): Order
     {
         $order = $this->transition($order, OrderStatus::Completed, ['completed_at' => now()]);
-        EmailPesanan::kirim($order, EmailPesanan::SELESAI);
+        KabarPesanan::kirim($order, EmailPesanan::SELESAI);
 
         return $order;
     }
@@ -200,7 +201,7 @@ class OrderService
         }
 
         ActivityLog::record('order.cancelled', $order, $reason);
-        EmailPesanan::kirim($order->refresh(), EmailPesanan::DIBATALKAN);
+        KabarPesanan::kirim($order->refresh(), EmailPesanan::DIBATALKAN);
 
         return $order;
     }

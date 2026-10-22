@@ -14,6 +14,7 @@ use App\Services\CheckoutService;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\PaymentService;
 use App\Support\Penanda;
+use App\Support\PerangkatPush;
 use App\Support\PesananSaya;
 use App\Support\Phone;
 use Illuminate\Contracts\View\View;
@@ -39,6 +40,8 @@ class OrderStatusController extends Controller
         $order->load(['items.product', 'payments', 'reviews']);
         // halaman pesanan yang dibuka di perangkat ini masuk daftar "Pesanan saya" perangkat ini (tab Pesanan app belanja)
         PesananSaya::catat($request, $order);
+        // app belanja: HP ini menerima push kabar status pesanan ini (dibayar, dikirim, selesai, batal)
+        PerangkatPush::catat($request, $order);
 
         return view('shop.order', [
             'penandaUlasan' => Penanda::semua(self::reviewRules()),

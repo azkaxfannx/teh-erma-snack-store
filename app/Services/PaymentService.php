@@ -11,6 +11,7 @@ use App\Models\Order;
 use App\Models\Payment;
 use App\Notifications\AdminAlert;
 use App\Notifications\EmailPesanan;
+use App\Notifications\KabarPesanan;
 use App\Services\Midtrans\MidtransClient;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -154,7 +155,7 @@ class PaymentService
         if ($result['negative']) {
             AdminAlert::stockNegative($result['order']);
         }
-        EmailPesanan::kirim($result['order'], EmailPesanan::DIBAYAR);
+        KabarPesanan::kirim($result['order'], EmailPesanan::DIBAYAR);
 
         return true;
     }
@@ -198,7 +199,7 @@ class PaymentService
         }
         // email batal hanya untuk pembatalan yang terjadi di panggilan ini, bukan pesanan yang sudah batal sebelumnya
         if ($batalSekarang) {
-            EmailPesanan::kirim($order, EmailPesanan::DIBATALKAN);
+            KabarPesanan::kirim($order, EmailPesanan::DIBATALKAN);
         }
 
         return true;

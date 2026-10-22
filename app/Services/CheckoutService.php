@@ -13,6 +13,7 @@ use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Payment;
 use App\Notifications\EmailPesanan;
+use App\Notifications\KabarPesanan;
 use App\Services\Midtrans\MidtransClient;
 use App\Services\Pricing\OrderPricing;
 use App\Services\Pricing\PriceQuote;
@@ -137,7 +138,7 @@ class CheckoutService
         });
 
         // sesudah commit: email "tinggal bayar" berisi link halaman pesanan (hanya kalau pembeli mengisi email)
-        EmailPesanan::kirim($order, EmailPesanan::TERCATAT);
+        KabarPesanan::kirim($order, EmailPesanan::TERCATAT);
 
         return $order;
     }

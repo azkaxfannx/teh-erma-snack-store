@@ -5,8 +5,11 @@ namespace App\Services;
 use App\Enums\OrderChannel;
 use App\Enums\PaymentMethod;
 use App\Enums\SoundKind;
+use App\Jobs\KirimPush;
 use App\Models\Payment;
+use App\Models\PushDevice;
 use App\Models\SoundEvent;
+use App\Support\Money;
 use App\Support\Settings;
 use App\Support\Terbilang;
 use Illuminate\Database\QueryException;
@@ -37,7 +40,7 @@ class SoundService
         };
 
         try {
-            return SoundEvent::query()->firstOrCreate(
+            $event = SoundEvent::query()->firstOrCreate(
                 ['payment_id' => $payment->id],
                 [
                     'kind' => $kind,
@@ -45,6 +48,18 @@ class SoundService
                     'text' => $this->sentence($label, $payment->amount),
                 ],
             );
+            // push ke app kasir yang sedang login, hanya untuk QRIS di toko dan hanya sekali per pembayaran (event baru)
+            if ($event->wasRecentlyCreated && $kind === SoundKind::Qris) {
+                KirimPush::ke(
+                    PushDevice::query()->where('app', 'kasir')->whereNotNull('user_id'),
+                    $label.' '.Money::rupiah($payment->amount),
+                    $order ? 'Pesanan '.$order->code.'.' : 'Pembayaran QRIS diterima.',
+                    url('/kasir'),
+                    KirimPush::SALURAN_PEMBAYARAN,
+                );
+            }
+
+            return $event;
         } catch (QueryException) {
             // notifikasi kembar yang berlomba di detik yang sama: event sudah dibuat proses lain
             return SoundEvent::query()->where('payment_id', $payment->id)->first();
