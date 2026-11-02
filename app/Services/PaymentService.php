@@ -142,8 +142,12 @@ class PaymentService
         }
 
         foreach ($result['others'] as $other) {
-            if ($other->method->isMidtrans() && $other->reference) {
-                $this->midtrans->cancel($other->reference);
+            if ($other->method->isMidtrans() && $other->reference && ! $this->midtrans->stopPending($other->reference)) {
+                // percobaan yang gagal dihentikan masih bisa dibayar: catat supaya admin siap mengembalikan dananya
+                Log::error('Percobaan bayar lain gagal dihentikan di Midtrans', ['order' => $result['order']->code, 'reference' => $other->reference]);
+                $order = $result['order'];
+                $order->forceFill(['admin_notes' => trim(($order->admin_notes ? $order->admin_notes."\n" : '')
+                    .'Percobaan bayar '.$other->reference.' belum bisa dihentikan di Midtrans. Kalau pembeli juga membayarnya, kembalikan dananya.')])->save();
             }
         }
 

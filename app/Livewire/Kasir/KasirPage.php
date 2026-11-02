@@ -6,6 +6,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutException;
 use App\Exceptions\InsufficientStockException;
+use App\Exceptions\PaymentNotStoppedException;
 use App\Livewire\Concerns\PenandaKolom;
 use App\Models\Category;
 use App\Models\Order;
@@ -288,6 +289,12 @@ class KasirPage extends Component
         if ($payment) {
             try {
                 $pos->cancelQris($payment, 'Dibatalkan kasir');
+            } catch (PaymentNotStoppedException $e) {
+                // QR masih hidup di Midtrans: tetap di layar QR supaya kasir tahu pembeli masih bisa membayarnya
+                $this->errorMessage = $e->getMessage();
+                unset($this->payment, $this->order);
+
+                return;
             } catch (CheckoutException $e) {
                 $this->errorMessage = $e->getMessage();
                 $this->screen = 'lunas';

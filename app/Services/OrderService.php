@@ -9,6 +9,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutException;
+use App\Exceptions\PaymentNotStoppedException;
 use App\Models\ActivityLog;
 use App\Models\Customer;
 use App\Models\Order;
@@ -173,6 +174,7 @@ class OrderService
             throw new CheckoutException('Pesanan berstatus '.$order->status->getLabel().' tidak bisa dibatalkan.');
         }
 
+        $sudahBatal = false;
         if ($order->status === OrderStatus::PendingPayment || $order->status === OrderStatus::Draft) {
             foreach ($order->payments()->where('status', PaymentStatus::Pending->value)->get() as $payment) {
                 if ($payment->method->isMidtrans() && $payment->reference) {
@@ -180,7 +182,11 @@ class OrderService
                     if ($result === 'paid' || $result === 'already_paid') {
                         throw new CheckoutException('Pesanan ini ternyata SUDAH dibayar, jadi tidak dibatalkan otomatis.');
                     }
-                    $this->midtrans->cancel($payment->reference);
+                    // VA atau QR yang masih hidup dimatikan dulu: pesanan yang tertulis batal sementara VA-nya masih hidup
+                    // tetap bisa dibayar pembeli (terjadi 2 Nov 2026, cancel dijawab 500 lalu diabaikan)
+                    if (! $this->midtrans->stopPending($payment->reference)) {
+                        throw new PaymentNotStoppedException('Transaksi '.$payment->reference.' di Midtrans belum bisa dihentikan, jadi pesanan belum dibatalkan. Coba lagi beberapa menit lagi.');
+                    }
                 }
                 $payment->refresh();
                 if ($payment->status === PaymentStatus::Pending) {
@@ -188,7 +194,14 @@ class OrderService
                 }
             }
 
-            $order->forceFill(['status' => OrderStatus::Cancelled, 'cancelled_at' => now(), 'cancel_reason' => $reason])->save();
+            // sinkron di atas bisa sudah membatalkan pesanan (Midtrans melaporkan expire): stok sudah dilepas dan kabar
+            // batal sudah terkirim, jadi kabarnya jangan dikirim dua kali
+            $sudahBatal = $order->refresh()->status === OrderStatus::Cancelled;
+            $order->forceFill([
+                'status' => OrderStatus::Cancelled,
+                'cancelled_at' => $order->cancelled_at ?? now(),
+                'cancel_reason' => $reason,
+            ])->save();
             $this->stock->release($order, 'Dibatalkan: '.$reason);
         } else {
             $order->forceFill([
@@ -201,7 +214,9 @@ class OrderService
         }
 
         ActivityLog::record('order.cancelled', $order, $reason);
-        KabarPesanan::kirim($order->refresh(), EmailPesanan::DIBATALKAN);
+        if (! $sudahBatal) {
+            KabarPesanan::kirim($order->refresh(), EmailPesanan::DIBATALKAN);
+        }
 
         return $order;
     }

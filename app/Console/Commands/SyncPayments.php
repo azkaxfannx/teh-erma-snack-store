@@ -43,13 +43,12 @@ class SyncPayments extends Command
                 continue;
             }
 
-            // masih menunggu tapi sudah lewat batas: QRIS dibatalkan aktif, Snap yang belum pernah dipilih metodenya
-            // memang tidak ada di Midtrans (Status API 404), jadi cukup ditandai kedaluwarsa di sini
+            // masih menunggu tapi sudah lewat batas: QRIS dan Snap yang metodenya belum pernah dipilih (Status API 404)
+            // dihentikan juga di Midtrans. Hasilnya tidak menahan apa pun: batas waktu di Midtrans sama dengan
+            // expires_at, jadi transaksinya sudah mati di sana
             if ($payment->expires_at && $payment->expires_at->lt(now()->subMinutes(5))) {
-                if ($payment->reference && $result === null) {
-                    $midtrans->expire($payment->reference);
-                } elseif ($payment->reference && $payment->method === PaymentMethod::MidtransQris) {
-                    $midtrans->cancel($payment->reference);
+                if ($payment->reference && ($result === null || $payment->method === PaymentMethod::MidtransQris)) {
+                    $midtrans->stopPending($payment->reference);
                 }
                 $payments->markFailed($payment, PaymentStatus::Expired, 'Batas waktu bayar habis');
                 $expired++;

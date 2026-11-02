@@ -53,8 +53,9 @@ class PaymentFlowTest extends TestCase
             ]),
             'app.sandbox.midtrans.com/snap/v1/transactions' => Http::response(['token' => 'snap-token-uji', 'redirect_url' => 'https://app.sandbox.midtrans.com/snap/v4/redirection/uji'], 201),
             'api.sandbox.midtrans.com/v2/*/status' => Http::response($status + ['status_code' => '200']),
-            'api.sandbox.midtrans.com/v2/*/cancel' => Http::response(['status_code' => '200']),
-            'api.sandbox.midtrans.com/v2/*/expire' => Http::response(['status_code' => '200']),
+            'api.sandbox.midtrans.com/v2/*/cancel' => Http::response(['status_code' => '200', 'transaction_status' => 'cancel']),
+            // expire yang berhasil dijawab HTTP 200 dengan status_code 407 (production 2 Nov 2026)
+            'api.sandbox.midtrans.com/v2/*/expire' => Http::response(['status_code' => '407', 'transaction_status' => 'expire']),
         ]);
     }
 
@@ -237,6 +238,7 @@ class PaymentFlowTest extends TestCase
             'app.sandbox.midtrans.com/*' => Http::response(['token' => 't', 'redirect_url' => 'u'], 201),
             // Snap yang metode bayarnya belum pernah dipilih: Status API menjawab 404
             'api.sandbox.midtrans.com/v2/*/status' => Http::response(['status_code' => '404', 'status_message' => 'Transaction doesn\'t exist.'], 404),
+            'api.sandbox.midtrans.com/v2/*/cancel' => Http::response(['status_code' => '404'], 404),
             'api.sandbox.midtrans.com/v2/*/expire' => Http::response(['status_code' => '404'], 404),
         ]);
         $order = $this->placeOrder(2);

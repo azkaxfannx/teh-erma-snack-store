@@ -151,15 +151,20 @@ class MidtransClient
         return $body;
     }
 
-    /** Batalkan transaksi pending (QRIS kasir yang tidak jadi dibayar). Mengembalikan true kalau berhasil atau memang sudah final. */
-    public function cancel(string $orderId): bool
+    /**
+     * Hentikan transaksi yang masih menunggu supaya tidak bisa dibayar lagi (nomor VA, QR, kode bayar). Cancel dulu,
+     * kalau ditolak lanjut expire: 2 Nov 2026 di production cancel VA BNI pending dijawab 500 "Our system is
+     * recovering" (docs menyatakan didukung), sedangkan expire pada detik yang sama berhasil.
+     * True kalau transaksinya sudah mati: dibatalkan (200), dikedaluwarsakan (407), statusnya memang sudah tidak bisa
+     * diubah (412, misalnya sudah expire), atau tidak pernah ada di Midtrans (404, Snap yang metodenya belum dipilih).
+     */
+    public function stopPending(string $orderId): bool
     {
-        return $this->postAction($orderId, 'cancel');
-    }
+        if (in_array($this->postAction($orderId, 'cancel'), ['200', '412'], true)) {
+            return true;
+        }
 
-    public function expire(string $orderId): bool
-    {
-        return $this->postAction($orderId, 'expire');
+        return in_array($this->postAction($orderId, 'expire'), ['407', '412', '404'], true);
     }
 
     /** signature_key = SHA512(order_id + status_code + gross_amount + server key), dibandingkan timing-safe. */
@@ -180,20 +185,30 @@ class MidtransClient
         return hash_equals($expected, $signature);
     }
 
-    private function postAction(string $orderId, string $action): bool
+    /**
+     * status_code jawaban Midtrans (bisa beda dengan status HTTP: expire yang berhasil dijawab HTTP 200 dengan
+     * status_code 407), atau null kalau koneksinya gagal.
+     */
+    private function postAction(string $orderId, string $action): ?string
     {
         try {
             $response = $this->http()->timeout(10)->post($this->apiUrl('/v2/'.rawurlencode($orderId).'/'.$action));
         } catch (Throwable $e) {
             Log::warning("Midtrans {$action} exception", ['order_id' => $orderId, 'message' => $e->getMessage()]);
 
-            return false;
+            return null;
         }
 
         $code = (string) ($response->json('status_code') ?? $response->status());
+        if (! in_array($code, ['200', '407', '412', '404'], true)) {
+            Log::warning("Midtrans {$action} ditolak", [
+                'order_id' => $orderId,
+                'status_code' => $code,
+                'message' => mb_substr((string) $response->json('status_message'), 0, 300),
+            ]);
+        }
 
-        // 200 = berhasil; 412 = status sudah tidak bisa diubah; 404 = transaksi tidak ada di Midtrans
-        return in_array($code, ['200', '412', '404'], true);
+        return $code;
     }
 
     private function http(): PendingRequest

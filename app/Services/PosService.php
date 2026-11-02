@@ -8,6 +8,7 @@ use App\Enums\OrderStatus;
 use App\Enums\PaymentMethod;
 use App\Enums\PaymentStatus;
 use App\Exceptions\CheckoutException;
+use App\Exceptions\PaymentNotStoppedException;
 use App\Models\ActivityLog;
 use App\Models\Order;
 use App\Models\Payment;
@@ -214,7 +215,9 @@ class PosService
             if ($result === 'paid' || $result === 'already_paid') {
                 throw new CheckoutException('QRIS ini ternyata SUDAH dibayar. Pesanan sudah lunas.');
             }
-            $this->midtrans->cancel($payment->reference);
+            if (! $this->midtrans->stopPending($payment->reference)) {
+                throw new PaymentNotStoppedException('QRIS ini belum bisa dibatalkan di Midtrans, jadi QR-nya masih bisa dibayar. Coba lagi sebentar.');
+            }
         }
 
         $this->payments->markFailed($payment->refresh(), PaymentStatus::Cancelled, $reason);
